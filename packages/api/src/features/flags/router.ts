@@ -22,6 +22,7 @@ export const flagsRouter = {
 				signupEmailDomains: z
 					.array(z.string())
 					.describe('Email domains accepted for email/password sign-up. ["*"] means any domain is accepted.'),
+				trialAvailable: z.boolean().describe("Whether the one-time 7-day trial can be bought on this instance."),
 			}),
 		)
 		.handler((): FeatureFlags => flagsService.getFlags()),

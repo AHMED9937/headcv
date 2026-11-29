@@ -12,12 +12,16 @@ const createCheckoutSession = vi.hoisted(() => vi.fn());
 const subscription = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 const toastError = vi.hoisted(() => vi.fn());
 const mockRouteContext = vi.hoisted(
-	() => ({ session: { user: { id: "u1" } } }) as { session: { user: { id: string } } | null },
+	() =>
+		({ session: { user: { id: "u1" } }, flags: { trialAvailable: true } }) as {
+			session: { user: { id: string } } | null;
+			flags: { trialAvailable: boolean };
+		},
 );
 
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => navigate,
-	useRouteContext: () => ({ session: mockRouteContext.session }),
+	useRouteContext: () => ({ session: mockRouteContext.session, flags: mockRouteContext.flags }),
 }));
 
 vi.mock("@/libs/orpc/client", () => ({
@@ -91,15 +95,15 @@ describe("useCheckout", () => {
 		expect(toastError).toHaveBeenCalledWith("Could not start checkout. Please try again.");
 	});
 
-	it("asks for the trial on the plan the user chose, and buys outright otherwise", async () => {
+	it("sends the chosen plan, including the one-time trial", async () => {
 		createCheckoutSession.mockResolvedValue({ checkoutUrl: "https://checkout.dodopayments.com/s/abc" });
 
 		const { result } = renderHook(() => useCheckout());
-		await act(async () => result.current.checkout("yearly-trial"));
-		expect(createCheckoutSession).toHaveBeenLastCalledWith({ plan: "yearly", trial: true });
+		await act(async () => result.current.checkout("trial"));
+		expect(createCheckoutSession).toHaveBeenLastCalledWith({ plan: "trial" });
 
 		await act(async () => result.current.checkout("monthly"));
-		expect(createCheckoutSession).toHaveBeenLastCalledWith({ plan: "monthly", trial: false });
+		expect(createCheckoutSession).toHaveBeenLastCalledWith({ plan: "monthly" });
 	});
 
 	it("shows a specific error for an already-used trial", async () => {
@@ -107,7 +111,7 @@ describe("useCheckout", () => {
 		createCheckoutSession.mockRejectedValue(new ORPCError("TRIAL_ALREADY_USED", { message: "Trial used" }));
 
 		const { result } = renderHook(() => useCheckout());
-		await act(async () => result.current.checkout("monthly-trial"));
+		await act(async () => result.current.checkout("trial"));
 
 		expect(toastError).toHaveBeenCalledWith(
 			"You've already used your 7-day trial. Choose monthly or yearly to keep going.",
@@ -169,16 +173,16 @@ describe("useSubscription", () => {
 		return result.current;
 	};
 
-	it("shows a running trial on the plan it turns into, without offering another plan", async () => {
+	it("shows a running trial pass and lets its holder move to a plan, since nothing renews", async () => {
 		const state = await renderSubscription({
-			plan: "yearly",
+			plan: "trial_pass",
 			effectiveAccess: "paid",
 			trialEndsAt: new Date(Date.now() + 3.5 * DAY).toISOString(),
 		});
-		expect(state).toMatchObject({ isPaid: true, isTrial: true, trialDaysLeft: 4, showUpgrade: false });
+		expect(state).toMatchObject({ isPaid: true, isTrial: true, trialDaysLeft: 4, showUpgrade: true });
 	});
 
-	it("treats a converted trial as the plan itself", async () => {
+	it("offers subscribers no second plan", async () => {
 		const state = await renderSubscription({ plan: "monthly", effectiveAccess: "paid" });
 		expect(state).toMatchObject({ isPaid: true, isTrial: false, trialDaysLeft: null, showUpgrade: false });
 	});
@@ -186,5 +190,13 @@ describe("useSubscription", () => {
 	it("offers an upgrade only to users without Pro", async () => {
 		const state = await renderSubscription({ plan: "free", effectiveAccess: "free", trialEligible: true });
 		expect(state).toMatchObject({ isPaid: false, isTrial: false, showUpgrade: true, trialEligible: true });
+	});
+
+	it("hides the trial until its one-time product is configured on the server", async () => {
+		mockRouteContext.flags = { trialAvailable: false };
+		const state = await renderSubscription({ plan: "free", effectiveAccess: "free", trialEligible: true });
+		mockRouteContext.flags = { trialAvailable: true };
+
+		expect(state.trialEligible).toBe(false);
 	});
 });

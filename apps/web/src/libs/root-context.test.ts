@@ -20,7 +20,12 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.locale = "en-US";
 	mocks.getSession.mockResolvedValue({ user: { id: "u1" } });
-	mocks.getFlags.mockResolvedValue({ disableSignups: false, disableEmailAuth: false, signupEmailDomains: ["*"] });
+	mocks.getFlags.mockResolvedValue({
+		disableSignups: false,
+		disableEmailAuth: false,
+		signupEmailDomains: ["*"],
+		trialAvailable: true,
+	});
 });
 
 describe("loadRootContext", () => {
@@ -54,10 +59,10 @@ describe("loadRootContext", () => {
 		expect(mocks.loadLocale).toHaveBeenCalledWith("ar-SA");
 	});
 
-	it("falls back to default flags when the flags request fails", async () => {
+	it("falls back to default flags when the flags request fails, without offering an unconfirmed trial", async () => {
 		mocks.getFlags.mockRejectedValue(new Error("offline"));
 		await expect(loadRootContext(new QueryClient())).resolves.toMatchObject({
-			flags: { disableSignups: false, disableEmailAuth: false },
+			flags: { disableSignups: false, disableEmailAuth: false, trialAvailable: false },
 		});
 	});
 });
