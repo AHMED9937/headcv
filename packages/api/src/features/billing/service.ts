@@ -19,7 +19,7 @@ import { resume, userSubscription, userUsage, webhookEventLog } from "@headcv/db
  */
 export type PlanSlug = "free" | "trial" | "trial_pass" | "monthly" | "yearly";
 
-export const TRIAL_PASS_DAYS = 7;
+const TRIAL_PASS_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface PlanLimits {

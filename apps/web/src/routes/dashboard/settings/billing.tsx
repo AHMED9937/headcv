@@ -221,7 +221,7 @@ function BillingPage() {
 				<section aria-labelledby="upgrade-heading" className="space-y-3">
 					<h2 id="upgrade-heading" className="flex items-center gap-2 font-display font-semibold text-xl">
 						<SparkleIcon weight="fill" aria-hidden="true" className="size-5 text-primary" />
-						{isTrialPass ? (
+						{isTrial ? (
 							<Trans id="billing.upgrade.keepPro">Keep Pro after your trial</Trans>
 						) : (
 							<Trans id="billing.upgrade.title">Upgrade to Pro</Trans>

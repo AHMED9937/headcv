@@ -37,6 +37,7 @@ export const usageRatio = (used: number, limit: number) => (limit <= 0 ? 0 : Mat
 export function useSubscription({ enabled = true }: { enabled?: boolean } = {}) {
 	const query = useQuery({ ...orpc.billing.getSubscription.queryOptions({ input: {} }), enabled, staleTime: 60_000 });
 	const sub = query.data;
+	const { flags } = useRouteContext({ strict: false });
 
 	const isPaid = sub?.effectiveAccess === "paid";
 	// The server reports a trial end only while a trial is running.
@@ -58,8 +59,9 @@ export function useSubscription({ enabled = true }: { enabled?: boolean } = {}) 
 		isTrial,
 		trialDaysLeft,
 		nearLimit,
-		// Unknown (loading or signed out) stays eligible; the server enforces the rule.
-		trialEligible: sub?.trialEligible ?? true,
+		// Offered only once the trial's product is configured. Unknown users (loading or signed out) stay
+		// eligible; the server enforces the once-per-user rule at checkout.
+		trialEligible: !!flags?.trialAvailable && (sub?.trialEligible ?? true),
 		// Subscribers change plans in the portal (a second checkout would double-bill). The one-time trial pass
 		// never renews, so its holders may pick a plan to keep Pro.
 		showUpgrade: !!sub && (!isPaid || sub.plan === "trial_pass"),

@@ -12,12 +12,16 @@ const createCheckoutSession = vi.hoisted(() => vi.fn());
 const subscription = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 const toastError = vi.hoisted(() => vi.fn());
 const mockRouteContext = vi.hoisted(
-	() => ({ session: { user: { id: "u1" } } }) as { session: { user: { id: string } } | null },
+	() =>
+		({ session: { user: { id: "u1" } }, flags: { trialAvailable: true } }) as {
+			session: { user: { id: string } } | null;
+			flags: { trialAvailable: boolean };
+		},
 );
 
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => navigate,
-	useRouteContext: () => ({ session: mockRouteContext.session }),
+	useRouteContext: () => ({ session: mockRouteContext.session, flags: mockRouteContext.flags }),
 }));
 
 vi.mock("@/libs/orpc/client", () => ({
@@ -186,5 +190,13 @@ describe("useSubscription", () => {
 	it("offers an upgrade only to users without Pro", async () => {
 		const state = await renderSubscription({ plan: "free", effectiveAccess: "free", trialEligible: true });
 		expect(state).toMatchObject({ isPaid: false, isTrial: false, showUpgrade: true, trialEligible: true });
+	});
+
+	it("hides the trial until its one-time product is configured on the server", async () => {
+		mockRouteContext.flags = { trialAvailable: false };
+		const state = await renderSubscription({ plan: "free", effectiveAccess: "free", trialEligible: true });
+		mockRouteContext.flags = { trialAvailable: true };
+
+		expect(state.trialEligible).toBe(false);
 	});
 });

@@ -297,7 +297,8 @@ export const billingRouter = {
 			// Nothing waiting to be verified: report the current state. Checked before "already active" so a
 			// pass holder's new plan is activated, not mistaken for the pass they already have.
 			if (!sessionId || meta?.paymentVerified === true) {
-				const active = sub.status === "active" && sub.plan !== "free";
+				// Real access, not the stored status: an ended pass keeps plan "trial_pass" but grants nothing.
+				const active = getEffectiveAccess(sub) === "paid";
 				const trialEndsAt = getTrialEnd(sub)?.toISOString() ?? null;
 				return { activated: active, plan: sub.plan, status: sub.status, trialEndsAt };
 			}

@@ -143,6 +143,13 @@ describe("billing.verifyAndActivate", () => {
 		expect(billing.upsertSubscription).not.toHaveBeenCalled();
 	});
 
+	it("does not report an ended pass as active", async () => {
+		billing.getSubscription.mockResolvedValue({ ...passHolder(-1), status: "active" });
+
+		await expect(verify()).resolves.toMatchObject({ activated: false, plan: "trial_pass", trialEndsAt: null });
+		expect(provider.getCheckoutSession).not.toHaveBeenCalled();
+	});
+
 	it("activates the plan a pass holder bought, even while the pass is still running", async () => {
 		billing.getSubscription.mockResolvedValue({
 			...passHolder(3),

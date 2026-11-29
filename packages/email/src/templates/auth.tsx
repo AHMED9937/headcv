@@ -44,8 +44,7 @@ interface AuthEmailLayoutProps {
 	outro: string;
 }
 
-/** HeadCV's branded email card, shared by account and billing emails. */
-export function AuthEmailLayout({
+function AuthEmailLayout({
 	preview,
 	eyebrow,
 	heading,

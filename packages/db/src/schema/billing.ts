@@ -38,8 +38,6 @@ export const userSubscription = pg.pgTable(
 		trialUsedAt: pg.timestamp("trial_used_at", { withTimezone: true }),
 		// End of a trial that opened a monthly/yearly subscription (PR #35 model, before the one-time pass).
 		trialEndsAt: pg.timestamp("trial_ends_at", { withTimezone: true }),
-		// Set once the "your trial has ended" email for a one-time pass has gone out (also the job's claim).
-		trialEndedEmailAt: pg.timestamp("trial_ended_email_at", { withTimezone: true }),
 
 		// Provider metadata (raw webhook data for debugging)
 		metadata: pg.jsonb("metadata"),
