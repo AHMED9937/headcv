@@ -1327,7 +1327,7 @@ msgstr "هل تريد حذف هذا الموضوع الخاص بالوكيل؟"
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.deletePro.title"
-msgstr ""
+msgstr "حذف السير الذاتية ميزة Pro"
 
 #: src/features/settings/pages/danger-zone.tsx
 msgid "Deleting your account..."
@@ -1947,7 +1947,7 @@ msgstr "منشئ سيرة ذاتية مجاني | أنشئ سير CV احترا�
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.deletePro.description"
-msgstr ""
+msgstr "سيرك الذاتية المجانية تبقى ملكك، لكن حذفها ميزة Pro. قم بالترقية لحذف السير الذاتية التي لم تعد بحاجة إليها — بالإضافة إلى سير ذاتية وخطابات تغطية وعمليات استيراد ومساعدة ذكاء اصطناعي بلا حدود."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
