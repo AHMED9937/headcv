@@ -1279,7 +1279,9 @@ msgstr "الدرجة"
 #. Destructive confirmation button label when deleting a custom section in resume builder
 #. Destructive confirmation button label when deleting a section item in resume builder
 #. Passkey row action to remove the selected passkey
+#. Resume card context menu action; deleting is a Pro feature for free users
 #. Resume card context menu destructive action to remove a resume
+#. Resume card dropdown action; deleting is a Pro feature for free users
 #. Resume card dropdown destructive action to remove a resume
 #: src/features/settings/authentication/components/passkeys.tsx
 #: src/routes/agent/-components/thread-sidebar.tsx
@@ -1321,6 +1323,11 @@ msgstr "حذف جدول"
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Delete this agent thread?"
 msgstr "هل تريد حذف هذا الموضوع الخاص بالوكيل؟"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.deletePro.title"
+msgstr ""
 
 #: src/features/settings/pages/danger-zone.tsx
 msgid "Deleting your account..."
@@ -1936,6 +1943,11 @@ msgstr "الخطة المجانية"
 #: src/routes/_home/index.tsx
 msgid "home.seo.title"
 msgstr "منشئ سيرة ذاتية مجاني | أنشئ سير CV احترافية | HeadCV"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.deletePro.description"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
