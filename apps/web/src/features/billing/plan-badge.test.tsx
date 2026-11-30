@@ -41,7 +41,7 @@ describe("PlanBadge", () => {
 		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "badge" } });
 	});
 
-	it("shows the trial countdown with an upgrade button", () => {
+	it("shows the trial countdown with an upgrade button, since the trial pass never renews", () => {
 		subscription.current = { sub, isPaid: true, isTrial: true, trialDaysLeft: 4, showUpgrade: true };
 		render(<PlanBadge />, { wrapper: ({ children }) => <I18nProvider i18n={i18n}>{children}</I18nProvider> });
 

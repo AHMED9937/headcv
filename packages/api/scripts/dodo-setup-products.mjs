@@ -6,7 +6,9 @@
  * Create for real:
  *   ... node scripts/dodo-setup-products.mjs --apply
  *
- * Prices are in cents and must match the app UI ($20/mo, $60/yr, $3 trial).
+ * Prices are in cents and must match the app UI ($20/mo, $60/yr, and a $3 one-time 7-day trial pass).
+ * The trial is its own one-time product, so nothing can renew or convert after it; the plans carry no trial.
+ * Existing products are not updated here; scripts/dodo-retire-trials.mjs removes old trials from them.
  */
 import DodoPayments from "dodopayments";
 
@@ -39,6 +41,14 @@ const recurring = (price, interval, count, extra = {}) => ({
 	...extra,
 });
 
+const oneTime = (price) => ({
+	type: "one_time_price",
+	currency: "USD",
+	price,
+	discount: 0,
+	purchasing_power_parity: false,
+});
+
 const PRODUCTS = [
 	{
 		env: "DODO_PRODUCT_MONTHLY_ID",
@@ -55,11 +65,11 @@ const PRODUCTS = [
 		metadata: { plan: "yearly" },
 	},
 	{
-		env: "DODO_PRODUCT_TRIAL_ID",
-		name: "HeadCV Pro 7-Day Trial",
-		description: "7 days of every Pro tool for $3.",
-		price: recurring(300, "Day", 7),
-		metadata: { plan: "trial" },
+		env: "DODO_PRODUCT_TRIAL_PASS_ID",
+		name: "HeadCV Pro 7-Day Pass",
+		description: "7 days of every Pro tool for a one-time $3. Nothing renews and nothing is charged after.",
+		price: oneTime(300),
+		metadata: { plan: "trial_pass" },
 	},
 ];
 
@@ -67,7 +77,6 @@ const client = new DodoPayments({ bearerToken: apiKey, environment });
 
 const existing = new Map();
 for await (const product of client.products.list()) {
-	if (!product.is_recurring && product.price_detail?.type !== "recurring_price") continue;
 	if (!existing.has(product.name)) existing.set(product.name, product.product_id);
 }
 

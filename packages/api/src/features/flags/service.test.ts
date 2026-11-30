@@ -4,6 +4,7 @@ const envMock = vi.hoisted(() => ({
 	FLAG_DISABLE_SIGNUPS: false,
 	FLAG_DISABLE_EMAIL_AUTH: false,
 	SIGNUP_ALLOWED_EMAIL_DOMAINS: ["gmail.com", "outlook.com"],
+	DODO_PRODUCT_TRIAL_PASS_ID: undefined as string | undefined,
 }));
 
 vi.mock("@headcv/env/server", () => ({ env: envMock }));
@@ -18,6 +19,7 @@ describe("flagsService.getFlags", () => {
 			disableSignups: false,
 			disableEmailAuth: false,
 			signupEmailDomains: ["gmail.com", "outlook.com"],
+			trialAvailable: false,
 		});
 	});
 
@@ -28,6 +30,7 @@ describe("flagsService.getFlags", () => {
 			disableSignups: true,
 			disableEmailAuth: false,
 			signupEmailDomains: ["gmail.com", "outlook.com"],
+			trialAvailable: false,
 		});
 	});
 
@@ -38,7 +41,17 @@ describe("flagsService.getFlags", () => {
 			disableSignups: false,
 			disableEmailAuth: true,
 			signupEmailDomains: ["gmail.com", "outlook.com"],
+			trialAvailable: false,
 		});
+	});
+
+	it("offers the 7-day trial only once its one-time product is configured", () => {
+		envMock.DODO_PRODUCT_TRIAL_PASS_ID = undefined;
+		expect(flagsService.getFlags().trialAvailable).toBe(false);
+
+		envMock.DODO_PRODUCT_TRIAL_PASS_ID = "pdt_pass";
+		expect(flagsService.getFlags().trialAvailable).toBe(true);
+		envMock.DODO_PRODUCT_TRIAL_PASS_ID = undefined;
 	});
 
 	it("reads the latest env values on every call (no stale cache)", () => {

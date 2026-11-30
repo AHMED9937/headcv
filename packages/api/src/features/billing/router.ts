@@ -6,7 +6,14 @@ import { env } from "@headcv/env/server";
 import { protectedProcedure, publicProcedure } from "../../context";
 import { checkoutThemeFromCookie } from "./checkout-theme";
 import { getPaymentProvider } from "./provider.js";
-import { billingService, entitlementService, getEffectiveAccess, getPlanLimits, hasUsedTrial } from "./service";
+import {
+	billingService,
+	entitlementService,
+	getEffectiveAccess,
+	getPlanLimits,
+	getTrialEnd,
+	hasUsedTrial,
+} from "./service";
 
 const IP_GEO_TTL_MS = 24 * 60 * 60 * 1000;
 const ipCountryCache = new Map<string, { country: string | undefined; expires: number }>();
@@ -88,13 +95,6 @@ export const billingRouter = {
 						limits: getPlanLimits("free"),
 					},
 					{
-						slug: "trial",
-						name: "Pro 7-Day Trial",
-						price: 300, // $3.00 every 7 days, renewable
-						interval: "week" as const,
-						limits: getPlanLimits("trial"),
-					},
-					{
 						slug: "monthly",
 						name: "Pro Monthly",
 						price: 2000, // $20.00 in cents
@@ -167,6 +167,7 @@ export const billingRouter = {
 				currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null,
 				effectiveAccess: access,
 				trialEligible: !hasUsedTrial(sub),
+				trialEndsAt: getTrialEnd(sub)?.toISOString() ?? null,
 				usage: {
 					resumesUsed: resumes.used,
 					resumesLimit: resumes.limit,
@@ -187,6 +188,7 @@ export const billingRouter = {
 		})
 		.input(
 			z.object({
+				/** "trial" is the one-time $3 pass: 7 days of Pro, once per user, nothing renews. */
 				plan: z.enum(["monthly", "yearly", "trial"]),
 			}),
 		)
@@ -199,13 +201,30 @@ export const billingRouter = {
 				message: "The 7-day trial can only be used once. Choose a monthly or yearly plan.",
 				status: 409,
 			},
+			ALREADY_SUBSCRIBED: {
+				message: "You already have Pro. Manage your plan from billing settings.",
+				status: 409,
+			},
 		})
 		.handler(async ({ context, input }) => {
-			if (input.plan === "trial" && hasUsedTrial(await billingService.getSubscription(context.user.id))) {
+			const sub = await billingService.getSubscription(context.user.id);
+
+			if (input.plan === "trial" && hasUsedTrial(sub)) {
 				throw new ORPCError("TRIAL_ALREADY_USED", {
 					message: "The 7-day trial can only be used once. Choose a monthly or yearly plan.",
 				});
 			}
+
+			// A second checkout would start a second subscription billed alongside the first. Plan changes go
+			// through the customer portal. The trial pass never renews, so its holders may buy a plan.
+			const hasPro = getEffectiveAccess(sub) === "paid";
+			if (hasPro && sub.plan !== "trial_pass") {
+				throw new ORPCError("ALREADY_SUBSCRIBED", {
+					message: "You already have Pro. Manage your plan from billing settings.",
+				});
+			}
+
+			const plan = input.plan === "trial" ? ("trial_pass" as const) : input.plan;
 
 			try {
 				// epay is still a stub, so route everyone to Dodo. Dodo uses the customer's
@@ -214,7 +233,7 @@ export const billingRouter = {
 				const returnUrl = `${env.APP_URL}/checkout/success`;
 
 				const result = await provider.createCheckoutSession({
-					plan: input.plan,
+					plan,
 					customerEmail: context.user.email,
 					customerName: context.user.name,
 					returnUrl,
@@ -222,19 +241,25 @@ export const billingRouter = {
 					theme: checkoutThemeFromCookie(parseCookies(context.reqHeaders.get("cookie") ?? "").get("theme")),
 				});
 
-				// Persist the provider customer association so webhooks can map back
-				await billingService.upsertSubscription({
-					userId: context.user.id,
-					provider: provider.name,
-					providerCustomerId: null,
-					providerSubscriptionId: "",
-					plan: "free", // stays free until webhook confirms
-					status: "pending",
-					currentPeriodStart: null,
-					currentPeriodEnd: null,
-					cancelAtPeriodEnd: false,
-					metadata: { sessionId: result.sessionId, pendingPlan: input.plan },
-				});
+				// Remember the checkout so the webhook and success page can map it back.
+				const pending = { sessionId: result.sessionId, pendingPlan: plan };
+				if (hasPro) {
+					// A pass holder keeps the days left on the pass until the new plan is confirmed.
+					await billingService.addPendingCheckout(context.user.id, pending);
+				} else {
+					await billingService.upsertSubscription({
+						userId: context.user.id,
+						provider: provider.name,
+						providerCustomerId: null,
+						providerSubscriptionId: "",
+						plan: "free", // stays free until webhook confirms
+						status: "pending",
+						currentPeriodStart: null,
+						currentPeriodEnd: null,
+						cancelAtPeriodEnd: false,
+						metadata: pending,
+					});
+				}
 
 				return { checkoutUrl: result.checkoutUrl };
 			} catch (error) {
@@ -265,19 +290,17 @@ export const billingRouter = {
 		})
 		.handler(async ({ context }) => {
 			const sub = await billingService.getSubscription(context.user.id);
-
-			// Already active — nothing to do
-			if (sub.status === "active" && sub.plan !== "free") {
-				return { activated: true, plan: sub.plan, status: "active" };
-			}
-
-			// No pending checkout to verify
 			const meta = sub.metadata as Record<string, unknown> | null;
 			const sessionId = meta?.sessionId as string | undefined;
 			const pendingPlan = meta?.pendingPlan as string | undefined;
 
-			if (!sessionId) {
-				return { activated: false, plan: sub.plan, status: sub.status };
+			// Nothing waiting to be verified: report the current state. Checked before "already active" so a
+			// pass holder's new plan is activated, not mistaken for the pass they already have.
+			if (!sessionId || meta?.paymentVerified === true) {
+				// Real access, not the stored status: an ended pass keeps plan "trial_pass" but grants nothing.
+				const active = getEffectiveAccess(sub) === "paid";
+				const trialEndsAt = getTrialEnd(sub)?.toISOString() ?? null;
+				return { activated: active, plan: sub.plan, status: sub.status, trialEndsAt };
 			}
 
 			// Verify with Dodo
@@ -285,11 +308,24 @@ export const billingRouter = {
 			const session = await provider.getCheckoutSession(sessionId);
 
 			if (!session || session.paymentStatus !== "succeeded") {
-				return { activated: false, plan: sub.plan, status: session?.paymentStatus ?? "unknown" };
+				return { activated: false, plan: sub.plan, status: session?.paymentStatus ?? "unknown", trialEndsAt: null };
 			}
 
-			// Payment succeeded — activate
+			// Payment succeeded — activate.
 			const plan = (pendingPlan ?? "monthly") as PlanSlug;
+			const metadata = { ...meta, paymentVerified: true };
+
+			if (plan === "trial_pass") {
+				const endsAt = await billingService.startTrialPass({
+					userId: context.user.id,
+					provider: provider.name,
+					providerCustomerId: session.customerId,
+					startedAt: new Date(),
+					metadata,
+				});
+				await entitlementService.resetUsage(context.user.id);
+				return { activated: true, plan, status: "active", trialEndsAt: endsAt.toISOString() };
+			}
 
 			await billingService.upsertSubscription({
 				userId: context.user.id,
@@ -301,12 +337,12 @@ export const billingRouter = {
 				currentPeriodStart: new Date(),
 				currentPeriodEnd: null, // will be set by webhook renewal
 				cancelAtPeriodEnd: false,
-				metadata: { ...meta, paymentVerified: true },
+				metadata,
 			});
 
 			await entitlementService.resetUsage(context.user.id);
 
-			return { activated: true, plan, status: "active" };
+			return { activated: true, plan, status: "active", trialEndsAt: null };
 		}),
 
 	/** Protected: get the customer portal URL for managing subscription. */

@@ -49,7 +49,8 @@ function UsageMeter({ label, used, limit }: UsageMeterProps) {
 }
 
 function BillingPage() {
-	const { sub, isLoading, isError, isPaid, isTrial, trialDaysLeft, trialEligible, refetch } = useSubscription();
+	const { sub, isLoading, isError, isPaid, isTrial, trialDaysLeft, trialEligible, showUpgrade, refetch } =
+		useSubscription();
 	const [refreshing, setRefreshing] = useState(false);
 	const [portalLoading, setPortalLoading] = useState(false);
 
@@ -100,6 +101,8 @@ function BillingPage() {
 	const isCancelled = sub.status === "cancelled" && sub.cancelAtPeriodEnd;
 	const isFailed = sub.status === "failed";
 	const periodEnd = sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : null;
+	const trialEnd = sub.trialEndsAt ? new Date(sub.trialEndsAt).toLocaleDateString() : null;
+	const isTrialPass = sub.plan === "trial_pass";
 
 	return (
 		<div className="space-y-6">
@@ -162,14 +165,19 @@ function BillingPage() {
 						)}
 					</p>
 					<p className="mt-2 text-muted-foreground text-sm">
-						{isTrial && trialDaysLeft !== null ? (
-							<Trans id="billing.plan.trialLeft">{trialDaysLeft} days left in your trial.</Trans>
-						) : isCancelled && periodEnd ? (
+						{/* A trial cancelled in the portal ends without a charge, so the cancellation note comes first. */}
+						{isCancelled && periodEnd ? (
 							<span className="text-amber-700">
 								<Trans id="billing.cancelPending">
 									Your Pro plan ends on {periodEnd}. You'll keep full access until then.
 								</Trans>
 							</span>
+						) : isTrialPass && trialDaysLeft !== null && trialEnd ? (
+							<Trans id="billing.plan.trialPass">
+								{trialDaysLeft} days left in your trial. It ends on {trialEnd}, and nothing renews.
+							</Trans>
+						) : isTrial && trialDaysLeft !== null ? (
+							<Trans id="billing.plan.trialLeft">{trialDaysLeft} days left in your trial.</Trans>
 						) : isPaid && periodEnd ? (
 							<Trans id="billing.plan.renews">Renews on {periodEnd}.</Trans>
 						) : (
@@ -178,7 +186,8 @@ function BillingPage() {
 							</Trans>
 						)}
 					</p>
-					{isPaid && (
+					{/* The one-time pass has no subscription to manage. */}
+					{isPaid && !isTrialPass && (
 						<Button onClick={handlePortal} disabled={portalLoading} variant="outline" className="mt-4">
 							{portalLoading ? (
 								<Trans id="billing.portal.loading">Opening portal...</Trans>
@@ -208,7 +217,7 @@ function BillingPage() {
 				</section>
 			</div>
 
-			{(!isPaid || isTrial) && (
+			{showUpgrade && (
 				<section aria-labelledby="upgrade-heading" className="space-y-3">
 					<h2 id="upgrade-heading" className="flex items-center gap-2 font-display font-semibold text-xl">
 						<SparkleIcon weight="fill" aria-hidden="true" className="size-5 text-primary" />

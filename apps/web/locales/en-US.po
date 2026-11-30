@@ -28,10 +28,6 @@ msgstr "Created"
 msgid "Name"
 msgstr "Name"
 
-#: src/routes/_home/-sections/pricing.tsx
-msgid "-75%"
-msgstr "-75%"
-
 #. placeholder {0}: section.items.length
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom.tsx
 msgid "{0, plural, one {# item} other {# items}}"
@@ -81,9 +77,9 @@ msgid "billing.plan.trialLeft"
 msgstr "{trialDaysLeft} days left in your trial."
 
 #. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.trial.description"
-msgstr "{trialDaysLeft} days left on your trial. Lock in yearly Pro and save 75% compared with monthly."
+#: src/routes/dashboard/settings/billing.tsx
+msgid "billing.plan.trialPass"
+msgstr "{trialDaysLeft} days left in your trial. It ends on {trialEnd}, and nothing renews."
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
@@ -135,12 +131,12 @@ msgstr "6 months"
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
-msgid "billing.picker.trialNote"
-msgstr "7 days of every Pro tool. Not sure yet? Start here."
+msgid "billing.trial.note"
+msgstr "7 days of every Pro tool. No auto-renewal: nothing is charged after."
 
 #. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.offer.label"
+#: src/features/billing/plan-picker.tsx
+msgid "billing.tabs.trial"
 msgstr "7-day trial"
 
 #. js-lingui-explicit-id
@@ -1044,6 +1040,7 @@ msgid "Could not start checkout. Please try again."
 msgstr "Could not start checkout. Please try again."
 
 #: src/features/auth/pages/login.tsx
+#: src/routes/dashboard/route.tsx
 msgid "Could not start checkout. You can try again from your billing settings."
 msgstr "Could not start checkout. You can try again from your billing settings."
 
@@ -1609,11 +1606,6 @@ msgstr "Enter your password to confirm setting up two-factor authentication. Whe
 #: src/dialogs/auth/disable-two-factor.tsx
 msgid "Enter your password to disable two-factor authentication. Your account will be less secure without 2FA enabled."
 msgstr "Enter your password to disable two-factor authentication. Your account will be less secure without 2FA enabled."
-
-#. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.offer.description"
-msgstr "Every Pro tool. Unlimited resumes."
 
 #: src/routes/_home/-sections/pricing.tsx
 msgid "Everything you need for a professional resume:"
@@ -2411,11 +2403,6 @@ msgstr "Keep or revert this update before requesting another AI change."
 msgid "billing.upgrade.keepPro"
 msgstr "Keep Pro after your trial"
 
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.trial.title"
-msgstr "Keep Pro after your trial"
-
 #: src/components/section-tips.tsx
 msgid "Keep this entry relevant, specific, and easy to scan."
 msgstr "Keep this entry relevant, specific, and easy to scan."
@@ -2675,10 +2662,6 @@ msgstr "Microsoft Word"
 msgid "home.pricing.monthly"
 msgstr "Monthly"
 
-#: src/routes/_home/-sections/pricing.tsx
-msgid "Monthly billing"
-msgstr "Monthly billing"
-
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "More"
 msgstr "More"
@@ -2842,6 +2825,11 @@ msgstr "Notes"
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.demo.one"
 msgstr "One column"
+
+#. js-lingui-explicit-id
+#: src/features/billing/plan-picker.tsx
+msgid "billing.trial.oneTime"
+msgstr "one-time"
 
 #. Resume card context menu action to open the resume editor
 #. Resume card dropdown action to open the resume editor
@@ -3105,20 +3093,16 @@ msgstr "Primary Color"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
 
-#: src/routes/checkout/success.tsx
+#: src/features/billing/checkout-plan.ts
 msgid "Pro Monthly"
 msgstr "Pro Monthly"
-
-#: src/routes/checkout/success.tsx
-msgid "Pro Trial"
-msgstr "Pro Trial"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.plan.trial"
 msgstr "Pro Trial"
 
-#: src/routes/checkout/success.tsx
+#: src/features/billing/checkout-plan.ts
 msgid "Pro Yearly"
 msgstr "Pro Yearly"
 
@@ -4338,12 +4322,6 @@ msgstr "Try again"
 msgid "billing.retry"
 msgstr "Try again"
 
-#. js-lingui-explicit-id
-#: src/features/billing/plan-picker.tsx
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.offer.title"
-msgstr "Try all of Pro."
-
 #: src/routes/builder/$resumeId/-sidebar/right/sections/statistics.tsx
 msgid "Turn on public sharing to track how many times your resume has been viewed or downloaded. Only you can see your resume's statistics."
 msgstr "Turn on public sharing to track how many times your resume has been viewed or downloaded. Only you can see your resume's statistics."
@@ -4796,10 +4774,6 @@ msgstr "Write, edit and preview your resume. No credit card needed to begin."
 msgid "home.pricing.yearly"
 msgstr "Yearly"
 
-#: src/routes/_home/-sections/pricing.tsx
-msgid "Yearly billing"
-msgstr "Yearly billing"
-
 #: src/features/resume/builder/ai-review.tsx
 msgid "Yes"
 msgstr "Yes"
@@ -4829,6 +4803,10 @@ msgstr "Yes. You can write your resume in multiple languages and customize secti
 msgid "home.faq.freeText"
 msgstr "Yes. Your first resume is free forever, with unlimited watermark-free PDF downloads, access to every template, and full layout and design control. No trial or credit card is required. You only pay for optional extras such as saving multiple resume versions or using AI writing assistance."
 
+#: src/features/billing/checkout-plan.ts
+msgid "You already have Pro. Manage your plan in billing settings."
+msgstr "You already have Pro. Manage your plan in billing settings."
+
 #: src/features/auth/pages/login.tsx
 msgid "You can also use your username to login."
 msgstr "You can also use your username to login."
@@ -4850,7 +4828,7 @@ msgstr "You kept these changes."
 msgid "billing.plan.freeNote"
 msgstr "You're building for free. Upgrade anytime for unlimited everything."
 
-#: src/features/billing/use-subscription.ts
+#: src/features/billing/checkout-plan.ts
 msgid "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 msgstr "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 
@@ -4873,6 +4851,11 @@ msgstr "You've used all your free AI chats"
 #: src/routes/checkout/success.tsx
 msgid "checkout.success.plan"
 msgstr "Your {0} plan is active. Enjoy unlimited resumes and AI chats!"
+
+#. js-lingui-explicit-id
+#: src/routes/checkout/success.tsx
+msgid "checkout.success.trialPass"
+msgstr "Your 7-day Pro trial has started. It ends on {trialEnd}, and nothing renews."
 
 #: src/features/settings/pages/danger-zone.tsx
 msgid "Your account has been deleted successfully."

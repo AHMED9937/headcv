@@ -6,9 +6,9 @@
  * uses `client.webhooks.unwrap()` on the raw body — never re-serialized JSON.
  */
 
-import type { CheckoutTheme } from "./checkout-theme";
 import type {
 	CheckoutSessionDetails,
+	CheckoutSessionParams,
 	CheckoutSessionResult,
 	CustomerPortalResult,
 	LocalizedPricing,
@@ -31,19 +31,23 @@ class WebhookSignatureError extends Error {
 }
 
 /** Maps a Dodo product ID back to our plan; the webhook's product is the source of truth. */
-export function getPlanForProductId(productId: string | undefined): "monthly" | "yearly" | "trial" | null {
+export function getPlanForProductId(
+	productId: string | undefined,
+): "monthly" | "yearly" | "trial" | "trial_pass" | null {
 	if (!productId) return null;
 	if (productId === env.DODO_PRODUCT_MONTHLY_ID) return "monthly";
 	if (productId === env.DODO_PRODUCT_YEARLY_ID) return "yearly";
+	if (productId === env.DODO_PRODUCT_TRIAL_PASS_ID) return "trial_pass";
+	// The retired $3 weekly product is no longer sold; mapped only for its subscriptions still winding down.
 	if (productId === env.DODO_PRODUCT_TRIAL_ID) return "trial";
 	return null;
 }
 
-function getProductId(plan: "monthly" | "yearly" | "trial"): string {
+function getProductId(plan: CheckoutSessionParams["plan"]): string {
 	const map: Record<string, string | undefined> = {
 		monthly: env.DODO_PRODUCT_MONTHLY_ID,
 		yearly: env.DODO_PRODUCT_YEARLY_ID,
-		trial: env.DODO_PRODUCT_TRIAL_ID,
+		trial_pass: env.DODO_PRODUCT_TRIAL_PASS_ID,
 	};
 	const id = map[plan];
 	if (!id) throw new Error(`No Dodo product ID configured for plan: ${plan}`);
@@ -109,15 +113,7 @@ function getClient(): DodoPayments {
 export class DodoPaymentsProvider implements PaymentProvider {
 	readonly name = "dodo" as const;
 
-	async createCheckoutSession(params: {
-		plan: "monthly" | "yearly" | "trial";
-		customerEmail: string;
-		customerName?: string;
-		customerId?: string;
-		returnUrl: string;
-		metadata?: Record<string, string>;
-		theme?: CheckoutTheme;
-	}): Promise<CheckoutSessionResult> {
+	async createCheckoutSession(params: CheckoutSessionParams): Promise<CheckoutSessionResult> {
 		const client = getClient();
 		const productId = getProductId(params.plan);
 
@@ -126,6 +122,9 @@ export class DodoPaymentsProvider implements PaymentProvider {
 		// a different country (e.g. Vercel's edge) than the actual user.
 		const session = await client.checkoutSessions.create({
 			product_cart: [{ product_id: productId, quantity: 1 }],
+			// The trial is its own one-time product, so a subscription never opens with one, even if a trial is
+			// left on the plan's price in the Dodo dashboard.
+			...(params.plan === "trial_pass" ? {} : { subscription_data: { trial_period_days: 0 } }),
 			customer: {
 				email: params.customerEmail,
 				...(params.customerName ? { name: params.customerName } : {}),

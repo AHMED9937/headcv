@@ -1,14 +1,15 @@
+import type { CheckoutPlan } from "./checkout-plan";
 import { t } from "@lingui/core/macro";
-import { ORPCError } from "@orpc/client";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { client, orpc } from "@/libs/orpc/client";
+import { checkoutErrorMessage } from "./checkout-plan";
+
+export type { CheckoutPlan } from "./checkout-plan";
 
 const CHECKOUT_REDIRECT_TIMEOUT_MS = 10_000;
-
-export type CheckoutPlan = "monthly" | "yearly" | "trial";
 
 export type LocalizedPricing = { currency: string; rate: number };
 const USD_PRICING: LocalizedPricing = { currency: "USD", rate: 1 };
@@ -36,12 +37,14 @@ export const usageRatio = (used: number, limit: number) => (limit <= 0 ? 0 : Mat
 export function useSubscription({ enabled = true }: { enabled?: boolean } = {}) {
 	const query = useQuery({ ...orpc.billing.getSubscription.queryOptions({ input: {} }), enabled, staleTime: 60_000 });
 	const sub = query.data;
+	const { flags } = useRouteContext({ strict: false });
 
 	const isPaid = sub?.effectiveAccess === "paid";
-	const isTrial = isPaid && sub?.plan === "trial";
+	// The server reports a trial end only while a trial is running.
+	const isTrial = isPaid && !!sub?.trialEndsAt;
 	const trialDaysLeft =
-		isTrial && sub?.currentPeriodEnd
-			? Math.max(0, Math.ceil((new Date(sub.currentPeriodEnd).getTime() - Date.now()) / DAY_MS))
+		isTrial && sub?.trialEndsAt
+			? Math.max(0, Math.ceil((new Date(sub.trialEndsAt).getTime() - Date.now()) / DAY_MS))
 			: null;
 	const nearLimit =
 		!!sub &&
@@ -56,9 +59,12 @@ export function useSubscription({ enabled = true }: { enabled?: boolean } = {}) 
 		isTrial,
 		trialDaysLeft,
 		nearLimit,
-		// Unknown (loading or signed out) stays eligible; the server enforces the rule.
-		trialEligible: sub?.trialEligible ?? true,
-		showUpgrade: !!sub && (!isPaid || isTrial),
+		// Offered only once the trial's product is configured. Unknown users (loading or signed out) stay
+		// eligible; the server enforces the once-per-user rule at checkout.
+		trialEligible: !!flags?.trialAvailable && (sub?.trialEligible ?? true),
+		// Subscribers change plans in the portal (a second checkout would double-bill). The one-time trial pass
+		// never renews, so its holders may pick a plan to keep Pro.
+		showUpgrade: !!sub && (!isPaid || sub.plan === "trial_pass"),
 	};
 }
 
@@ -103,11 +109,7 @@ export function useCheckout() {
 				redirectTimeoutRef.current = null;
 			}
 			setPendingPlan(null);
-			toast.error(
-				error instanceof ORPCError && error.code === "TRIAL_ALREADY_USED"
-					? t`You've already used your 7-day trial. Choose monthly or yearly to keep going.`
-					: t`Could not start checkout. Please try again.`,
-			);
+			toast.error(checkoutErrorMessage(error) ?? t`Could not start checkout. Please try again.`);
 		}
 	};
 

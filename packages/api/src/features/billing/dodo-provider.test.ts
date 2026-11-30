@@ -7,6 +7,7 @@ vi.mock("@headcv/env/server", () => ({
 		DODO_PRODUCT_MONTHLY_ID: "pdt_monthly",
 		DODO_PRODUCT_YEARLY_ID: "pdt_yearly",
 		DODO_PRODUCT_TRIAL_ID: "pdt_trial",
+		DODO_PRODUCT_TRIAL_PASS_ID: "pdt_pass",
 	},
 }));
 
@@ -66,6 +67,22 @@ describe("DodoPaymentsProvider.createCheckoutSession", () => {
 
 		expect(sentBody()?.billing_address).toBeUndefined();
 		expect(sentBody()?.billing_currency).toBeUndefined();
+	});
+
+	it("sells the 7-day trial as the one-time pass product, with nothing to renew", async () => {
+		await new DodoPaymentsProvider().createCheckoutSession({ ...baseParams, plan: "trial_pass" });
+
+		expect(sentBody()?.product_cart).toEqual([{ product_id: "pdt_pass", quantity: 1 }]);
+		expect(sentBody()?.subscription_data).toBeUndefined();
+	});
+
+	it("never opens a Monthly or Yearly subscription with a trial, even if one is left on the price", async () => {
+		for (const plan of ["monthly", "yearly"] as const) {
+			await new DodoPaymentsProvider().createCheckoutSession({ ...baseParams, plan });
+
+			expect(sentBody()?.product_cart).toEqual([{ product_id: `pdt_${plan}`, quantity: 1 }]);
+			expect(sentBody()?.subscription_data).toEqual({ trial_period_days: 0 });
+		}
 	});
 });
 

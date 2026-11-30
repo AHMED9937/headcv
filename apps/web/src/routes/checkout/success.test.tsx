@@ -42,13 +42,30 @@ function renderPage() {
 
 describe("Checkout success page", () => {
 	it("shows progress immediately, then the activated plan", async () => {
-		mocks.verify.mockResolvedValue({ activated: true, plan: "trial", status: "active" });
+		mocks.verify.mockResolvedValue({ activated: true, plan: "yearly", status: "active", trialEndsAt: null });
 		renderPage();
 
 		expect(screen.getByRole("heading", { name: "Verifying payment..." })).toBeInTheDocument();
 		expect(await screen.findByRole("heading", { name: "Welcome to Pro!" })).toBeInTheDocument();
-		expect(screen.getByText(/Your Pro Trial plan is active/)).toBeInTheDocument();
+		expect(screen.getByText(/Your Pro Yearly plan is active/)).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "Go to Dashboard" })).toHaveAttribute("href", "/dashboard");
+	});
+
+	it("confirms a started trial, when it ends, and that nothing renews", async () => {
+		const endsAt = new Date("2026-11-28T10:00:00Z");
+		mocks.verify.mockResolvedValue({
+			activated: true,
+			plan: "trial_pass",
+			status: "active",
+			trialEndsAt: endsAt.toISOString(),
+		});
+		renderPage();
+
+		expect(
+			await screen.findByText(
+				`Your 7-day Pro trial has started. It ends on ${endsAt.toLocaleDateString()}, and nothing renews.`,
+			),
+		).toBeInTheDocument();
 	});
 
 	it("keeps polling with a pending message while the payment is confirmed", async () => {
