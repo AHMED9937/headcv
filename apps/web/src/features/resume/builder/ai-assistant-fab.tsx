@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { ChatCircleDotsIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@headcv/ui/components/button";
+import { useDirection } from "@headcv/ui/components/direction";
 import { cn } from "@headcv/utils/style";
 import { useAiAssistant } from "./ai-assistant";
 
@@ -11,10 +12,10 @@ const DRAG_THRESHOLD = 8;
 
 type Point = { x: number; y: number };
 
-function loadSavedPosition(): Point {
+function loadSavedPosition(storageKey: string): Point {
 	if (typeof window === "undefined") return { x: 0, y: 0 };
 	try {
-		const raw = localStorage.getItem(POSITION_KEY);
+		const raw = localStorage.getItem(storageKey);
 		if (raw) return JSON.parse(raw) as Point;
 	} catch {
 		// Storage may be disabled or contain invalid data.
@@ -24,6 +25,8 @@ function loadSavedPosition(): Point {
 
 export function AiAssistantFab() {
 	const { hasReviewableChanges, open, openThreads } = useAiAssistant();
+	// The offset is measured from the corner the button starts in, which differs per direction.
+	const storageKey = `${POSITION_KEY}-${useDirection()}`;
 	const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
 	const [isLoaded, setIsLoaded] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
@@ -32,18 +35,18 @@ export function AiAssistantFab() {
 	const start = useRef({ clientX: 0, clientY: 0, offsetX: 0, offsetY: 0 });
 
 	useEffect(() => {
-		setOffset(loadSavedPosition());
+		setOffset(loadSavedPosition(storageKey));
 		setIsLoaded(true);
-	}, []);
+	}, [storageKey]);
 
 	useEffect(() => {
 		if (!isLoaded) return;
 		try {
-			localStorage.setItem(POSITION_KEY, JSON.stringify(offset));
+			localStorage.setItem(storageKey, JSON.stringify(offset));
 		} catch {
 			// Storage may be disabled.
 		}
-	}, [offset, isLoaded]);
+	}, [offset, isLoaded, storageKey]);
 
 	const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
 		event.currentTarget.setPointerCapture(event.pointerId);
@@ -89,11 +92,11 @@ export function AiAssistantFab() {
 
 	if (open) return null;
 
-	// Single-pane layouts (below lg, see BuilderSplitView) put it over the editor itself, so there it is
-	// icon-only and lifts above bottom-pinned controls that opt in with `data-fab-avoid` (step bar, preview dock).
+	// Single-pane layouts (below lg, see BuilderSplitView) put it over the editor itself, so there it is icon-only.
+	// Below 2xl the label (longest in Arabic) can reach the preview dock, so it lifts above controls marked `data-fab-avoid`.
 	return (
 		<div
-			className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6 max-lg:[:root:has([data-fab-avoid])_&]:bottom-22"
+			className="fixed end-4 bottom-4 z-50 sm:end-6 sm:bottom-6 max-2xl:[:root:has([data-fab-avoid])_&]:bottom-22"
 			style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
 		>
 			<Button

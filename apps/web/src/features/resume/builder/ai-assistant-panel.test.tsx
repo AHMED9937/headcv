@@ -77,7 +77,7 @@ describe("AiAssistantPanel", () => {
 		renderPanel();
 
 		const panel = screen.getByRole("dialog");
-		expect(panel).toHaveClass("fixed", "right-3", "bottom-20", "sm:right-6");
+		expect(panel).toHaveClass("fixed", "end-3", "bottom-20", "sm:end-6");
 	});
 
 	it("calls focusChanges when the View changes button is clicked", async () => {

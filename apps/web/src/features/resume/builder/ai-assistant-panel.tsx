@@ -32,7 +32,7 @@ export function AiAssistantPanel() {
 			role="dialog"
 			aria-modal="false"
 			aria-labelledby="builder-ai-assistant-title"
-			className="fixed right-3 bottom-20 z-60 flex h-[min(42rem,calc(100svh-6rem))] w-[calc(100vw-1.5rem)] max-w-[32rem] flex-col overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl sm:right-6"
+			className="fixed end-3 bottom-20 z-60 flex h-[min(42rem,calc(100svh-6rem))] w-[calc(100vw-1.5rem)] max-w-[32rem] flex-col overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl sm:end-6"
 		>
 			<header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3">
 				<div className="min-w-0">
