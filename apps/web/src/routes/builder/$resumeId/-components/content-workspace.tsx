@@ -1,7 +1,8 @@
 import type { LeftSidebarSection } from "@/libs/resume/section";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDialogStore } from "@/dialogs/store";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
+import { AiFabClearance } from "@/features/resume/builder/ai-fab-clearance";
 import { useCurrentResume } from "@/features/resume/builder/draft";
 import { getLayoutOrderedLeftSidebarSections } from "@/libs/resume/section";
 import { getSectionComponent } from "../-sidebar/left/section-components";
@@ -52,13 +53,20 @@ export function ContentWorkspacePanel({ section, onSectionChange }: ContentWorks
 			? section
 			: (visibleSections[0] ?? "summary");
 
-	useEffect(() => {
-		if (!activeSection || !scrollRef.current) return;
-
+	// Applied before the sections first mount (and before paint), so the inactive ones start collapsed
+	// instead of animating shut on load and shifting the page.
+	const [isReady, setIsReady] = useState(false);
+	useLayoutEffect(() => {
 		expandLeftSection(activeSection);
-		const target = scrollRef.current.querySelector(`#sidebar-${activeSection}`);
-		target?.scrollIntoView({ behavior: "smooth", block: "start" });
+		setIsReady(true);
 	}, [activeSection, expandLeftSection]);
+
+	useEffect(() => {
+		if (!isReady) return;
+
+		const target = scrollRef.current?.querySelector(`#sidebar-${activeSection}`);
+		target?.scrollIntoView({ behavior: "smooth", block: "start" });
+	}, [activeSection, isReady]);
 
 	const showAiReview = visibleSections.includes("ai-review");
 	const contentSections = visibleSections.filter((type) => type !== "ai-review");
@@ -71,7 +79,7 @@ export function ContentWorkspacePanel({ section, onSectionChange }: ContentWorks
 			>
 				<BuilderSectionNavigationProvider navigateToSection={onSectionChange}>
 					<div className="space-y-4 p-4 sm:p-6">
-						{showingInlineEditor ? (
+						{!isReady ? null : showingInlineEditor ? (
 							<InlineSectionEditor />
 						) : (
 							<>
@@ -88,6 +96,7 @@ export function ContentWorkspacePanel({ section, onSectionChange }: ContentWorks
 								)}
 							</>
 						)}
+						<AiFabClearance />
 					</div>
 				</BuilderSectionNavigationProvider>
 			</div>

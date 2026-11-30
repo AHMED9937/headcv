@@ -73,7 +73,7 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 	return (
 		<div
 			className={cn(
-				"absolute inset-x-0 top-0 z-50 min-h-16 items-center gap-3 border-primary/15 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur md:flex md:gap-5 md:px-5",
+				"absolute inset-x-0 top-0 z-50 min-h-16 items-center gap-3 overflow-x-clip border-primary/15 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur md:flex md:gap-5 md:px-5",
 				workspace ? "grid grid-cols-[minmax(0,1fr)_auto]" : "flex",
 			)}
 		>
