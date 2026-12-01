@@ -119,7 +119,13 @@ describe("billing.createCheckoutSession", () => {
 });
 
 describe("billing.verifyAndActivate", () => {
-	const paid = { sessionId: "cks_1", paymentStatus: "succeeded", customerId: "cus_1", subscriptionId: null };
+	const paid = {
+		sessionId: "cks_1",
+		paymentStatus: "succeeded",
+		customerId: "cus_1",
+		subscriptionId: null,
+		paymentId: "pay_1",
+	};
 	const verify = () => call(billingRouter.verifyAndActivate, {}, { context });
 
 	it("starts the pass when the success page confirms the payment before the webhook", async () => {
@@ -141,6 +147,36 @@ describe("billing.verifyAndActivate", () => {
 			expect.objectContaining({ userId: "user-1", providerCustomerId: "cus_1" }),
 		);
 		expect(billing.upsertSubscription).not.toHaveBeenCalled();
+	});
+
+	it("remembers which payment started the pass, so the webhook can tell a second payment apart", async () => {
+		billing.getSubscription.mockResolvedValue({
+			...freeUser,
+			status: "pending",
+			metadata: { sessionId: "cks_1", pendingPlan: "trial_pass" },
+		});
+		provider.getCheckoutSession.mockResolvedValue({ ...paid, paymentId: "pay_1" });
+		billing.startTrialPass.mockResolvedValue(new Date(Date.now() + 7 * DAY));
+
+		await verify();
+
+		expect(billing.startTrialPass).toHaveBeenCalledWith(
+			expect.objectContaining({ metadata: expect.objectContaining({ payment_id: "pay_1" }) }),
+		);
+	});
+
+	it("does not start a second trial from a checkout left open before the first one was paid", async () => {
+		billing.getSubscription.mockResolvedValue({
+			...passHolder(-1),
+			metadata: { sessionId: "cks_2", pendingPlan: "trial_pass" },
+		});
+		provider.getCheckoutSession.mockResolvedValue({ ...paid, paymentId: "pay_second" });
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		await expect(verify()).resolves.toMatchObject({ activated: false });
+		expect(billing.startTrialPass).not.toHaveBeenCalled();
+		expect(log).toHaveBeenCalledWith(expect.stringContaining("pay_second"));
+		log.mockRestore();
 	});
 
 	it("does not report an ended pass as active", async () => {

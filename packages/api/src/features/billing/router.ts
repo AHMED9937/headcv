@@ -13,6 +13,7 @@ import {
 	getPlanLimits,
 	getTrialEnd,
 	hasUsedTrial,
+	isRepeatTrialPayment,
 } from "./service";
 
 const IP_GEO_TTL_MS = 24 * 60 * 60 * 1000;
@@ -316,12 +317,20 @@ export const billingRouter = {
 			const metadata = { ...meta, paymentVerified: true };
 
 			if (plan === "trial_pass") {
+				if (isRepeatTrialPayment(sub, session.paymentId)) {
+					console.error(
+						`[billing] TRIAL PASS PAID TWICE user=${context.user.id} payment=${session.paymentId}: refund it`,
+					);
+					const active = getEffectiveAccess(sub) === "paid";
+					const trialEndsAt = getTrialEnd(sub)?.toISOString() ?? null;
+					return { activated: active, plan: sub.plan, status: sub.status, trialEndsAt };
+				}
 				const endsAt = await billingService.startTrialPass({
 					userId: context.user.id,
 					provider: provider.name,
 					providerCustomerId: session.customerId,
 					startedAt: new Date(),
-					metadata,
+					metadata: { ...metadata, payment_id: session.paymentId },
 				});
 				await entitlementService.resetUsage(context.user.id);
 				return { activated: true, plan, status: "active", trialEndsAt: endsAt.toISOString() };

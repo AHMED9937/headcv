@@ -83,6 +83,18 @@ export function hasUsedTrial(sub: { plan: string; trialUsedAt: Date | null }): b
 	return sub.trialUsedAt !== null || sub.plan === "trial" || sub.plan === "trial_pass";
 }
 
+/**
+ * A trial-pass payment other than the one that started the user's trial: two checkouts were opened before
+ * paying, so checkout's once-per-user rule couldn't see it. It must not start the trial again.
+ */
+export function isRepeatTrialPayment(
+	sub: { plan: string; trialUsedAt: Date | null; metadata: unknown },
+	paymentId: string | null | undefined,
+): boolean {
+	const startedBy = (sub.metadata as { payment_id?: unknown } | null)?.payment_id;
+	return hasUsedTrial(sub) && (!paymentId || startedBy !== paymentId);
+}
+
 /** When the user's running trial ends, or null when they aren't on one. */
 export function getTrialEnd(sub: Parameters<typeof getEffectiveAccess>[0] & { trialEndsAt: Date | null }): Date | null {
 	if (getEffectiveAccess(sub) !== "paid") return null;
