@@ -117,7 +117,8 @@ function GuidedBuilderShell() {
 	const isReview = currentStep === "review";
 
 	return (
-		<div className="flex h-svh min-h-0 flex-col overflow-hidden pt-16">
+		// Below lg the header puts the step picker on a second row, as the imported builder does with its tabs below md.
+		<div className="flex h-svh min-h-0 flex-col overflow-hidden pt-[7.5rem] lg:pt-16">
 			<BuilderHeader compact progress={{ currentStep, onChange: setStep }} />
 			<AiAssistantBanner />
 			<BuilderSplitView
