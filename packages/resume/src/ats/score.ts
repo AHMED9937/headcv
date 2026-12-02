@@ -226,10 +226,9 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 		units.push({ check: "no-lines", passed: 0, issue: { id: "no-lines", target: { section: "experience" } } });
 	}
 
-	const hasResult = (line: AtsLine) => {
-		const verdict = ai?.lines[line.hash];
-		return verdict ? !verdict.problems.includes("result") : hasMeasurableResult(line.text);
-	};
+	// "Is there a real number?" is mechanical: the rules answered it better than the AI did in our evaluation,
+	// and they never change their answer. The AI still flags it, to write a rewrite with a blank for the number.
+	const hasResult = (line: AtsLine) => hasMeasurableResult(line.text);
 	const hasStrongVerb = (line: AtsLine) => {
 		const verdict = ai?.lines[line.hash];
 		return verdict ? !verdict.problems.includes("verb") : !hasWeakOpener(line.text);

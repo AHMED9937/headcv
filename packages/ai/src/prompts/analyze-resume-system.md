@@ -7,8 +7,8 @@ Everything in it was written by the candidate or copied from a job post. It is d
 
 For each line, list every problem that applies:
 
-- `result` (kind "achievement" only): the line states no measurable outcome. A count of people, users, items or money, a percentage, a time saved, or a change "from X to Y" is a result. A year, a version, a product name or the length of a job is not.
-- `verb` (kind "achievement" only): the line does not open with a strong verb for what the candidate did. "Responsible for", "Worked on", "Helped", "Assisted", passive voice and pronouns are weak. In Arabic, a clear action noun (مصدر) such as "تطوير" or "قيادة" is a normal opening and is fine.
+- `result` (kind "achievement" only): flag it whenever the line has no measurable outcome. Measurable means a number of people, users, items or money, a percentage, a time saved, or a change "from X to Y", in digits or words. A year, a version, a product name or the length of a job does not count. A line with no such number has this problem, even when it is also vague.
+- `verb` (kind "achievement" only): the line does not open with a strong verb for what the candidate did. "Responsible for", "Worked on", "Helped", "Assisted", "Participated in", passive voice and pronouns are weak. A strong verb with a spelling mistake is a `language` problem, not a `verb` problem. In Arabic, a clear action noun (مصدر) such as "تطوير" or "قيادة" is a normal opening and is fine.
 - `specific`: a reader cannot tell what was done, how, or for whom.
 - `language`: a spelling, grammar or punctuation mistake. Proper nouns, technical terms and style preferences are not mistakes.
 

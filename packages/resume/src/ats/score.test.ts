@@ -366,21 +366,23 @@ describe("AI verdicts", () => {
 	const line = "Shipped 5 integrated subsystems in TypeScript and React for the team";
 	const data = strongResume((draft) => setLines(draft, [line]));
 
-	it("override the rules for that line and carry the rewrite", () => {
-		const ai = analysis({ lines: { [hashText(line)]: { problems: ["result", "specific"], rewrite: "Better" } } });
+	it("add the problems only judgment can find, and carry the rewrite", () => {
+		const ai = analysis({ lines: { [hashText(line)]: { problems: ["specific", "language"], rewrite: "Better" } } });
 		const [issue] = scoreResume(data, ai).issues;
 
-		expect(checksOf(data)).not.toContain("result");
-		expect(issue).toMatchObject({ checks: ["result", "specific"], rewrite: "Better" });
+		expect(checksOf(data)).toEqual([]);
+		expect(issue).toMatchObject({ checks: ["specific", "language"], rewrite: "Better" });
 	});
 
-	it("clear a line the rules were wrong about", () => {
+	it("never decide whether a line has a measurable result: the rules do", () => {
 		const text = "Turned a failing release process into the standard every TypeScript and React team follows";
-		const unclear = strongResume((draft) => setLines(draft, [text]));
-		const ai = analysis({ lines: { [hashText(text)]: { problems: [], rewrite: null } } });
+		const noNumber = strongResume((draft) => setLines(draft, [text]));
+		const saysFine = analysis({ lines: { [hashText(text)]: { problems: [], rewrite: null } } });
+		const saysMissing = analysis({ lines: { [hashText(line)]: { problems: ["result"], rewrite: "Better" } } });
 
-		expect(checksOf(unclear)).toContain("result");
-		expect(checksOf(unclear, ai)).not.toContain("result");
+		expect(checksOf(noNumber, saysFine)).toContain("result");
+		expect(checksOf(data, saysMissing)).not.toContain("result");
+		expect(scoreResume(data, saysMissing).overall).toBe(scoreResume(data).overall);
 	});
 
 	it("decide whether the opening verb is strong", () => {
@@ -403,14 +405,14 @@ describe("AI verdicts", () => {
 	});
 
 	it("stop applying as soon as the words change", () => {
-		const ai = analysis({ lines: { [hashText(line)]: { problems: ["result"], rewrite: null } } });
+		const ai = analysis({ lines: { [hashText(line)]: { problems: ["specific"], rewrite: null } } });
 		const edited = structuredClone(data);
 		const [target] = listLines(edited).filter(({ text }) => text === line);
 		if (!target) throw new Error("expected the line");
 		replaceLine(edited, target, "Shipped 9 integrated subsystems in TypeScript and React for the team");
 
-		expect(checksOf(data, ai)).toContain("result");
-		expect(checksOf(edited, ai)).not.toContain("result");
+		expect(checksOf(data, ai)).toContain("specific");
+		expect(checksOf(edited, ai)).not.toContain("specific");
 	});
 
 	it("are only requested for lines the AI has not seen, once each", () => {
