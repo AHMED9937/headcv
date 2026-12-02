@@ -56,6 +56,9 @@ function Controls() {
 			<button type="button" onClick={() => context.editManually("experience")}>
 				Edit experience manually
 			</button>
+			<button type="button" onClick={() => context.askAI("Fix this line")}>
+				Ask AI
+			</button>
 			<button type="button" onClick={context.refreshAction}>
 				Refresh
 			</button>
@@ -188,5 +191,32 @@ describe("AI review provider", () => {
 		await userEvent.click(screen.getByText("Edit experience manually"));
 		const { search } = mocks.navigate.mock.calls[0][0];
 		expect(search({ tab: "review" })).toEqual({ tab: "review", section: "experience" });
+	});
+
+	it("asks AI anything after keeping the pending update", async () => {
+		mocks.confirm.mockResolvedValue(true);
+		await renderProvider();
+		await userEvent.click(screen.getByText("Ask AI"));
+		await screen.findByText("Chat open");
+
+		expect(mocks.keep).toHaveBeenCalledWith({ id: "action-1" }, expect.anything());
+		expect(screen.getByText("Fix this line")).toBeInTheDocument();
+	});
+
+	it("asks AI straight away when nothing is pending", async () => {
+		mocks.action = null;
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		render(
+			<QueryClientProvider client={queryClient}>
+				<AiAssistantProvider resumeId="resume-1">
+					<Controls />
+				</AiAssistantProvider>
+			</QueryClientProvider>,
+		);
+		await userEvent.click(screen.getByText("Ask AI"));
+
+		await screen.findByText("Chat open");
+		expect(mocks.confirm).not.toHaveBeenCalled();
+		expect(screen.getByText("Fix this line")).toBeInTheDocument();
 	});
 });

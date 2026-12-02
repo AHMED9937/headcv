@@ -1,12 +1,14 @@
 import type { AtsIssue, AtsReport, AtsTarget } from "@headcv/resume/ats";
 import type { ReactNode } from "react";
 import type { MobileBuilderView } from "@/routes/builder/$resumeId/-components/mobile-view-switch";
+import type { AtsAi } from "./ats-ai";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useDeferredValue, useMemo, useState } from "react";
 import { useDialogStore } from "@/dialogs/store";
 import { useSubscription } from "@/features/billing/use-subscription";
 import { useResumeStore } from "@/features/resume/builder/draft";
 import { useResumeDataForPreview } from "@/libs/inline-edit-preview-override";
+import { inertAtsAi, useAtsAi } from "./ats-ai";
 import { leaveOpenEditor, openTargetEditor, revealTarget } from "./ats-navigation";
 
 type AtsAccess = "loading" | "locked" | "granted" | "error";
@@ -14,6 +16,7 @@ type AtsAccess = "loading" | "locked" | "granted" | "error";
 type AtsContextValue = {
 	access: AtsAccess;
 	report: AtsReport | null;
+	ai: AtsAi;
 	retry: () => void;
 	selectedIssueId: string | null;
 	/** Opens an issue in the list and shows its place in the content editor. */
@@ -33,6 +36,7 @@ const noop = () => {};
 const AtsContext = createContext<AtsContextValue>({
 	access: "loading",
 	report: null,
+	ai: inertAtsAi,
 	retry: noop,
 	selectedIssueId: null,
 	selectIssue: noop,
@@ -49,7 +53,7 @@ export const useAts = () => useContext(AtsContext);
  * Holds the HeadCV ATS Score of the open resume. Both sides of the Review page and the header read it from here.
  * The engine is only downloaded for users whose plan includes the score.
  */
-export function AtsProvider({ children }: { children: ReactNode }) {
+export function AtsProvider({ resumeId, children }: { resumeId: string; children: ReactNode }) {
 	const { sub, isPaid, isError: isPlanError, refetch: refetchPlan } = useSubscription();
 	const {
 		data: engine,
@@ -65,7 +69,11 @@ export function AtsProvider({ children }: { children: ReactNode }) {
 
 	// Unsaved typing counts too, but typing must never wait for the score.
 	const data = useDeferredValue(useResumeDataForPreview());
-	const report = useMemo(() => (engine && data && isPaid ? engine.scoreResume(data) : null), [engine, data, isPaid]);
+	const { ai, ats } = useAtsAi({ resumeId, enabled: isPaid, engine, data });
+	const report = useMemo(
+		() => (engine && data && isPaid ? engine.scoreResume(data, ats) : null),
+		[engine, data, isPaid, ats],
+	);
 
 	const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
 	const [isEditingBasics, setIsEditingBasics] = useState(false);
@@ -120,6 +128,7 @@ export function AtsProvider({ children }: { children: ReactNode }) {
 		() => ({
 			access,
 			report,
+			ai,
 			retry,
 			selectedIssueId,
 			selectIssue,
@@ -129,7 +138,7 @@ export function AtsProvider({ children }: { children: ReactNode }) {
 			view,
 			setView,
 		}),
-		[access, report, retry, selectedIssueId, selectIssue, editIssue, isEditingBasics, onBasicsOpened, view],
+		[access, report, ai, retry, selectedIssueId, selectIssue, editIssue, isEditingBasics, onBasicsOpened, view],
 	);
 
 	return <AtsContext.Provider value={value}>{children}</AtsContext.Provider>;

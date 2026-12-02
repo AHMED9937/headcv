@@ -26,6 +26,10 @@ vi.mock("@/libs/inline-edit-preview-override", () => ({ useResumeDataForPreview:
 vi.mock("@/features/resume/builder/draft", () => ({
 	useResumeStore: { getState: () => ({ resume: { data: mocks.data } }) },
 }));
+vi.mock("./ats-ai", () => ({
+	inertAtsAi: {},
+	useAtsAi: () => ({ ai: {}, ats: null }),
+}));
 vi.mock("./ats-navigation", () => ({
 	revealTarget: mocks.reveal,
 	openTargetEditor: mocks.open,
@@ -78,7 +82,7 @@ const renderAts = ({ highlights = false } = {}) => {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	const tree = () => (
 		<QueryClientProvider client={client}>
-			<AtsProvider>
+			<AtsProvider resumeId="resume-1">
 				<AtsHighlightsProvider active={highlights}>
 					<Probe />
 				</AtsHighlightsProvider>

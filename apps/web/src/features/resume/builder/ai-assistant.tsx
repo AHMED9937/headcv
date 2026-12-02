@@ -49,6 +49,8 @@ type AiAssistantContextValue = {
 	keep: () => void;
 	regenerateSection: (sectionId: string) => void;
 	editWithAI: (sectionId: string) => void;
+	/** Opens a chat with this request typed in, after the pending AI update (if any) is kept. */
+	askAI: (prompt: string) => void;
 	editManually: (sectionId: string) => void;
 	revert: () => void;
 	clearDraft: () => void;
@@ -231,9 +233,8 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 		[currentResume.data.customSections],
 	);
 	const continueWithAI = useCallback(
-		async (sectionId: string, regenerate: boolean) => {
+		async (prompt: string) => {
 			if (keepMutation.isPending || revertMutation.isPending) return;
-			const label = resolveSectionLabel(sectionId);
 			if (action) {
 				const confirmed = await confirm(t`Keep this update and continue with AI?`, {
 					description: t`This keeps the entire pending update, including other sections. You can then request another change in chat.`,
@@ -252,27 +253,27 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 					return;
 				}
 			}
-			openChat(
-				regenerate
-					? t`Suggest an alternative version of my ${label} section. Preserve the facts and ask me before applying changes.`
-					: t`Help me edit my ${label} section. Ask what I want to change before applying changes.`,
-				action?.threadId,
-			);
+			openChat(prompt, action?.threadId);
 		},
-		[action, confirm, keepMutation, revertMutation.isPending, resolveSectionLabel, refreshAction, openChat],
+		[action, confirm, keepMutation, revertMutation.isPending, refreshAction, openChat],
 	);
 	const regenerateSection = useCallback(
 		(sectionId: string) => {
-			void continueWithAI(sectionId, true);
+			const label = resolveSectionLabel(sectionId);
+			void continueWithAI(
+				t`Suggest an alternative version of my ${label} section. Preserve the facts and ask me before applying changes.`,
+			);
 		},
-		[continueWithAI],
+		[continueWithAI, resolveSectionLabel],
 	);
 	const editWithAI = useCallback(
 		(sectionId: string) => {
-			void continueWithAI(sectionId, false);
+			const label = resolveSectionLabel(sectionId);
+			void continueWithAI(t`Help me edit my ${label} section. Ask what I want to change before applying changes.`);
 		},
-		[continueWithAI],
+		[continueWithAI, resolveSectionLabel],
 	);
+	const askAI = useCallback((prompt: string) => void continueWithAI(prompt), [continueWithAI]);
 	const editManually = useCallback(
 		(sectionId: string) => {
 			const leftSection = leftSidebarSections.includes(sectionId as LeftSidebarSection)
@@ -331,6 +332,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			keep,
 			regenerateSection,
 			editWithAI,
+			askAI,
 			editManually,
 			revert,
 			clearDraft,
@@ -363,6 +365,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			keep,
 			regenerateSection,
 			editWithAI,
+			askAI,
 			editManually,
 			revert,
 			clearDraft,

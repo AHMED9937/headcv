@@ -38,6 +38,9 @@ const PLAN_LIMITS: Record<PlanSlug, PlanLimits> = {
 /** Shared by every resume-creating path; the web client maps "resume limit" to its upgrade prompt. */
 export const RESUME_LIMIT_MESSAGE = "Free plan resume limit reached. Upgrade your plan for unlimited resumes.";
 
+/** The HeadCV ATS Score is a Pro feature; the web client maps the reason to its upgrade prompt. */
+export const ATS_SCORE_PAID_MESSAGE = "The HeadCV ATS Score is a Pro feature. Upgrade your plan to use it.";
+
 /** Deleting a resume is a Pro-only capability; the web client maps this to its upgrade prompt. */
 export const RESUME_DELETE_PAID_MESSAGE = "Deleting resumes is a Pro feature. Upgrade your plan to delete resumes.";
 
@@ -289,6 +292,11 @@ export const entitlementService = {
 	 * Account deletion (which erases all data) stays available to everyone — see auth service.
 	 */
 	async canDeleteResume(userId: string): Promise<boolean> {
+		return this.hasPaidAccess(userId);
+	},
+
+	/** Whether the user's plan is paid right now. The HeadCV ATS Score and resume deletion are paid-only. */
+	async hasPaidAccess(userId: string): Promise<boolean> {
 		const sub = await billingService.getSubscription(userId);
 		return getEffectiveAccess(sub) === "paid";
 	},

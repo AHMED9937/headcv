@@ -1,7 +1,7 @@
 import type { ResumeData } from "@headcv/schema/resume/data";
 import { describe, expect, it } from "vitest";
 import { defaultResumeData } from "@headcv/schema/resume/default";
-import { htmlToText, listLines, replaceBlockText, replaceLine } from "./lines";
+import { getLineField, htmlToText, listLines, replaceBlockText, replaceLine, setLineField } from "./lines";
 import { hashText } from "./text";
 
 const website = { url: "", label: "", inlineLink: false };
@@ -170,5 +170,42 @@ describe("replaceLine", () => {
 		draft.customSections = [];
 
 		for (const line of listLines(data).slice(1)) expect(replaceLine(draft, line, "New words")).toBe(false);
+	});
+});
+
+describe("getLineField and setLineField", () => {
+	const data = resume((draft) => {
+		draft.summary.content = "<p>Summary</p>";
+		draft.sections.experience.items = [
+			job({
+				description: "<p><strong>Bold</strong> line</p>",
+				roles: [{ id: "role", position: "", description: "<p>Role</p>" }],
+			}),
+		];
+	});
+
+	it.each([
+		[{ section: "summary" as const }, "<p>Summary</p>"],
+		[{ section: "experience" as const, itemId: "job" }, "<p><strong>Bold</strong> line</p>"],
+		[{ section: "experience" as const, itemId: "job", roleId: "role" }, "<p>Role</p>"],
+	])("read and write the whole field of %j, markup included", (target, html) => {
+		const draft = structuredClone(data);
+
+		expect(getLineField(draft, target)).toBe(html);
+		expect(setLineField(draft, target, "<p>New</p>")).toBe(true);
+		expect(getLineField(draft, target)).toBe("<p>New</p>");
+	});
+
+	it.each([
+		{ section: "basics" as const },
+		{ section: "experience" as const, itemId: "gone" },
+		{ section: "experience" as const, itemId: "job", roleId: "gone" },
+		{ section: "experience" as const, customSectionId: "gone", itemId: "job" },
+	])("find nothing for %j", (target) => {
+		const draft = structuredClone(data);
+
+		expect(getLineField(draft, target)).toBeUndefined();
+		expect(setLineField(draft, target, "<p>New</p>")).toBe(false);
+		expect(draft).toEqual(data);
 	});
 });

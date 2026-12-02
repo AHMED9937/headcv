@@ -21,7 +21,7 @@ export function EditActions({ onEditManually, onEditWithAI, onRegenerate, isBusy
 				<Button
 					size="sm"
 					variant="outline"
-					className="gap-1.5 text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
+					className="gap-1.5 text-green-800 hover:text-green-900 dark:text-green-300 dark:hover:text-green-200"
 					disabled={isBusy}
 					onClick={onEditWithAI}
 				>

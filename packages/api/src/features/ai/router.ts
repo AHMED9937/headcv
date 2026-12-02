@@ -4,13 +4,15 @@ import { ORPCError } from "@orpc/client";
 import { type } from "@orpc/server";
 import { AISDKError } from "ai";
 import { flattenError, ZodError, z } from "zod";
-import { storedResumeAnalysisSchema } from "@headcv/schema/resume/analysis";
+import { listLines } from "@headcv/resume/ats";
+import { ATS_JOB_DESCRIPTION_MAX_LENGTH, storedResumeAnalysisSchema } from "@headcv/schema/resume/analysis";
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
-import { entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
+import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
 import { resumeService } from "../resume/service";
-import { aiService, fileInputSchema } from "./service";
+import { analyzeWithAi, needsAi, planAnalysis, rewriteWithAi, summarizeForApi } from "./ats";
+import { aiService, fileInputSchema, getModel } from "./service";
 
 function isInvalidAiBaseUrlError(error: unknown): boolean {
 	return error instanceof Error && error.message === "INVALID_AI_BASE_URL";
@@ -41,6 +43,12 @@ async function getRunnableProvider(userId: string) {
 	if (!provider) throw new ORPCError("BAD_REQUEST", { message: "No tested AI provider is available." });
 
 	return provider;
+}
+
+/** The HeadCV ATS Score is paid-only. The structured reason lets the web app open the right upgrade prompt. */
+async function assertAtsScoreAccess(userId: string) {
+	if (await entitlementService.hasPaidAccess(userId)) return;
+	throw new ORPCError("UPGRADE_REQUIRED", { message: ATS_SCORE_PAID_MESSAGE, data: { reason: "ats-score" } });
 }
 
 export const aiRouter = {
@@ -191,15 +199,17 @@ export const aiRouter = {
 			path: "/ai/analyze-resume",
 			tags: ["AI"],
 			operationId: "analyzeResume",
-			summary: "Analyze resume and persist latest analysis",
+			summary: "Check the resume for the HeadCV ATS Score and persist the result",
 			description:
-				"Uses AI to analyze the current resume and returns a structured analysis with scorecard, strengths, and improvement suggestions. The latest analysis is persisted and can be fetched later. Requires authentication and AI credentials.",
-			successDescription: "Structured resume analysis returned and persisted successfully.",
+				"Asks AI about the lines of the resume that changed since the last check (and for target keywords when the job description or headline changed), then persists the verdicts with a scorecard derived from them. An unchanged resume makes no AI call. Requires authentication and a paid plan.",
+			successDescription: "The persisted analysis, including the verdicts behind the HeadCV ATS Score.",
 		})
 		.input(
 			z.object({
 				aiProviderId: z.string().optional(),
 				resumeId: z.string(),
+				/** Omitted keeps the saved job description; an empty string removes it. */
+				jobDescription: z.string().trim().max(ATS_JOB_DESCRIPTION_MAX_LENGTH).optional(),
 			}),
 		)
 		.use(aiRequestRateLimit)
@@ -207,28 +217,34 @@ export const aiRouter = {
 		.errors({
 			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
 			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
+			UPGRADE_REQUIRED: { message: ATS_SCORE_PAID_MESSAGE, status: 403 },
 		})
 		.handler(async ({ context, input }) => {
+			// Ownership first (never reveal a resume to someone who can't act on it), then the plan.
+			const resume = await resumeService.getById({ id: input.resumeId, userId: context.user.id });
+			await assertAtsScoreAccess(context.user.id);
+
+			const saved = await resumeService.analysis.getById({ id: input.resumeId, userId: context.user.id });
+			const plan = planAnalysis(resume.data, saved?.ats, input.jobDescription ?? saved?.ats?.jobDescription ?? "");
+			const unchanged = !needsAi(plan) && saved?.ats?.jobDescription === plan.jobDescription;
+			if (saved && unchanged) return saved;
+
 			try {
-				const [provider, resume] = await Promise.all([
-					getRunnableProvider(context.user.id),
-					resumeService.getById({ id: input.resumeId, userId: context.user.id }),
-				]);
-				const analysis = await aiService.analyzeResume({
-					provider: provider.provider,
-					model: provider.model,
-					apiKey: provider.apiKey,
-					baseURL: provider.baseURL ?? "",
-					resumeData: resume.data,
-				});
+				const provider = needsAi(plan) ? await getRunnableProvider(context.user.id) : null;
+				const ats = provider
+					? await analyzeWithAi(getModel({ ...provider, baseURL: provider.baseURL ?? "" }), resume.data, plan)
+					: { lines: plan.known, keywords: saved?.ats?.keywords ?? null, jobDescription: plan.jobDescription };
 
 				return await resumeService.analysis.upsert({
 					id: input.resumeId,
 					userId: context.user.id,
 					analysis: {
-						...analysis,
+						...summarizeForApi(resume.data, ats),
+						ats,
 						updatedAt: new Date(),
-						modelMeta: { provider: provider.provider, model: provider.model },
+						modelMeta: provider
+							? { provider: provider.provider, model: provider.model }
+							: (saved?.modelMeta ?? { provider: "none", model: "none" }),
 					},
 				});
 			} catch (error) {
@@ -240,6 +256,54 @@ export const aiRouter = {
 						cause: flattenError(error),
 					});
 				}
+				throw error;
+			}
+		}),
+
+	rewriteAtsLine: protectedProcedure
+		.route({
+			method: "POST",
+			path: "/ai/rewrite-ats-line",
+			tags: ["AI"],
+			operationId: "rewriteAtsLine",
+			summary: "Suggest another version of one resume line",
+			description:
+				"Writes a new suggestion for one line of the resume, identified by the fingerprint of its words, and saves it with the analysis. The line is read from the saved resume, never from the request. Requires authentication and a paid plan.",
+			successDescription: "The new suggestion.",
+		})
+		.input(z.object({ resumeId: z.string(), hash: z.string().min(1).max(32) }))
+		.use(aiRequestRateLimit)
+		.output(z.object({ rewrite: z.string() }))
+		.errors({
+			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+			CONFLICT: { message: "This line has changed since it was checked.", status: 409 },
+			UPGRADE_REQUIRED: { message: ATS_SCORE_PAID_MESSAGE, status: 403 },
+		})
+		.handler(async ({ context, input }) => {
+			const resume = await resumeService.getById({ id: input.resumeId, userId: context.user.id });
+			await assertAtsScoreAccess(context.user.id);
+
+			const line = listLines(resume.data).find(({ hash }) => hash === input.hash);
+			const saved = await resumeService.analysis.getById({ id: input.resumeId, userId: context.user.id });
+			const verdict = saved?.ats?.lines[input.hash];
+			if (!line || !saved?.ats || !verdict) throw new ORPCError("CONFLICT");
+
+			try {
+				const provider = await getRunnableProvider(context.user.id);
+				const model = getModel({ ...provider, baseURL: provider.baseURL ?? "" });
+				const rewrite = await rewriteWithAi(model, resume.data, line, verdict.problems, verdict.rewrite);
+				if (!rewrite) throwAiProviderGatewayError();
+
+				const ats = { ...saved.ats, lines: { ...saved.ats.lines, [input.hash]: { ...verdict, rewrite } } };
+				await resumeService.analysis.upsert({
+					id: input.resumeId,
+					userId: context.user.id,
+					analysis: { ...saved, ats, updatedAt: new Date() },
+				});
+				return { rewrite };
+			} catch (error) {
+				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
 				throw error;
 			}
 		}),

@@ -86,7 +86,7 @@ function RouteComponent() {
 
 	return (
 		<AiAssistantProvider resumeId={resumeId}>
-			<AtsProvider>
+			<AtsProvider resumeId={resumeId}>
 				<BuilderLayoutShell />
 			</AtsProvider>
 			<AiAssistantPanel />

@@ -2,11 +2,13 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const assistant = vi.hoisted(() => ({ draft: undefined as string | undefined }));
+const createThread = vi.hoisted(() => vi.fn());
 const close = vi.fn();
 const selectThread = vi.fn();
 const backToThreads = vi.fn();
@@ -25,9 +27,20 @@ vi.mock("./ai-assistant", () => ({
 		selectThread,
 		backToThreads,
 		focusChanges,
-		draft: undefined,
+		draft: assistant.draft,
 		refreshAction: vi.fn(),
 	}),
+}));
+
+vi.mock("@/libs/orpc/client", () => ({
+	orpc: {
+		agent: {
+			threads: {
+				list: { queryKey: () => ["threads"] },
+				create: { mutationOptions: () => ({ mutationFn: createThread }) },
+			},
+		},
+	},
 }));
 
 vi.mock("@/routes/agent/-components/thread-sidebar", () => ({
@@ -42,6 +55,11 @@ const { AiAssistantPanel } = await import("./ai-assistant-panel");
 
 beforeAll(() => {
 	i18n.loadAndActivate({ locale: "en", messages: {} });
+});
+
+beforeEach(() => {
+	createThread.mockReset();
+	assistant.draft = undefined;
 });
 
 const createTestQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -87,5 +105,21 @@ describe("AiAssistantPanel", () => {
 		await userEvent.click(viewChangesButton);
 
 		expect(focusChanges).toHaveBeenCalledOnce();
+	});
+
+	it("starts a new chat at once when a request is already typed in", async () => {
+		assistant.draft = "Help me improve this line";
+		createThread.mockResolvedValue({ id: "thread-9" });
+		renderPanel();
+
+		await vi.waitFor(() => expect(selectThread).toHaveBeenCalledWith("thread-9"));
+		expect(createThread).toHaveBeenCalledOnce();
+	});
+
+	it("waits on the list when nothing is typed in", async () => {
+		renderPanel();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+
+		expect(createThread).not.toHaveBeenCalled();
 	});
 });

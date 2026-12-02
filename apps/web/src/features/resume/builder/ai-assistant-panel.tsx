@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ChatCircleDotsIcon, SparkleIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@headcv/ui/components/button";
 import { Spinner } from "@headcv/ui/components/spinner";
@@ -13,8 +13,18 @@ import { AgentChat } from "@/routes/agent/-components/thread-workspace";
 import { useAiAssistant } from "./ai-assistant";
 
 export function AiAssistantPanel() {
-	const { open, view, threadId, resumeId, hasReviewableChanges, close, focusChanges, selectThread, backToThreads } =
-		useAiAssistant();
+	const {
+		open,
+		view,
+		threadId,
+		resumeId,
+		draft,
+		hasReviewableChanges,
+		close,
+		focusChanges,
+		selectThread,
+		backToThreads,
+	} = useAiAssistant();
 
 	useEffect(() => {
 		if (!open) return;
@@ -57,7 +67,7 @@ export function AiAssistantPanel() {
 			</header>
 
 			{view === "threads" || !threadId ? (
-				<AssistantThreadList resumeId={resumeId} onSelectThread={selectThread} />
+				<AssistantThreadList resumeId={resumeId} onSelectThread={selectThread} startWithDraft={draft !== undefined} />
 			) : (
 				<AssistantConversation threadId={threadId} resumeId={resumeId} onBack={backToThreads} />
 			)}
@@ -68,12 +78,16 @@ export function AiAssistantPanel() {
 function AssistantThreadList({
 	resumeId,
 	onSelectThread,
+	startWithDraft,
 }: {
 	resumeId: string;
 	onSelectThread: (threadId: string) => void;
+	/** A request is already typed in, so it goes straight into a new chat instead of waiting on the list. */
+	startWithDraft: boolean;
 }) {
 	const queryClient = useQueryClient();
 	const createThread = useMutation(orpc.agent.threads.create.mutationOptions());
+	const startedRef = useRef(false);
 
 	const onNewThread = () => {
 		createThread.mutate(
@@ -97,6 +111,12 @@ function AssistantThreadList({
 			},
 		);
 	};
+
+	useEffect(() => {
+		if (!startWithDraft || startedRef.current) return;
+		startedRef.current = true;
+		onNewThread();
+	});
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col bg-muted/20">

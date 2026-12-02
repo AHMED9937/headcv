@@ -21,26 +21,8 @@ export const resumeAnalysisSchema = z.object({
 	strengths: z.array(z.string().min(1)).max(10),
 });
 
-export const resumeAnalysisOutputSchema = z.object({
-	overallScore: z.number(),
-	scorecard: z.array(
-		z.object({
-			dimension: z.string(),
-			score: z.number(),
-			rationale: z.string(),
-		}),
-	),
-	suggestions: z.array(
-		z.object({
-			title: z.string(),
-			impact: z.enum(["high", "medium", "low"]),
-			why: z.string(),
-			exampleRewrite: z.string().nullable(),
-			copyPrompt: z.string(),
-		}),
-	),
-	strengths: z.array(z.string()),
-});
+/** The longest job description the ATS score reads. Longer posts are mostly boilerplate. */
+export const ATS_JOB_DESCRIPTION_MAX_LENGTH = 6000;
 
 /** What the AI may say is wrong with one line. Everything else in the ATS score is decided by code. */
 export const atsLineProblemSchema = z.enum(["result", "verb", "specific", "language"]);

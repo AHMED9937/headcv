@@ -18,6 +18,7 @@ const ats = vi.hoisted(() => ({
 	selectIssue: vi.fn(),
 	editIssue: vi.fn(),
 	retry: vi.fn(),
+	ai: { available: false, fixes: [] },
 }));
 const highlights = vi.hoisted(() => ({ value: null as unknown }));
 vi.mock("@headcv/ui/components/scroll-area", () => ({

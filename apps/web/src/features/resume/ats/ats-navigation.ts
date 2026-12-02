@@ -20,7 +20,7 @@ export async function leaveOpenEditor(): Promise<boolean> {
 	return onBeforeClose ? await onBeforeClose() : true;
 }
 
-function closeOpenEditor() {
+export function closeOpenEditor() {
 	if (isInlineEditorOpen()) useDialogStore.getState().closeDialog();
 }
 

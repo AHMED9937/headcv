@@ -157,31 +157,39 @@ export function listLines(data: ResumeData): AtsLine[] {
 	return [...summary, ...listEntries(data).flatMap(listEntryLines)];
 }
 
+/** The object holding the rich text field a line lives in, and that field's key. */
+function findField(data: ResumeData, { section, customSectionId, itemId, roleId }: AtsTarget) {
+	if (section === "summary") return { holder: data.summary as Record<string, unknown>, key: "content" };
+	if (section === "basics") return null;
+
+	const items = customSectionId
+		? data.customSections.find(({ id }) => id === customSectionId)?.items
+		: data.sections[section].items;
+	const item = (items as SectionItem[] | undefined)?.find(({ id }) => id === itemId);
+	const holder = roleId && item && "roles" in item ? item.roles.find(({ id }) => id === roleId) : roleId ? null : item;
+	return holder && "description" in holder ? { holder: holder as Record<string, unknown>, key: "description" } : null;
+}
+
+/** The whole rich text field a line lives in, or undefined when it is gone. */
+export function getLineField(data: ResumeData, target: AtsTarget): string | undefined {
+	const field = findField(data, target);
+	return field ? String(field.holder[field.key]) : undefined;
+}
+
+/** Replaces the whole rich text field a line lives in. Returns false when it is gone. */
+export function setLineField(draft: ResumeData, target: AtsTarget, html: string): boolean {
+	const field = findField(draft, target);
+	if (field) field.holder[field.key] = html;
+	return field !== null;
+}
+
 /** Writes new words into one line of a resume draft. Returns false when that line has changed or is gone. */
 export function replaceLine(
 	draft: ResumeData,
 	line: Pick<AtsLine, "target" | "index" | "hash">,
 	text: string,
 ): boolean {
-	const { section, customSectionId, itemId, roleId } = line.target;
-
-	if (section === "summary") {
-		const next = replaceBlockText(draft.summary.content, line.index, line.hash, text);
-		if (next !== null) draft.summary.content = next;
-		return next !== null;
-	}
-	if (section === "basics") return false;
-
-	const items = customSectionId
-		? draft.customSections.find(({ id }) => id === customSectionId)?.items
-		: draft.sections[section].items;
-	const item = (items as SectionItem[] | undefined)?.find(({ id }) => id === itemId);
-	if (!item) return false;
-
-	const holder = roleId ? ("roles" in item ? item.roles.find(({ id }) => id === roleId) : undefined) : item;
-	if (!holder || !("description" in holder)) return false;
-
-	const next = replaceBlockText(holder.description, line.index, line.hash, text);
-	if (next !== null) holder.description = next;
-	return next !== null;
+	const html = getLineField(draft, line.target);
+	const next = html === undefined ? null : replaceBlockText(html, line.index, line.hash, text);
+	return next !== null && setLineField(draft, line.target, next);
 }
