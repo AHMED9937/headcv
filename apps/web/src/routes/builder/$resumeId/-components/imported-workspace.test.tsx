@@ -123,7 +123,10 @@ vi.mock("@/features/resume/ats/ats-context", () => ({
 		</div>
 	),
 }));
-vi.mock("@/features/resume/ats/ats-panel", () => ({ AtsPanel: () => <div data-testid="ats-panel" /> }));
+vi.mock("@/features/resume/ats/ats-panel", () => ({
+	AtsPanel: () => <div data-testid="ats-panel" />,
+	atsScoreTab: { label: "ATS Score", icon: () => null },
+}));
 vi.mock("../-store/section", () => ({
 	useSectionStore: (
 		selector: (state: { setCollapsed: typeof setCollapsed; expandLeftSection: typeof expandLeftSection }) => unknown,

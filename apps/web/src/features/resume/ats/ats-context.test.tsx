@@ -47,7 +47,8 @@ vi.mock("@headcv/resume/ats", async (importOriginal) => {
 	};
 });
 
-const { AtsHighlightsProvider, AtsProvider, useAts, useAtsHighlights } = await import("./ats-context");
+const { AtsHighlightsProvider, AtsProvider, useAts } = await import("./ats-context");
+const { useAtsHighlights } = await import("./ats-highlights");
 
 const PAID: Plan = { sub: { plan: "monthly" }, isPaid: true };
 const FREE: Plan = { sub: { plan: "free" }, isPaid: false };

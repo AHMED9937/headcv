@@ -1,11 +1,14 @@
 import { Trans } from "@lingui/react/macro";
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, GaugeIcon } from "@phosphor-icons/react";
 import { lazy, Suspense } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { Skeleton } from "@headcv/ui/components/skeleton";
 import { useAts } from "./ats-context";
 import { AtsScrollArea } from "./ats-score";
 import { AtsUpsell } from "./ats-upsell";
+
+/** The phone pane switch's name for the score. */
+export const atsScoreTab = { label: <Trans>ATS Score</Trans>, icon: GaugeIcon };
 
 const AtsReportView = lazy(() => import("./ats-report").then((module) => ({ default: module.AtsReportView })));
 

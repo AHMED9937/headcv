@@ -4,7 +4,7 @@ import { plural, t } from "@lingui/core/macro";
 import { Plural } from "@lingui/react/macro";
 import { CheckCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { cn } from "@headcv/utils/style";
-import { useAtsHighlights } from "./ats-context";
+import { useAtsHighlights } from "./ats-highlights";
 import { getTargetSection } from "./ats-navigation";
 
 /** Sections the score looks at. The others get no tick, because nothing was checked there. */

@@ -9,6 +9,7 @@ import { useSubscription } from "@/features/billing/use-subscription";
 import { useResumeStore } from "@/features/resume/builder/draft";
 import { useResumeDataForPreview } from "@/libs/inline-edit-preview-override";
 import { inertAtsAi, useAtsAi } from "./ats-ai";
+import { AtsHighlightsContext } from "./ats-highlights";
 import { leaveOpenEditor, openTargetEditor, revealTarget } from "./ats-navigation";
 
 type AtsAccess = "loading" | "locked" | "granted" | "error";
@@ -143,15 +144,6 @@ export function AtsProvider({ resumeId, children }: { resumeId: string; children
 
 	return <AtsContext.Provider value={value}>{children}</AtsContext.Provider>;
 }
-
-// --- Highlights in the content editor ------------------------------------------
-
-type AtsHighlights = Pick<AtsContextValue, "selectedIssueId" | "selectIssue" | "setView"> & { issues: AtsIssue[] };
-
-const AtsHighlightsContext = createContext<AtsHighlights | null>(null);
-
-/** The issues to mark in the content editor, or null outside the Review page. */
-export const useAtsHighlights = () => useContext(AtsHighlightsContext);
 
 /** Turns the markers on for the content editor inside it. Everywhere else the editor looks as it always did. */
 export function AtsHighlightsProvider({ active, children }: { active: boolean; children: ReactNode }) {

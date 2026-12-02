@@ -215,10 +215,6 @@ msgstr "تم إرسال رابط تحقق جديد إلى عنوان بريدك 
 msgid "A number, percentage or amount proves your impact. Only use figures that are true."
 msgstr "الرقم أو النسبة أو المبلغ يثبت أثرك. لا تستخدم إلا أرقامًا حقيقية."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "A quick check before you move on to design and export."
-msgstr "مراجعة سريعة قبل الانتقال إلى التصميم والتصدير."
-
 #: src/libs/error-message.ts
 msgid "A resume with this slug already exists."
 msgstr "توجد سيرة ذاتية بهذا المعرّف بالفعل."
@@ -686,11 +682,7 @@ msgstr "اطلب الإذن أولًا وحافظ على تحديث منصب ا�
 msgid "Aspect Ratio"
 msgstr "نسبة الأبعاد"
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "At least one experience or education entry is present"
-msgstr "يوجد إدخال واحد على الأقل في الخبرة أو التعليم"
-
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
+#: src/features/resume/ats/ats-panel.tsx
 msgid "ATS Score"
 msgstr "تقييم ATS"
 
@@ -3784,10 +3776,6 @@ msgstr "مراجعة"
 msgid "Review the resume against a job description and ask me questions before changing uncertain sections."
 msgstr "راجع السيرة الذاتية مع وصف الوظيفة واطرح عليّ أسئلة قبل تغيير الأقسام غير الواضحة."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Review your resume"
-msgstr "راجع سيرتك الذاتية"
-
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Rework the summary so it targets a senior engineering manager role without sounding generic."
 msgstr "أعد صياغة الملخص بحيث يستهدف منصب مدير هندسي رفيع المستوى دون أن يبدو عاماً."
@@ -4512,6 +4500,10 @@ msgstr "المنشئ المجاني متاح الآن. الخطط المدفوع
 #: src/routes/_home/-sections/templates-showcase.tsx
 msgid "home.template.fresh"
 msgstr "النظرة المنعشة"
+
+#: src/features/resume/ats/ats-editor-highlight.ts
+msgid "The HeadCV ATS Score flags this line"
+msgstr "يشير تقييم HeadCV ATS إلى هذا السطر"
 
 #. Error shown when AI parsing returns invalid resume structure during import
 #: src/dialogs/resume/import.tsx
@@ -5365,10 +5357,6 @@ msgstr "يتم حفظ تغييراتك تلقائيًا."
 msgid "Your HeadCV ATS Score could not be loaded."
 msgstr "تعذّر تحميل تقييم HeadCV ATS."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your headline is present"
-msgstr "العنوان المهني موجود"
-
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.banner.failed"
@@ -5377,10 +5365,6 @@ msgstr "فشلت عملية الدفع الأخيرة. يرجى تحديث وس�
 #: src/features/resume/builder/draft.ts
 msgid "Your latest changes could not be saved."
 msgstr "لم يتم حفظ آخر التغييرات التي أجريتها."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your name is present"
-msgstr "الاسم موجود"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -5437,10 +5421,6 @@ msgstr "تم تحديث ملفك الشخصي بنجاح."
 #: src/features/resume/ats/ats-ai.ts
 msgid "Your resume could not be checked."
 msgstr "تعذّر فحص سيرتك الذاتية."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your resume has at least one skill"
-msgstr "تحتوي سيرتك الذاتية على مهارة واحدة على الأقل"
 
 #: src/dialogs/resume/index.tsx
 msgid "Your resume has been created successfully."

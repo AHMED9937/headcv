@@ -24,7 +24,8 @@ const highlights = vi.hoisted(() => ({ value: null as unknown }));
 vi.mock("@headcv/ui/components/scroll-area", () => ({
 	ScrollArea: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("./ats-context", () => ({ useAts: () => ats, useAtsHighlights: () => highlights.value }));
+vi.mock("./ats-context", () => ({ useAts: () => ats }));
+vi.mock("./ats-highlights", () => ({ useAtsHighlights: () => highlights.value }));
 
 // The panel loads the report lazily; loading it here first keeps slow machines out of the test results.
 await import("./ats-report");

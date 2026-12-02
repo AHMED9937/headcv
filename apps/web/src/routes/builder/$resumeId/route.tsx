@@ -3,8 +3,10 @@ import type { BuilderSearch, WorkspaceTab } from "./-components/workspace-search
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { BuilderStepActions } from "@/features/builder/step-actions";
 import { useBuilderStep } from "@/features/builder/use-builder-step";
-import { AtsProvider } from "@/features/resume/ats/ats-context";
+import { AtsHighlightsProvider, AtsProvider, useAts } from "@/features/resume/ats/ats-context";
+import { AtsPanel, atsScoreTab } from "@/features/resume/ats/ats-panel";
 import { AiAssistantProvider } from "@/features/resume/builder/ai-assistant";
 import { AiAssistantBanner } from "@/features/resume/builder/ai-assistant-banner";
 import { AiAssistantFab } from "@/features/resume/builder/ai-assistant-fab";
@@ -111,12 +113,23 @@ function BuilderLayoutShell() {
 
 function GuidedBuilderShell() {
 	const { currentStep, setStep } = useBuilderStep();
+	const { view, setView } = useAts();
+	const isReview = currentStep === "review";
 
 	return (
 		<div className="flex h-svh min-h-0 flex-col overflow-hidden pt-16">
 			<BuilderHeader compact progress={{ currentStep, onChange: setStep }} />
 			<AiAssistantBanner />
-			<BuilderSplitView editor={<GuidedEditor />} preview={<Outlet />} />
+			<BuilderSplitView
+				editor={
+					<AtsHighlightsProvider active={isReview}>
+						<GuidedEditor />
+					</AtsHighlightsProvider>
+				}
+				preview={isReview ? <AtsPanel /> : <Outlet />}
+				{...(isReview ? { view, onViewChange: setView, previewTab: atsScoreTab } : {})}
+			/>
+			{isReview && <BuilderStepActions />}
 		</div>
 	);
 }

@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import type { DesignWorkspaceSection, LeftSidebarSection } from "@/libs/resume/section";
 import type { WorkspaceTab } from "./workspace-search";
 import { Trans } from "@lingui/react/macro";
-import { DownloadSimpleIcon, GaugeIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { ScrollArea } from "@headcv/ui/components/scroll-area";
 import { AtsHighlightsProvider, useAts } from "@/features/resume/ats/ats-context";
-import { AtsPanel } from "@/features/resume/ats/ats-panel";
+import { AtsPanel, atsScoreTab } from "@/features/resume/ats/ats-panel";
 import { AiFabClearance } from "@/features/resume/builder/ai-fab-clearance";
 import { ExportSectionBuilder } from "../-sidebar/right/sections/export";
 import { ContentWorkspacePanel } from "./content-workspace";
@@ -21,8 +21,6 @@ type Props = {
 	onDesignSectionChange: (section: DesignWorkspaceSection) => void;
 	preview: ReactNode;
 };
-
-const atsScoreTab = { label: <Trans>ATS Score</Trans>, icon: GaugeIcon };
 
 export function ImportedWorkspace({
 	tab,

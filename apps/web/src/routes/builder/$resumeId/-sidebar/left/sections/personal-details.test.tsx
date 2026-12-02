@@ -64,7 +64,6 @@ vi.mock("./picture", () => ({
 vi.mock("@/hooks/use-form-blocker", () => ({ useSavePrompt: () => askToSave }));
 vi.mock("@/features/resume/ats/ats-context", () => ({
 	useAts: () => ({ isEditingBasics: ats.isEditingBasics, onBasicsOpened }),
-	useAtsHighlights: () => null,
 }));
 vi.mock("@/components/section-tips", () => ({ SectionTips: () => <div>Personal details tips</div> }));
 

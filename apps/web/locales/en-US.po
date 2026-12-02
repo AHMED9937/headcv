@@ -210,10 +210,6 @@ msgstr "A new verification link has been sent to your email address. Please chec
 msgid "A number, percentage or amount proves your impact. Only use figures that are true."
 msgstr "A number, percentage or amount proves your impact. Only use figures that are true."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "A quick check before you move on to design and export."
-msgstr "A quick check before you move on to design and export."
-
 #: src/libs/error-message.ts
 msgid "A resume with this slug already exists."
 msgstr "A resume with this slug already exists."
@@ -681,11 +677,7 @@ msgstr "Ask permission first and keep the reference's role and contact details c
 msgid "Aspect Ratio"
 msgstr "Aspect Ratio"
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "At least one experience or education entry is present"
-msgstr "At least one experience or education entry is present"
-
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
+#: src/features/resume/ats/ats-panel.tsx
 msgid "ATS Score"
 msgstr "ATS Score"
 
@@ -3779,10 +3771,6 @@ msgstr "Review"
 msgid "Review the resume against a job description and ask me questions before changing uncertain sections."
 msgstr "Review the resume against a job description and ask me questions before changing uncertain sections."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Review your resume"
-msgstr "Review your resume"
-
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Rework the summary so it targets a senior engineering manager role without sounding generic."
 msgstr "Rework the summary so it targets a senior engineering manager role without sounding generic."
@@ -4507,6 +4495,10 @@ msgstr "The free builder is available now. Upgrade to Pro for unlimited imports 
 #: src/routes/_home/-sections/templates-showcase.tsx
 msgid "home.template.fresh"
 msgstr "The fresh perspective"
+
+#: src/features/resume/ats/ats-editor-highlight.ts
+msgid "The HeadCV ATS Score flags this line"
+msgstr "The HeadCV ATS Score flags this line"
 
 #. Error shown when AI parsing returns invalid resume structure during import
 #: src/dialogs/resume/import.tsx
@@ -5360,10 +5352,6 @@ msgstr "Your changes are saved automatically."
 msgid "Your HeadCV ATS Score could not be loaded."
 msgstr "Your HeadCV ATS Score could not be loaded."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your headline is present"
-msgstr "Your headline is present"
-
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.banner.failed"
@@ -5372,10 +5360,6 @@ msgstr "Your last payment failed. Please update your payment method or subscribe
 #: src/features/resume/builder/draft.ts
 msgid "Your latest changes could not be saved."
 msgstr "Your latest changes could not be saved."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your name is present"
-msgstr "Your name is present"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -5432,10 +5416,6 @@ msgstr "Your profile has been updated successfully."
 #: src/features/resume/ats/ats-ai.ts
 msgid "Your resume could not be checked."
 msgstr "Your resume could not be checked."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your resume has at least one skill"
-msgstr "Your resume has at least one skill"
 
 #: src/dialogs/resume/index.tsx
 msgid "Your resume has been created successfully."
