@@ -54,6 +54,19 @@ describe("BuilderHeader", () => {
 		expect(container.firstElementChild).toHaveClass("absolute", "overflow-x-clip");
 	});
 
+	it("gives the step picker its own row until one row fits, so the step name is never squeezed out", () => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<BuilderHeader compact progress={{ currentStep: "work-experience", onChange: vi.fn() }} />
+			</I18nProvider>,
+		);
+		const picker = screen.getByRole("button", { name: /Work Experience/ });
+
+		expect(picker.parentElement).toHaveClass("order-last", "col-span-2", "lg:order-none");
+		// A 44px touch target while it has a row to itself.
+		expect(picker).toHaveClass("min-h-11", "lg:min-h-0");
+	});
+
 	describe("the Review tab", () => {
 		const renderTabs = (access: string, issues: number | null) => {
 			ats.value = { access, report: issues === null ? null : { issues: Array.from({ length: issues }) } };
@@ -79,6 +92,11 @@ describe("BuilderHeader", () => {
 
 		it("shows the count to sighted users", () => {
 			expect(renderTabs("granted", 10)).toHaveTextContent("10");
+		});
+
+		it("keeps the other tabs' labels dark enough to read (WCAG AA)", () => {
+			renderTabs("granted", 0);
+			expect(screen.getByRole("button", { name: "Export" })).toHaveClass("text-foreground/70");
 		});
 	});
 });

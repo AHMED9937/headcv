@@ -124,6 +124,7 @@ When running dev servers or migration commands, prefix the command with `dotenvx
 | Tests | `pnpm test` (Vitest) |
 | Build | `pnpm build` |
 | Typecheck | `pnpm typecheck` |
+| Everything GitHub CI checks, before pushing | `pnpm ci:local` (add `--docker` to also build the Docker image) |
 
 For focused validation, prefer package filters before repo-wide commands, for example:
 

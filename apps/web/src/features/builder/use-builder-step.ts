@@ -7,10 +7,10 @@ import { useCallback, useMemo } from "react";
 import { useCurrentResume, useUpdateResumeData } from "@/features/resume/builder/draft";
 import {
 	BUILDER_STEPS,
+	canContinueStep,
 	getLastIncompleteStep,
 	getNextStep,
 	getPreviousStep,
-	isStepComplete,
 	isStepSkipped,
 	isValidStepId,
 } from "./steps";
@@ -88,7 +88,7 @@ export function useBuilderStep() {
 		[setStep, updateResumeData],
 	);
 
-	const isCurrentStepComplete = isStepComplete(currentStep, resume);
+	const canContinue = canContinueStep(currentStep, resume);
 	const isCurrentStepSkipped = isStepSkipped(currentStep, resume);
 
 	return {
@@ -102,7 +102,7 @@ export function useBuilderStep() {
 		goBack,
 		skipStep,
 		unskipStep,
-		isCurrentStepComplete,
+		canContinue,
 		isCurrentStepSkipped,
 	};
 }
