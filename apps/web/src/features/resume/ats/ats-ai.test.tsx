@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
 	close: vi.fn(),
 	toast: vi.fn(),
 	providers: [{ enabled: true, testStatus: "success" }] as unknown[],
+	fetches: [] as string[],
 }));
 
 vi.mock("sonner", () => ({ toast: { error: mocks.toast, success: vi.fn() } }));
@@ -43,10 +44,22 @@ vi.mock("@/libs/orpc/client", () => ({
 	orpc: {
 		resume: {
 			analysis: {
-				getById: { queryOptions: () => ({ queryKey: ["analysis"], queryFn: async () => mocks.analysis }) },
+				getById: {
+					queryOptions: () => ({
+						queryKey: ["analysis"],
+						queryFn: async () => mocks.fetches.push("analysis") && mocks.analysis,
+					}),
+				},
 			},
 		},
-		aiProviders: { list: { queryOptions: () => ({ queryKey: ["providers"], queryFn: async () => mocks.providers }) } },
+		aiProviders: {
+			list: {
+				queryOptions: () => ({
+					queryKey: ["providers"],
+					queryFn: async () => mocks.fetches.push("providers") && mocks.providers,
+				}),
+			},
+		},
 		ai: {
 			analyzeResume: { mutationOptions: () => ({ mutationFn: mocks.analyze }) },
 			rewriteAtsLine: { mutationOptions: () => ({ mutationFn: mocks.rewrite }) },
@@ -88,9 +101,9 @@ function Probe({ data, enabled }: { data: ResumeData; enabled: boolean }) {
 }
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-const renderAi = async (data: ResumeData, { enabled = true, loaded = true } = {}) => {
+const renderAi = async (data: ResumeData, { enabled = true, loaded = true, queryClient = client() } = {}) => {
 	const view = render(
-		<QueryClientProvider client={client()}>
+		<QueryClientProvider client={queryClient}>
 			<Probe data={data} enabled={enabled} />
 		</QueryClientProvider>,
 	);
@@ -110,6 +123,7 @@ beforeEach(() => {
 	mocks.resume = { id: "r1", isLocked: false, data: makeResume([WEAK]) };
 	mocks.analysis = null;
 	mocks.providers = [{ enabled: true, testStatus: "success" }];
+	mocks.fetches = [];
 	mocks.leave.mockResolvedValue(true);
 	mocks.save.mockResolvedValue(undefined);
 	mocks.analyze.mockImplementation(async () => ({ ats: checked(mocks.resume.data) }));
@@ -311,5 +325,28 @@ describe("regenerate and ask AI", () => {
 		expect(mocks.askAI.mock.calls[0]?.[0]).toBe(
 			"Help me add these keywords to my resume where they are true for me: SQL, Power BI. Ask me which ones I really have before you change anything.",
 		);
+	});
+});
+
+describe("server calls", () => {
+	// The app's query client refetches every active query after a mutation, unless the mutation opts out.
+	it("puts AI results straight into the cache, without refetching the builder's data", async () => {
+		const { getQueryClient } = await import("@/libs/query/client");
+		// Like the server, the analysis is saved, so a refetch would return it.
+		mocks.analyze.mockImplementation(async () => {
+			mocks.analysis = { ats: checked(mocks.resume.data) };
+			return mocks.analysis;
+		});
+		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
+		await renderAi(mocks.resume.data, { queryClient: getQueryClient() });
+		await waitFor(() => expect([...mocks.fetches].sort()).toEqual(["analysis", "providers"]));
+
+		act(() => current.ai.analyze());
+		await waitFor(() => expect(current.ats).not.toBeNull());
+		act(() => current.ai.regenerate(weakIssue(mocks.resume.data)));
+		await waitFor(() => expect(mocks.rewrite).toHaveBeenCalled());
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+		expect([...mocks.fetches].sort()).toEqual(["analysis", "providers"]);
 	});
 });

@@ -111,13 +111,16 @@ export function useAtsAi({
 	const ats = analysis?.ats ?? null;
 	const available = providers?.some(({ enabled: on, testStatus }) => on && testStatus === "success") ?? false;
 
+	// Both results go straight into the cache, so nothing else needs refetching.
 	const analyzeMutation = useMutation({
 		...orpc.ai.analyzeResume.mutationOptions(),
+		meta: { noInvalidate: true },
 		onSuccess: (saved) => queryClient.setQueryData(analysisOptions.queryKey, saved),
 		onError: (error) => toast.error(t`Your resume could not be checked.`, { description: aiErrorMessage(error) }),
 	});
 	const rewriteMutation = useMutation({
 		...orpc.ai.rewriteAtsLine.mutationOptions(),
+		meta: { noInvalidate: true },
 		onSuccess: ({ rewrite }, { hash }) =>
 			queryClient.setQueryData(analysisOptions.queryKey, (saved) => {
 				const verdict = saved?.ats?.lines[hash];
