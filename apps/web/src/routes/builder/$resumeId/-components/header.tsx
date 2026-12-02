@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import type { BuilderStepId } from "@/features/builder/steps";
 import type { WorkspaceTab } from "./workspace-search";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
 	CaretDownIcon,
 	CheckCircleIcon,
 	CopySimpleIcon,
+	CrownSimpleIcon,
 	DotsThreeIcon,
 	DownloadSimpleIcon,
 	FileTextIcon,
@@ -35,6 +36,7 @@ import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
 import { PlanBadge } from "@/features/billing/plan-badge";
 import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/features/builder/steps";
+import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -138,6 +140,7 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 							>
 								<tab.icon className="size-4 shrink-0" aria-hidden="true" />
 								<span className="min-w-0 truncate">{tab.label}</span>
+								{tab.id === "review" && <AtsTabBadge />}
 							</button>
 						))}
 					</div>
@@ -245,6 +248,32 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 				) : null}
 			</div>
 		</div>
+	);
+}
+
+/** Beside the Review tab: how many issues are left for Pro, or that it is a Pro feature. */
+function AtsTabBadge() {
+	const { access, report } = useAts();
+
+	if (access === "locked") {
+		return (
+			<span className="shrink-0 max-md:absolute max-md:end-0.5 max-md:-top-1">
+				<CrownSimpleIcon weight="fill" className="size-3.5 text-accent" aria-hidden="true" />
+				<span className="sr-only">
+					<Trans>Pro feature</Trans>
+				</span>
+			</span>
+		);
+	}
+	if (!report || report.issues.length === 0) return null;
+
+	return (
+		<span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1 font-semibold text-[0.6875rem] text-accent-foreground tabular-nums max-md:absolute max-md:end-0 max-md:-top-1 max-md:h-4 max-md:min-w-4">
+			<span aria-hidden="true">{report.issues.length}</span>
+			<span className="sr-only">
+				<Plural value={report.issues.length} one="# issue" other="# issues" />
+			</span>
+		</span>
 	);
 }
 

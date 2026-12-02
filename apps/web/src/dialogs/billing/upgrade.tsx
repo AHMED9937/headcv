@@ -20,6 +20,8 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 						<Trans id="billing.upgrade.resumeLimit.title">You've created all your free resumes</Trans>
 					) : data.reason === "delete-pro" ? (
 						<Trans id="billing.upgrade.deletePro.title">Deleting resumes is a Pro feature</Trans>
+					) : data.reason === "ats-score" ? (
+						<Trans id="billing.upgrade.atsScore.title">Unlock your HeadCV ATS Score</Trans>
 					) : (
 						<Trans id="billing.upgrade.badge.title">Land your next job faster with Pro</Trans>
 					)}
@@ -39,6 +41,11 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 						<Trans id="billing.upgrade.deletePro.description">
 							Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no
 							longer need — plus unlimited resumes, cover letters, imports and AI assistance.
+						</Trans>
+					) : data.reason === "ats-score" ? (
+						<Trans id="billing.upgrade.atsScore.description">
+							See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes,
+							cover letters and imports.
 						</Trans>
 					) : (
 						<Trans id="billing.upgrade.badge.description">

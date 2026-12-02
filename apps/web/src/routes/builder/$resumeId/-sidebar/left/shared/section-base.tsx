@@ -7,12 +7,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@headcv/ui/components/accordion";
 import { Button } from "@headcv/ui/components/button";
 import { cn } from "@headcv/utils/style";
+import { AtsSectionMarker } from "@/features/resume/ats/ats-markers";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { aiChangedSectionClassName } from "@/features/resume/builder/ai-changes";
 import { useCurrentResume } from "@/features/resume/builder/draft";
 import { getResumePreviewSectionId, requestResumePreviewSection } from "@/features/resume/preview/preview-navigation";
 import { getSectionIcon, getSectionTitle } from "@/libs/resume/section";
 import { useBuilderSectionNavigation } from "../../../-components/section-navigation-context";
+import { getEditorTab } from "../../../-components/workspace-search";
 import { useSectionStore } from "../../../-store/section";
 import { useSectionActions } from "./use-section-actions";
 
@@ -89,6 +91,7 @@ export function SectionBase({ type, badge, className, children, ...props }: Prop
 							<div className="flex flex-1 items-center gap-x-3">
 								<h2 className="line-clamp-1 font-semibold text-base tracking-tight">{sectionTitle}</h2>
 								{badge}
+								<AtsSectionMarker section={type} />
 							</div>
 						</AccordionTrigger>
 
@@ -104,7 +107,7 @@ export function SectionBase({ type, badge, className, children, ...props }: Prop
 										void navigate({
 											search: (previous: BuilderSearch) => ({
 												...previous,
-												tab: "content",
+												tab: getEditorTab(previous.tab),
 												section: "ai-review",
 												reviewSection: type,
 											}),

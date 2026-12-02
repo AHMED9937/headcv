@@ -182,4 +182,11 @@ describe("AI review provider", () => {
 			reviewSection: undefined,
 		});
 	});
+
+	it("keeps Edit manually on the Review page, which edits in place", async () => {
+		await renderProvider();
+		await userEvent.click(screen.getByText("Edit experience manually"));
+		const { search } = mocks.navigate.mock.calls[0][0];
+		expect(search({ tab: "review" })).toEqual({ tab: "review", section: "experience" });
+	});
 });

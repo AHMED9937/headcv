@@ -20,6 +20,11 @@ interface DialogStoreActions {
 
 type DialogStore = DialogStoreState & DialogStoreActions;
 
+const CLOSE_ANIMATION_MS = 300;
+
+// Opening another dialog while one is still animating out must not let the old timer clear the new dialog.
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
 export const useDialogStore = create<DialogStore>((set) => ({
 	open: false,
 	presentation: "modal",
@@ -36,25 +41,30 @@ export const useDialogStore = create<DialogStore>((set) => ({
 			eventDetails?.cancel?.();
 		});
 	},
-	openDialog: (type, data) =>
+	openDialog: (type, data) => {
+		clearTimeout(closeTimer);
 		set({
 			open: true,
 			presentation: "modal",
 			activeDialog: { type, data } as DialogSchema,
 			onBeforeClose: null,
-		}),
-	openInlineDialog: (type, data) =>
+		});
+	},
+	openInlineDialog: (type, data) => {
+		clearTimeout(closeTimer);
 		set({
 			open: false,
 			presentation: "inline",
 			activeDialog: { type, data } as DialogSchema,
 			onBeforeClose: null,
-		}),
+		});
+	},
 	closeDialog: () => {
 		set({ open: false });
-		setTimeout(() => {
+		clearTimeout(closeTimer);
+		closeTimer = setTimeout(() => {
 			set({ activeDialog: null, onBeforeClose: null, presentation: "modal" });
-		}, 300);
+		}, CLOSE_ANIMATION_MS);
 	},
 	setOnBeforeClose: (handler) => set({ onBeforeClose: handler }),
 }));

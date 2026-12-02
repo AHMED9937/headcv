@@ -14,6 +14,7 @@ import { useConfirm } from "@/hooks/use-confirm";
 import { getAgentErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 import { getSectionTitle, leftSidebarSections } from "@/libs/resume/section";
+import { getEditorTab } from "@/routes/builder/$resumeId/-components/workspace-search";
 import { getAffectedPreviewSectionIds, getAffectedSections, getSectionReviewGroups } from "./ai-changes";
 import { refreshResumeFromServer, useCurrentResume } from "./draft";
 
@@ -204,7 +205,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 		void navigate({
 			search: (previous: BuilderSearch) => ({
 				...previous,
-				tab: "content",
+				tab: getEditorTab(previous.tab),
 				section: "ai-review",
 				reviewSection: firstChangedSection,
 			}),
@@ -288,7 +289,13 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 					}),
 				});
 			} else {
-				void navigate({ search: (previous: BuilderSearch) => ({ ...previous, tab: "content", section: leftSection }) });
+				void navigate({
+					search: (previous: BuilderSearch) => ({
+						...previous,
+						tab: getEditorTab(previous.tab),
+						section: leftSection,
+					}),
+				});
 			}
 			setOpen(false);
 		},

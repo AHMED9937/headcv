@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useBuilderStep } from "@/features/builder/use-builder-step";
+import { AtsProvider } from "@/features/resume/ats/ats-context";
 import { AiAssistantProvider } from "@/features/resume/builder/ai-assistant";
 import { AiAssistantBanner } from "@/features/resume/builder/ai-assistant-banner";
 import { AiAssistantFab } from "@/features/resume/builder/ai-assistant-fab";
@@ -21,7 +22,12 @@ import { GuidedEditor } from "./-components/guided-editor";
 import { BuilderHeader } from "./-components/header";
 import { ImportedWorkspace } from "./-components/imported-workspace";
 import { BuilderSplitView } from "./-components/split-view";
-import { builderSearchSchema, DEFAULT_CONTENT_SECTION, DEFAULT_DESIGN_SECTION } from "./-components/workspace-search";
+import {
+	builderSearchSchema,
+	DEFAULT_CONTENT_SECTION,
+	DEFAULT_DESIGN_SECTION,
+	getEditorTab,
+} from "./-components/workspace-search";
 
 export const Route = createFileRoute("/builder/$resumeId")({
 	component: RouteComponent,
@@ -80,7 +86,9 @@ function RouteComponent() {
 
 	return (
 		<AiAssistantProvider resumeId={resumeId}>
-			<BuilderLayoutShell />
+			<AtsProvider>
+				<BuilderLayoutShell />
+			</AtsProvider>
 			<AiAssistantPanel />
 			<AiAssistantFab />
 		</AiAssistantProvider>
@@ -145,7 +153,11 @@ function ImportedBuilderShell({
 				isImported={isImported}
 				onSectionChange={(nextSection) => {
 					void navigate({
-						search: (previous: BuilderSearch) => ({ ...previous, tab: "content", section: nextSection }),
+						search: (previous: BuilderSearch) => ({
+							...previous,
+							tab: getEditorTab(previous.tab),
+							section: nextSection,
+						}),
 					});
 				}}
 				onDesignSectionChange={(nextSection) => {

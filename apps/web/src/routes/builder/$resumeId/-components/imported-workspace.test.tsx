@@ -114,6 +114,16 @@ vi.mock("../-sidebar/right/sections/export", () => ({
 vi.mock("../-sidebar/right/sections/layout/visibility", () => ({
 	isVisibleEditorSection,
 }));
+const ats = vi.hoisted(() => ({ view: "preview", setView: vi.fn() }));
+vi.mock("@/features/resume/ats/ats-context", () => ({
+	useAts: () => ats,
+	AtsHighlightsProvider: ({ active, children }: { active: boolean; children: ReactNode }) => (
+		<div data-testid="editor-pane" data-highlights={String(active)}>
+			{children}
+		</div>
+	),
+}));
+vi.mock("@/features/resume/ats/ats-panel", () => ({ AtsPanel: () => <div data-testid="ats-panel" /> }));
 vi.mock("../-store/section", () => ({
 	useSectionStore: (
 		selector: (state: { setCollapsed: typeof setCollapsed; expandLeftSection: typeof expandLeftSection }) => unknown,
@@ -128,6 +138,8 @@ beforeAll(() => {
 
 beforeEach(() => {
 	mobileState.value = false;
+	ats.view = "preview";
+	ats.setView.mockClear();
 	aiAssistantMock.hasReviewableChanges = false;
 	setCollapsed.mockClear();
 	expandLeftSection.mockClear();
@@ -272,5 +284,43 @@ describe("ImportedWorkspace", () => {
 
 		await userEvent.click(screen.getByRole("button", { name: "Editor" }));
 		expect(screen.getByTestId("design-section-typography")).toBeInTheDocument();
+	});
+
+	describe("the Review page", () => {
+		it("puts the content editor, with highlights, next to the ATS score", () => {
+			renderWorkspace({ tab: "review", section: "experience" });
+
+			expect(screen.getByTestId("content-section-experience")).toBeInTheDocument();
+			expect(screen.getByTestId("editor-pane")).toHaveAttribute("data-highlights", "true");
+			expect(screen.getByTestId("ats-panel")).toBeInTheDocument();
+			expect(screen.queryByTestId("preview")).not.toBeInTheDocument();
+		});
+
+		it.each(["content", "design", "export"] as const)("leaves the %s tab as it was", (tab) => {
+			renderWorkspace({ tab });
+
+			expect(screen.getByTestId("editor-pane")).toHaveAttribute("data-highlights", "false");
+			expect(screen.getByTestId("preview")).toBeInTheDocument();
+			expect(screen.queryByTestId("ats-panel")).not.toBeInTheDocument();
+		});
+
+		it("starts on the score on phones, and lets the score decide when to show the editor", async () => {
+			mobileState.value = true;
+			const { props, rerender } = renderWorkspace({ tab: "review" });
+
+			expect(screen.getByTestId("ats-panel")).toBeInTheDocument();
+			await userEvent.click(screen.getByRole("button", { name: "Editor" }));
+			expect(ats.setView).toHaveBeenCalledWith("editor");
+
+			ats.view = "editor";
+			rerender(
+				<I18nProvider i18n={i18n}>
+					<ImportedWorkspace {...props} />
+				</I18nProvider>,
+			);
+			expect(screen.queryByTestId("ats-panel")).not.toBeInTheDocument();
+			expect(screen.getByTestId("content-section-summary")).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: "ATS Score" })).toBeInTheDocument();
+		});
 	});
 });

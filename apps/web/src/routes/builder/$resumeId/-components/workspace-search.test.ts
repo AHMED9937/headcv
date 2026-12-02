@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { builderSearchSchema, DEFAULT_CONTENT_SECTION, DEFAULT_DESIGN_SECTION } from "./workspace-search";
+import { builderSearchSchema, DEFAULT_CONTENT_SECTION, DEFAULT_DESIGN_SECTION, getEditorTab } from "./workspace-search";
 
 describe("builderSearchSchema", () => {
 	it("preserves valid content and design selections", () => {
@@ -36,5 +36,14 @@ describe("builderSearchSchema", () => {
 
 		expect(result.section).toBeUndefined();
 		expect(result.designSection).toBeUndefined();
+	});
+});
+
+describe("getEditorTab", () => {
+	it("edits in place on the Review page and on the Content tab everywhere else", () => {
+		expect(getEditorTab("review")).toBe("review");
+		expect((["content", "design", "export", undefined] as const).map(getEditorTab)).toEqual(
+			Array.from({ length: 4 }, () => "content"),
+		);
 	});
 });

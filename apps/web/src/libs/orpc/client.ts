@@ -12,7 +12,11 @@ export const openUpgradeOnLimit = (error: unknown) => {
 	// Prefer the structured reason the server sends; fall back to the message for older throwers.
 	const dataReason = (error.data as { reason?: string } | undefined)?.reason;
 	const reason =
-		dataReason === "delete-pro" ? "delete-pro" : /resume limit/i.test(error.message) ? "resume-limit" : "ai-limit";
+		dataReason === "delete-pro" || dataReason === "ats-score"
+			? dataReason
+			: /resume limit/i.test(error.message)
+				? "resume-limit"
+				: "ai-limit";
 	useDialogStore.getState().openDialog("billing.upgrade", { reason });
 };
 
