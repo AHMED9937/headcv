@@ -21,6 +21,8 @@ vi.mock("@/features/builder/steps", () => ({
 	isStepComplete: () => false,
 	isStepSkipped: () => false,
 }));
+const ats = vi.hoisted(() => ({ value: { access: "loading", report: null as unknown } }));
+vi.mock("@/features/resume/ats/ats-context", () => ({ useAts: () => ats.value }));
 vi.mock("@/features/resume/builder/ai-assistant", () => ({
 	useAiAssistant: () => ({ openThreads: vi.fn(), hasReviewableChanges: false }),
 }));
@@ -50,5 +52,33 @@ describe("BuilderHeader", () => {
 		expect(screen.getByRole("heading", { name: "A long resume name" })).toBeInTheDocument();
 		// The header is absolute inside an unpositioned shell, so the shell's overflow-hidden never clips it.
 		expect(container.firstElementChild).toHaveClass("absolute", "overflow-x-clip");
+	});
+
+	describe("the Review tab", () => {
+		const renderTabs = (access: string, issues: number | null) => {
+			ats.value = { access, report: issues === null ? null : { issues: Array.from({ length: issues }) } };
+			render(
+				<I18nProvider i18n={i18n}>
+					<BuilderHeader compact workspace={{ activeTab: "content", onChange: vi.fn() }} />
+				</I18nProvider>,
+			);
+			return screen.getByRole("button", { name: /^Review/ });
+		};
+
+		it.each([
+			["granted", 10, "Review 10 issues"],
+			["granted", 1, "Review 1 issue"],
+			["granted", 0, "Review"],
+			["granted", null, "Review"],
+			["loading", null, "Review"],
+			["error", null, "Review"],
+			["locked", null, "Review Pro feature"],
+		])("with access %s and %s issues reads %s", (access, issues, name) => {
+			expect(renderTabs(access, issues)).toHaveAccessibleName(name);
+		});
+
+		it("shows the count to sighted users", () => {
+			expect(renderTabs("granted", 10)).toHaveTextContent("10");
+		});
 	});
 });

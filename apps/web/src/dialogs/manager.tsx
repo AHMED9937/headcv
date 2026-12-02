@@ -27,12 +27,14 @@ function usePrefetchDialogs() {
 }
 
 export function DialogManager() {
-	const { open, activeDialog, onOpenChange } = useDialogStore();
+	const { open, activeDialog, presentation, onOpenChange } = useDialogStore();
 	usePrefetchDialogs();
 
+	// Inline dialogs are rendered by the editor that shows them. A second, hidden copy here would run the same
+	// form twice, and its unsaved-changes guard could replace the visible one's.
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			{activeDialog && (
+			{activeDialog && presentation === "modal" && (
 				<Suspense fallback={null}>
 					<DialogRenderer dialog={activeDialog} />
 				</Suspense>

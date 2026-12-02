@@ -183,7 +183,8 @@ export function InlineSectionEditor() {
 				</div>
 			)}
 			<InlineResumeFormContext.Provider value={inlineFormContextValue}>
-				<InlineDialogProvider>{content}</InlineDialogProvider>
+				{/* Keyed so opening another entry of the same type starts from that entry's values. */}
+				<InlineDialogProvider key={activeEditorKey}>{content}</InlineDialogProvider>
 			</InlineResumeFormContext.Provider>
 			<Button className="w-full" onClick={onDone}>
 				<Trans>Done</Trans>

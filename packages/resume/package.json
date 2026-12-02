@@ -4,6 +4,7 @@
 	"type": "module",
 	"private": true,
 	"exports": {
+		"./ats": "./src/ats/index.ts",
 		"./icons": "./src/icons.ts",
 		"./locale": "./src/locale.ts",
 		"./normalize": "./src/normalize.ts",
@@ -20,6 +21,7 @@
 	"dependencies": {
 		"@headcv/schema": "workspace:*",
 		"fast-json-patch": "^3.1.1",
+		"node-html-parser": "^7.1.0",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import type { ComponentProps } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,10 +27,10 @@ beforeEach(() => {
 	media.query = "";
 });
 
-const renderSplitView = () =>
+const renderSplitView = (props: Partial<ComponentProps<typeof BuilderSplitView>> = {}) =>
 	render(
 		<I18nProvider i18n={i18n}>
-			<BuilderSplitView editor={<div>Editor pane</div>} preview={<div>Preview pane</div>} />
+			<BuilderSplitView editor={<div>Editor pane</div>} preview={<div>Preview pane</div>} {...props} />
 		</I18nProvider>,
 	);
 
@@ -58,5 +59,17 @@ describe("BuilderSplitView", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Preview" }));
 		expect(screen.getByText("Preview pane")).toBeInTheDocument();
 		expect(screen.queryByText("Editor pane")).not.toBeInTheDocument();
+	});
+
+	it("lets its owner decide which pane single-pane layouts show", async () => {
+		media.singlePane = true;
+		const onViewChange = vi.fn();
+		renderSplitView({ view: "preview", onViewChange });
+
+		expect(screen.getByText("Preview pane")).toBeInTheDocument();
+		await userEvent.click(screen.getByRole("button", { name: "Editor" }));
+
+		expect(onViewChange).toHaveBeenCalledWith("editor");
+		expect(screen.getByText("Preview pane")).toBeInTheDocument();
 	});
 });

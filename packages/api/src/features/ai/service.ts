@@ -1,5 +1,4 @@
 import type { AIProvider } from "@headcv/ai/types";
-import type { ResumeAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData } from "@headcv/schema/resume/data";
 import type { ModelMessage, UIMessage } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
@@ -12,7 +11,6 @@ import { createOllama } from "ollama-ai-provider-v2";
 import { match } from "ts-pattern";
 import { z } from "zod";
 import {
-	analyzeResumeSystemPrompt as analyzeResumeSystemPromptTemplate,
 	chatSystemPromptTemplate,
 	docxParserSystemPrompt,
 	docxParserUserPrompt,
@@ -28,7 +26,6 @@ import {
 } from "@headcv/ai/tools/patch-proposal";
 import { aiProviderSchema } from "@headcv/ai/types";
 import { applyResumePatches } from "@headcv/resume/patch";
-import { resumeAnalysisOutputSchema, resumeAnalysisSchema } from "@headcv/schema/resume/analysis";
 import { supportsProviderNativeWebSearch } from "./capabilities";
 import { resolveAiBaseUrl } from "./url-policy";
 
@@ -240,40 +237,7 @@ async function chat(input: ChatInput) {
 	return streamToEventIterator(result.toUIMessageStream());
 }
 
-type AnalyzeResumeInput = z.infer<typeof aiCredentialsSchema> & {
-	resumeData: ResumeData;
-};
-
-function buildAnalyzeResumeSystemPrompt(resumeData: ResumeData): string {
-	return `${analyzeResumeSystemPromptTemplate}\n\n## Resume Data\n\n${JSON.stringify(resumeData, null, 2)}`;
-}
-
-async function analyzeResume(input: AnalyzeResumeInput): Promise<ResumeAnalysis> {
-	const model = getModel(input);
-	const systemPrompt = buildAnalyzeResumeSystemPrompt(input.resumeData);
-
-	const result = await generateText({
-		model,
-		output: Output.object({ schema: resumeAnalysisOutputSchema }),
-		messages: [
-			{ role: "system", content: systemPrompt },
-			{
-				role: "user",
-				content:
-					"Analyze this resume and return a structured report with scorecard, overall score, strengths, and actionable suggestions.",
-			},
-		],
-	});
-
-	if (result.output == null) {
-		throw new Error("AI returned no structured analysis output.");
-	}
-
-	return resumeAnalysisSchema.parse(result.output);
-}
-
 export const aiService = {
-	analyzeResume,
 	chat,
 	parseDocx,
 	parsePdf,

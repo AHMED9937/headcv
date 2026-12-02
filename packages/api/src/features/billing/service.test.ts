@@ -154,24 +154,25 @@ describe("entitlementService.getResumeAllowance", () => {
 	});
 });
 
-describe("entitlementService.canDeleteResume", () => {
+// Deleting resumes and the HeadCV ATS Score are both paid-only, through the same rule.
+describe.each(["canDeleteResume", "hasPaidAccess"] as const)("entitlementService.%s", (check) => {
 	beforeEach(() => {
 		dbState.subscription = activeSubscription("free");
 	});
 
-	it("blocks free users from deleting resumes", async () => {
+	it("blocks free users", async () => {
 		dbState.subscription = activeSubscription("free");
-		await expect(entitlementService.canDeleteResume("user-1")).resolves.toBe(false);
+		await expect(entitlementService[check]("user-1")).resolves.toBe(false);
 	});
 
-	it("allows paid users to delete resumes", async () => {
+	it("allows paid users", async () => {
 		dbState.subscription = activeSubscription("monthly");
-		await expect(entitlementService.canDeleteResume("user-1")).resolves.toBe(true);
+		await expect(entitlementService[check]("user-1")).resolves.toBe(true);
 	});
 
 	it("blocks a user whose paid plan has lapsed (treated as free)", async () => {
 		dbState.subscription = { ...activeSubscription("monthly"), status: "on_hold" };
-		await expect(entitlementService.canDeleteResume("user-1")).resolves.toBe(false);
+		await expect(entitlementService[check]("user-1")).resolves.toBe(false);
 	});
 });
 

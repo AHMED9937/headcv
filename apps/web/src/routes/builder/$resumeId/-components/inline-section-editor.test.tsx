@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
@@ -37,7 +37,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/dialogs/renderers", () => ({
 	renderDialog: () => (
 		<form data-testid="inline-form">
-			<input type="text" name="company" />
+			<input type="text" name="company" aria-label="Company" />
 		</form>
 	),
 }));
@@ -180,5 +180,25 @@ describe("InlineSectionEditor", () => {
 		expect(screen.getByRole("button", { name: /Done/i })).toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Delete/i })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Get Tips/i })).not.toBeInTheDocument();
+	});
+
+	it("starts from scratch when another entry of the same type is opened directly", async () => {
+		const open = (id: string) =>
+			useDialogStore.setState({
+				open: false,
+				presentation: "inline",
+				activeDialog: { type: "resume.sections.experience.update", data: { item: { id, hidden: false } as never } },
+			});
+		open("item-1");
+		render(
+			<I18nProvider i18n={i18n}>
+				<InlineSectionEditor />
+			</I18nProvider>,
+		);
+		await userEvent.type(screen.getByLabelText("Company"), "First entry");
+
+		act(() => open("item-2"));
+
+		expect(screen.getByLabelText("Company")).toHaveValue("");
 	});
 });

@@ -59,6 +59,24 @@ vi.mock("../-sidebar/left", () => ({
 	),
 }));
 
+vi.mock("./content-workspace", () => ({
+	ContentWorkspacePanel: ({
+		section,
+		onSectionChange,
+	}: {
+		section: string;
+		onSectionChange: (next: string) => void;
+	}) => (
+		<button type="button" data-testid="content-workspace" onClick={() => onSectionChange("skills")}>
+			{section}
+		</button>
+	),
+}));
+
+vi.mock("@/features/builder/step-actions", () => ({
+	BuilderStepActions: () => <div data-testid="step-actions" />,
+}));
+
 vi.mock("./inline-section-editor", () => ({
 	InlineSectionEditor: () => <div data-testid="inline-section-editor" />,
 }));
@@ -184,5 +202,46 @@ describe("GuidedEditor", () => {
 
 		expect(screen.getByTestId("builder-sidebar-left")).toBeInTheDocument();
 		expect(screen.queryByTestId("ai-review-section")).not.toBeInTheDocument();
+	});
+
+	describe("the Review step", () => {
+		const renderReview = () => {
+			mockedUseBuilderStep.mockReturnValue({ currentStep: "review" });
+			return render(
+				<I18nProvider i18n={i18n}>
+					<GuidedEditor />
+				</I18nProvider>,
+			);
+		};
+
+		it("edits the whole resume in place; the shell adds the step buttons below both panes", () => {
+			renderReview();
+
+			expect(screen.getByTestId("content-workspace")).toHaveTextContent("basics");
+			expect(screen.queryByTestId("step-actions")).not.toBeInTheDocument();
+		});
+
+		it("keeps the open entry inside the same page", () => {
+			useDialogStore.setState({
+				open: false,
+				presentation: "inline",
+				activeDialog: { type: "resume.sections.experience.create", data: undefined },
+				onBeforeClose: null,
+			});
+			renderReview();
+
+			expect(screen.getByTestId("content-workspace")).toBeInTheDocument();
+			expect(screen.queryByTestId("inline-section-editor")).not.toBeInTheDocument();
+		});
+
+		it("opens the section in the URL, and changes it without leaving the step", async () => {
+			mocks.search = { section: "summary" };
+			renderReview();
+			expect(screen.getByTestId("content-workspace")).toHaveTextContent("summary");
+
+			await userEvent.click(screen.getByTestId("content-workspace"));
+			const { search } = mocks.navigate.mock.calls[0][0];
+			expect(search({ mode: "create", step: "review" })).toEqual({ mode: "create", step: "review", section: "skills" });
+		});
 	});
 });

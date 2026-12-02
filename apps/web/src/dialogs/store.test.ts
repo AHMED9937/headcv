@@ -121,6 +121,18 @@ describe("useDialogStore", () => {
 		});
 	});
 
+	it.each([
+		"openDialog",
+		"openInlineDialog",
+	] as const)("%s while another dialog is closing keeps the new dialog open", (open) => {
+		useDialogStore.getState().openDialog("api-key.create", undefined);
+		useDialogStore.getState().closeDialog();
+		useDialogStore.getState()[open]("resume.create", undefined);
+		vi.runAllTimers();
+
+		expect(useDialogStore.getState().activeDialog?.type).toBe("resume.create");
+	});
+
 	describe("setOnBeforeClose", () => {
 		it("sets and clears the handler", () => {
 			const handler = () => true;

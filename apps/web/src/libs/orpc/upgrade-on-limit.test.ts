@@ -43,6 +43,12 @@ describe("openUpgradeOnLimit", () => {
 		});
 	});
 
+	it("opens the upgrade dialog for the Pro-only ATS score", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "Pro only.", data: { reason: "ats-score" } }));
+
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ats-score" } });
+	});
+
 	it("ignores unrelated errors", () => {
 		openUpgradeOnLimit(new ORPCError("FORBIDDEN"));
 		openUpgradeOnLimit(new Error("UPGRADE_REQUIRED"));

@@ -14,6 +14,7 @@ export const getProFeatures = () => [
 	t`Unlimited resumes`,
 	t`Unlimited imports`,
 	t`Job Application Tracker`,
+	t`HeadCV ATS Score`,
 	t`AI features`,
 ];
 

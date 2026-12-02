@@ -27,12 +27,28 @@ type BlockableFormStore = {
 	};
 };
 
+/** The question asked before leaving an entry with unsaved changes: save, discard or keep editing. */
+export function useSavePrompt() {
+	const choose = useChoice();
+
+	return useCallback(
+		() =>
+			choose(t`Save your changes?`, {
+				description: t`You have unsaved changes in this entry.`,
+				confirmText: t`Save`,
+				alternativeText: t`Discard`,
+				cancelText: t`Keep editing`,
+			}),
+		[choose],
+	);
+}
+
 export function useFormBlocker<TStore extends BlockableFormStore>(
 	form: { store: TStore; handleSubmit?: () => unknown },
 	options?: UseFormBlockerOptions,
 ) {
 	const confirm = useConfirm();
-	const choose = useChoice();
+	const askToSave = useSavePrompt();
 	// Resume entry forms offer "Save" in the prompt; other dialogs keep the plain leave/stay confirm.
 	const canSave = useDialogStore((state) => state.activeDialog?.type.startsWith("resume.") ?? false);
 	const closeDialog = useDialogStore((state) => state.closeDialog);
@@ -55,12 +71,7 @@ export function useFormBlocker<TStore extends BlockableFormStore>(
 		if (!shouldBlock()) return true;
 
 		if (canSave && form.handleSubmit) {
-			const choice = await choose(t`Save your changes?`, {
-				description: t`You have unsaved changes in this entry.`,
-				confirmText: t`Save`,
-				alternativeText: t`Discard`,
-				cancelText: t`Keep editing`,
-			});
+			const choice = await askToSave();
 			if (choice === "cancel") return false;
 			if (choice === "alternative") return true;
 
@@ -74,7 +85,7 @@ export function useFormBlocker<TStore extends BlockableFormStore>(
 			confirmText: t`Leave`,
 			cancelText: t`Stay`,
 		});
-	}, [shouldBlock, confirm, choose, canSave, form]);
+	}, [shouldBlock, confirm, askToSave, canSave, form]);
 
 	const requestClose = useCallback(async () => {
 		const confirmed = await confirmClose();

@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import type { DesignWorkspaceSection, LeftSidebarSection } from "@/libs/resume/section";
 import type { WorkspaceTab } from "./workspace-search";
 import { Trans } from "@lingui/react/macro";
-import { CheckCircleIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { ScrollArea } from "@headcv/ui/components/scroll-area";
+import { AtsHighlightsProvider, useAts } from "@/features/resume/ats/ats-context";
+import { AtsPanel, atsScoreTab } from "@/features/resume/ats/ats-panel";
 import { AiFabClearance } from "@/features/resume/builder/ai-fab-clearance";
-import { useCurrentResume } from "@/features/resume/builder/draft";
 import { ExportSectionBuilder } from "../-sidebar/right/sections/export";
 import { ContentWorkspacePanel } from "./content-workspace";
 import { DesignWorkspacePanel } from "./design-workspace";
@@ -30,9 +31,11 @@ export function ImportedWorkspace({
 	onDesignSectionChange,
 	preview,
 }: Props) {
+	const { view, setView } = useAts();
+	const isReview = tab === "review";
 	const editor = (
 		<div className="flex h-full min-h-0 flex-col bg-background">
-			{tab === "content" ? (
+			{tab === "content" || isReview ? (
 				<ContentWorkspacePanel section={section} onSectionChange={onSectionChange} />
 			) : tab === "design" ? (
 				<DesignWorkspacePanel
@@ -43,8 +46,7 @@ export function ImportedWorkspace({
 			) : (
 				<ScrollArea key={tab} className="@container min-h-0 min-w-0 flex-1">
 					<div className="space-y-4 p-4 sm:p-6">
-						{tab === "review" && <ImportReview isImported={isImported} />}
-						{tab === "export" && <ExportPanel isImported={isImported} />}
+						<ExportPanel isImported={isImported} />
 						<AiFabClearance />
 					</div>
 				</ScrollArea>
@@ -54,41 +56,11 @@ export function ImportedWorkspace({
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-			<BuilderSplitView editor={editor} preview={preview} />
-		</div>
-	);
-}
-
-function ImportReview({ isImported }: { isImported: boolean }) {
-	const resume = useCurrentResume();
-
-	const checks = [
-		{ label: <Trans>Name</Trans>, passed: Boolean(resume.data.basics.name.trim()) },
-		{ label: <Trans>Headline</Trans>, passed: Boolean(resume.data.basics.headline.trim()) },
-		{ label: <Trans>Contact email</Trans>, passed: Boolean(resume.data.basics.email.trim()) },
-		{
-			label: <Trans>Experience or education</Trans>,
-			passed: resume.data.sections.experience.items.length > 0 || resume.data.sections.education.items.length > 0,
-		},
-	];
-
-	return (
-		<div className="space-y-5">
-			<WorkspaceIntro
-				icon={<CheckCircleIcon className="size-5" />}
-				title={isImported ? <Trans>Review imported content</Trans> : <Trans>Review your resume</Trans>}
-				description={<Trans>Check the fields that matter before you export.</Trans>}
+			<BuilderSplitView
+				editor={<AtsHighlightsProvider active={isReview}>{editor}</AtsHighlightsProvider>}
+				preview={isReview ? <AtsPanel /> : preview}
+				{...(isReview ? { view, onViewChange: setView, previewTab: atsScoreTab } : {})}
 			/>
-			<div className="space-y-2">
-				{checks.map((check, index) => (
-					<div key={index} className="flex items-center justify-between rounded-xl border bg-background p-4 text-sm">
-						<span>{check.label}</span>
-						<span className={check.passed ? "text-success" : "text-warning"}>
-							{check.passed ? <Trans>Ready</Trans> : <Trans>Needs review</Trans>}
-						</span>
-					</div>
-				))}
-			</div>
 		</div>
 	);
 }

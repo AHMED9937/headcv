@@ -2,10 +2,9 @@ import { Trans } from "@lingui/react/macro";
 import { AnimatePresence, Reorder } from "motion/react";
 import { useDialogStore } from "@/dialogs/store";
 import { useCurrentResume } from "@/features/resume/builder/draft";
+import { getSummaryItem } from "@/libs/resume/section-actions";
 import { SectionBase } from "../shared/section-base";
 import { SectionAddItemButton, SectionItem } from "../shared/section-item";
-
-const SUMMARY_ITEM_ID = "built-in-summary";
 
 function getSummaryLabel(content: string) {
 	const plainText = content
@@ -22,14 +21,10 @@ export function SummarySectionBuilder() {
 	const resume = useCurrentResume();
 	const { openInlineDialog } = useDialogStore();
 	const section = resume.data.summary;
-	const item = {
-		id: SUMMARY_ITEM_ID,
-		hidden: section.hidden,
-		content: section.content,
-	};
-	const items = section.content.trim() ? [item] : [];
+	const item = getSummaryItem(section);
+	const items = item ? [item] : [];
 	const openSummaryEditor = () => {
-		if (items.length > 0) {
+		if (item) {
 			openInlineDialog("resume.sections.summary.update", { item });
 			return;
 		}
