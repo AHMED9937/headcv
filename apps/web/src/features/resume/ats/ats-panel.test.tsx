@@ -60,6 +60,7 @@ const lineIssue = issue({
 		index: 0,
 		isListItem: true,
 		hasLink: false,
+		current: false,
 	},
 });
 const skillsIssue = issue({

@@ -9,6 +9,7 @@ import { Badge } from "@headcv/ui/components/badge";
 import { Button } from "@headcv/ui/components/button";
 import { Input } from "@headcv/ui/components/input";
 import { Label } from "@headcv/ui/components/label";
+import { Spinner } from "@headcv/ui/components/spinner";
 import { cn } from "@headcv/utils/style";
 import { EditActions } from "@/features/resume/builder/edit-actions";
 import { useAts } from "./ats-context";
@@ -91,13 +92,33 @@ export function AtsIssueCard({ issue }: { issue: AtsIssue }) {
 					// A new suggestion starts with empty blanks.
 					<AtsSuggestion key={issue.rewrite} issue={issue} rewrite={issue.rewrite} />
 				) : (
-					<EditActions
-						onEditManually={() => editIssue(issue)}
-						onEditWithAI={ai.available ? () => ai.askAI(issue) : undefined}
-					/>
+					<div className="flex flex-wrap gap-2">
+						{line && ai.available && <SuggestButton issue={issue} />}
+						<EditActions
+							onEditManually={() => editIssue(issue)}
+							onEditWithAI={ai.available ? () => ai.askAI(issue) : undefined}
+						/>
+					</div>
 				)}
 			</AccordionContent>
 		</AccordionItem>
+	);
+}
+
+/** Asks the AI for a version of a line that has no suggestion yet. */
+function SuggestButton({ issue }: { issue: AtsIssue }) {
+	const { ai } = useAts();
+	const isBusy = ai.isAnalyzing || ai.regenerating === issue.line?.hash;
+
+	return (
+		<Button size="sm" className="gap-1.5 max-lg:min-h-11" disabled={isBusy} onClick={() => ai.suggest(issue)}>
+			{isBusy ? (
+				<Spinner className="size-3.5" aria-hidden="true" />
+			) : (
+				<SparkleIcon weight="fill" className="size-3.5" aria-hidden="true" />
+			)}
+			<Trans>Suggest a fix</Trans>
+		</Button>
 	);
 }
 
@@ -111,6 +132,8 @@ function getPlaceholderLabel(placeholder: string): string {
 			amount: t({ comment: "A blank in an AI suggestion the user fills in", message: "Amount" }),
 			time: t({ comment: "A blank in an AI suggestion the user fills in", message: "Time" }),
 			people: t({ comment: "A blank in an AI suggestion the user fills in", message: "People" }),
+			how: t({ comment: "A blank in an AI suggestion the user fills in", message: "How you did it" }),
+			outcome: t({ comment: "A blank in an AI suggestion the user fills in", message: "What it achieved" }),
 		}[name] ?? name;
 	return count ? `${label} ${count}` : label;
 }
@@ -140,11 +163,14 @@ function AtsSuggestion({ issue, rewrite }: { issue: AtsIssue; rewrite: string })
 			>
 				{text}
 			</p>
+			<p className="text-muted-foreground text-sm">
+				<Trans>Keep it only if every word is true for you.</Trans>
+			</p>
 
 			{blanks.length > 0 && (
 				<fieldset className="space-y-2">
 					<legend className="text-sm">
-						<Trans>Fill in the real numbers before you keep this line.</Trans>
+						<Trans>Fill in the blanks with what is true before you keep this line.</Trans>
 					</legend>
 					<div className="grid @md:grid-cols-2 gap-2">
 						{blanks.map((blank) => (

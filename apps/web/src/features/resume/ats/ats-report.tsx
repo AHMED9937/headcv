@@ -171,6 +171,9 @@ function HowItWorks() {
 						the score never changes by chance.
 					</Trans>
 				</p>
+				<p className="text-muted-foreground">
+					<Trans>Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z.</Trans>
+				</p>
 				{ATS_CATEGORIES.map((category) => (
 					<div key={category} className="space-y-1">
 						<p className="flex justify-between gap-3 font-medium">

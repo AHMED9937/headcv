@@ -1,10 +1,11 @@
 import type { AtsAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData } from "@headcv/schema/resume/data";
 import { describe, expect, it } from "vitest";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 import { sampleResumeData } from "@headcv/schema/resume/sample";
 import { listLines, replaceLine } from "./lines";
-import { getKeywordSource, listUncheckedLines, scoreResume } from "./score";
+import { findRuleProblems, getKeywordSource, listUncheckedLines, scoreResume } from "./score";
 import { hashText } from "./text";
 
 const website = { url: "", label: "", inlineLink: false };
@@ -82,6 +83,7 @@ const editJob = (data: ResumeData, change: Partial<ResumeData["sections"]["exper
 const setLines = (data: ResumeData, lines: string[]) => editJob(data, { description: list(lines) });
 
 const analysis = (overrides: Partial<AtsAnalysis> = {}): AtsAnalysis => ({
+	version: ATS_ANALYSIS_VERSION,
 	lines: {},
 	keywords: null,
 	jobDescription: "",
@@ -367,18 +369,59 @@ describe("AI verdicts", () => {
 	const data = strongResume((draft) => setLines(draft, [line]));
 
 	it("add the problems only judgment can find, and carry the rewrite", () => {
-		const ai = analysis({ lines: { [hashText(line)]: { problems: ["specific", "language"], rewrite: "Better" } } });
+		const ai = analysis({ lines: { [hashText(line)]: { problems: ["method", "language"], rewrite: "Better" } } });
 		const [issue] = scoreResume(data, ai).issues;
 
 		expect(checksOf(data)).toEqual([]);
-		expect(issue).toMatchObject({ checks: ["specific", "language"], rewrite: "Better" });
+		expect(issue).toMatchObject({ checks: ["method", "language"], rewrite: "Better" });
+	});
+
+	it("ask how a line got its result only once it says what it achieved", () => {
+		const noOutcome = analysis({ lines: { [hashText(line)]: { problems: ["outcome", "method"], rewrite: null } } });
+
+		// Without an outcome the task itself is the how: X comes first.
+		expect(checksOf(data, noOutcome)).toEqual(["outcome"]);
+	});
+
+	it("ask for the X and Z of XYZ only with the current questions, and ask older verdicts again", () => {
+		const old = {
+			...analysis({ lines: { [hashText(line)]: { problems: ["verb", "outcome", "language"], rewrite: null } } }),
+		};
+		delete old.version;
+
+		// Until it is checked again, the old verdict still answers the questions it was asked, and only those:
+		// its silence about X and Z is not a pass, so they neither cost nor earn points yet.
+		expect(checksOf(data, old)).toEqual(["verb", "language"]);
+		const passed = analysis({ lines: { [hashText(line)]: { problems: ["verb", "language"], rewrite: null } } });
+		expect(scoreResume(data, old).overall).not.toBe(scoreResume(data, passed).overall);
+		expect(listUncheckedLines(data, old).map(({ text }) => text)).toContain(line);
+		expect(
+			listUncheckedLines(data, analysis({ lines: { [hashText(line)]: { problems: [], rewrite: null } } })).map(
+				({ text }) => text,
+			),
+		).not.toContain(line);
+	});
+
+	it("keep the points of every issue adding up to what is missing from 100", () => {
+		const weak = "Worked on reports";
+		const both = strongResume((draft) => setLines(draft, [weak, line]));
+		const ai = analysis({
+			lines: {
+				[hashText(weak)]: { problems: ["verb", "outcome", "method"], rewrite: "Built [number] reports" },
+				[hashText(line)]: { problems: ["method", "language"], rewrite: null },
+			},
+		});
+		const { overall, issues } = scoreResume(both, ai);
+
+		expect(Math.abs(100 - issues.reduce((sum, issue) => sum + issue.points, 0) - overall)).toBeLessThanOrEqual(0.5);
 	});
 
 	it("never decide whether a line has a measurable result: the rules do", () => {
 		const text = "Turned a failing release process into the standard every TypeScript and React team follows";
 		const noNumber = strongResume((draft) => setLines(draft, [text]));
 		const saysFine = analysis({ lines: { [hashText(text)]: { problems: [], rewrite: null } } });
-		const saysMissing = analysis({ lines: { [hashText(line)]: { problems: ["result"], rewrite: "Better" } } });
+		// Version 1 could still say "result"; a raw saved verdict like that must not count either.
+		const saysMissing = analysis({ lines: { [hashText(line)]: { problems: ["result"] as never, rewrite: "Better" } } });
 
 		expect(checksOf(noNumber, saysFine)).toContain("result");
 		expect(checksOf(data, saysMissing)).not.toContain("result");
@@ -405,14 +448,14 @@ describe("AI verdicts", () => {
 	});
 
 	it("stop applying as soon as the words change", () => {
-		const ai = analysis({ lines: { [hashText(line)]: { problems: ["specific"], rewrite: null } } });
+		const ai = analysis({ lines: { [hashText(line)]: { problems: ["outcome"], rewrite: null } } });
 		const edited = structuredClone(data);
 		const [target] = listLines(edited).filter(({ text }) => text === line);
 		if (!target) throw new Error("expected the line");
 		replaceLine(edited, target, "Shipped 9 integrated subsystems in TypeScript and React for the team");
 
-		expect(checksOf(data, ai)).toContain("specific");
-		expect(checksOf(edited, ai)).not.toContain("specific");
+		expect(checksOf(data, ai)).toContain("outcome");
+		expect(checksOf(edited, ai)).not.toContain("outcome");
 	});
 
 	it("are only requested for lines the AI has not seen, once each", () => {
@@ -425,6 +468,31 @@ describe("AI verdicts", () => {
 		expect(
 			listUncheckedLines(repeated, analysis({ lines: { [hashText(line)]: { problems: [], rewrite: null } } })),
 		).toHaveLength(1);
+	});
+});
+
+describe("findRuleProblems", () => {
+	const lineOf = (text: string, kind: "achievement" | "summary" = "achievement") => {
+		const data = strongResume((draft) => {
+			if (kind === "summary") draft.summary.content = `<p>${text}</p>`;
+			else setLines(draft, [text]);
+		});
+		const found = listLines(data).find((candidate) => candidate.text === text);
+		if (!found) throw new Error("expected the line");
+		return found;
+	};
+
+	it.each([
+		["Worked on reports for the sales team", ["result"]],
+		["Cut report time 40% for the sales team", []],
+		["Led", ["result", "length"]],
+		["Results-driven analyst who built 3 dashboards for sales", ["filler"]],
+	] as const)("lists what the rules find in %j", (text, problems) => {
+		expect(findRuleProblems(lineOf(text))).toEqual(problems);
+	});
+
+	it("asks a summary for no number and no length of its own", () => {
+		expect(findRuleProblems(lineOf("Analyst", "summary"))).toEqual([]);
 	});
 });
 

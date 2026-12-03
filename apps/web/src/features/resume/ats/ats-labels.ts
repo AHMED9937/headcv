@@ -97,9 +97,13 @@ export function getCheckText(check: AtsCheck): CheckText {
 			title: t`Start with a strong action verb`,
 			why: t`Openers like "Responsible for" describe a duty. Verbs like "Led" or "Built" show what you did.`,
 		}))
-		.with("specific", () => ({
-			title: t`Be more specific`,
-			why: t`Say what you did, how you did it and for whom.`,
+		.with("outcome", () => ({
+			title: t`Show what it achieved`,
+			why: t`Say what got better because of your work, not only what the task was.`,
+		}))
+		.with("method", () => ({
+			title: t`Say how you did it`,
+			why: t`Name the action, approach or tool behind the result.`,
 		}))
 		.with("language", () => ({
 			title: t`Fix the wording`,

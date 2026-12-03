@@ -24,13 +24,33 @@ export const resumeAnalysisSchema = z.object({
 /** The longest job description the ATS score reads. Longer posts are mostly boilerplate. */
 export const ATS_JOB_DESCRIPTION_MAX_LENGTH = 6000;
 
-/** What the AI may say is wrong with one line. Everything else in the ATS score is decided by code. */
-export const atsLineProblemSchema = z.enum(["result", "verb", "specific", "language"]);
+/** Raised whenever the questions the AI answers change, so verdicts saved for older questions are asked again. */
+export const ATS_ANALYSIS_VERSION = 2;
+
+/**
+ * What the AI may say is wrong with one line. Everything else in the ATS score is decided by code.
+ * `outcome` and `method` are the X and Z of "accomplished X, as measured by Y, by doing Z"; code finds Y, the number.
+ */
+export const atsLineProblemSchema = z.enum(["verb", "outcome", "method", "language"]);
+
+const isLineProblem = (problem: string): problem is z.infer<typeof atsLineProblemSchema> =>
+	atsLineProblemSchema.safeParse(problem).success;
 
 /** The AI's verdicts behind the ATS score, saved so an unchanged line is never sent to the AI again. */
 export const atsAnalysisSchema = z.object({
-	/** Keyed by the line's text fingerprint. An empty problem list means "checked and fine". */
-	lines: z.record(z.string(), z.object({ problems: z.array(atsLineProblemSchema), rewrite: z.string().nullable() })),
+	/** Absent on analyses saved before version 2. */
+	version: z.number().int().optional(),
+	/**
+	 * Keyed by the line's text fingerprint. An empty problem list means "checked and fine".
+	 * Version 1 also saved "result" and "specific", which no longer count, so they are dropped when read.
+	 */
+	lines: z.record(
+		z.string(),
+		z.object({
+			problems: z.array(z.string()).transform((problems) => problems.filter(isLineProblem)),
+			rewrite: z.string().nullable(),
+		}),
+	),
 	/** `source` fingerprints the job description (or headline) the terms came from. */
 	keywords: z.object({ source: z.string(), fromJob: z.boolean(), terms: z.array(z.string()) }).nullable(),
 	jobDescription: z.string(),

@@ -41,6 +41,7 @@ const line = {
 	index: 0,
 	isListItem: true,
 	hasLink: false,
+	current: false,
 };
 const issue = (overrides: Partial<AtsIssue> = {}): AtsIssue => ({
 	id: "measurable:experience/job#0",
@@ -80,6 +81,10 @@ describe("AtsAiBar", () => {
 		[{ status: "stale", changes: 2 }, "2 lines changed since the last AI check."],
 		[{ status: "stale", changes: 1 }, "1 line changed since the last AI check."],
 		[{ status: "stale", changes: 0 }, "Your target role changed since the last AI check."],
+		[
+			{ status: "stale", changes: 3, outdated: true },
+			"The AI checks have improved. Check again to see what they find.",
+		],
 	] as const)("asks to check again when %j", async (state, text) => {
 		setAi(state);
 		ui(<AtsAiBar />);
@@ -122,6 +127,21 @@ describe("an AI suggestion", () => {
 		expect(ats.ai.keep).toHaveBeenCalledWith(
 			expect.objectContaining({ id: issue().id }),
 			"Built 12 reports in 2 weeks",
+		);
+	});
+
+	it("asks you for how you did it and what it achieved, never guessing them", async () => {
+		openCard(issue({ rewrite: "Built reports that [outcome] by [how]" }));
+		const keep = screen.getByRole("button", { name: "Keep" });
+
+		await userEvent.type(screen.getByLabelText("What it achieved"), "cut closing time 2 days");
+		expect(keep).toBeDisabled();
+		await userEvent.type(screen.getByLabelText("How you did it"), "automating the exports");
+		await userEvent.click(keep);
+
+		expect(ats.ai.keep).toHaveBeenCalledWith(
+			expect.objectContaining({ id: issue().id }),
+			"Built reports that cut closing time 2 days by automating the exports",
 		);
 	});
 
@@ -179,17 +199,41 @@ describe("an AI suggestion", () => {
 		expect(screen.getByLabelText("Number")).toHaveValue("");
 	});
 
-	it("is replaced by Edit with AI when there is no suggestion", () => {
-		openCard(issue({ rewrite: null }));
+	it("asks you to check it is true before you keep it", () => {
+		openCard(issue());
+		expect(screen.getByText("Keep it only if every word is true for you.")).toBeInTheDocument();
+	});
 
+	it("can be asked for when a line has none yet", async () => {
+		const suggest = vi.fn();
+		setAi({ suggest });
+		openCard(issue({ rewrite: null }));
+		await userEvent.click(screen.getByRole("button", { name: "Suggest a fix" }));
+
+		expect(suggest).toHaveBeenCalledWith(expect.objectContaining({ id: issue().id }));
 		expect(screen.queryByRole("button", { name: "Keep" })).not.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Edit with AI" })).toBeInTheDocument();
+	});
+
+	it.each([
+		["while the AI checks the resume", { isAnalyzing: true }],
+		["while this line gets its suggestion", { regenerating: "h1" }],
+	])("waits %s", (_name, state) => {
+		setAi(state);
+		openCard(issue({ rewrite: null }));
+		expect(screen.getByRole("button", { name: "Suggest a fix" })).toBeDisabled();
+	});
+
+	it("is not offered for an issue that is not about one line", () => {
+		openCard(issue({ rewrite: null, line: undefined, checks: ["phone"] }));
+		expect(screen.queryByRole("button", { name: "Suggest a fix" })).not.toBeInTheDocument();
 	});
 
 	it("offers only manual editing without an AI provider", () => {
 		setAi({ available: false });
 		openCard(issue({ rewrite: null }));
 
+		expect(screen.queryByRole("button", { name: "Suggest a fix" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Edit with AI" })).not.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Edit manually" })).toBeInTheDocument();
 	});

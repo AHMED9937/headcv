@@ -38,6 +38,8 @@ export function AtsAiBar() {
 			<p className="text-sm">
 				{ai.status === "never" ? (
 					<Trans>Let AI check every line and suggest better wording that keeps your facts.</Trans>
+				) : ai.outdated ? (
+					<Trans>The AI checks have improved. Check again to see what they find.</Trans>
 				) : ai.changes > 0 ? (
 					<Plural
 						value={ai.changes}

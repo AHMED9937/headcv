@@ -122,6 +122,39 @@ describe("listLines", () => {
 
 		expect(listLines(data).map(({ id, text }) => [id, text])).toEqual([["c1/job#0", "Custom line"]]);
 	});
+
+	it("knows which lines describe a job the candidate still holds", () => {
+		const line = "<p>Leads the team</p>";
+		const data = resume((draft) => {
+			draft.summary.content = "<p>Engineer.</p>";
+			draft.sections.experience.items = [
+				job({ id: "now", startDate: "2023-01", endDate: "", description: line }),
+				job({ id: "before", startDate: "2019-01", endDate: "2022-12", description: line }),
+				job({ id: "legacy", period: "2018 - Present", description: line }),
+				job({ id: "arabic", period: "٢٠١٨ - حتى الآن", description: line }),
+				job({
+					id: "roles",
+					startDate: "2015-01",
+					endDate: "2018-01",
+					description: "",
+					roles: [
+						{ id: "old", position: "A", startDate: "2015-01", endDate: "2016-01", description: line },
+						{ id: "new", position: "B", startDate: "2016-01", description: line },
+					],
+				}),
+			];
+		});
+
+		expect(Object.fromEntries(listLines(data).map(({ id, current }) => [id, current]))).toEqual({
+			"summary#0": false,
+			"experience/now#0": true,
+			"experience/before#0": false,
+			"experience/legacy#0": true,
+			"experience/arabic#0": true,
+			"experience/roles/old#0": false,
+			"experience/roles/new#0": true,
+		});
+	});
 });
 
 describe("replaceLine", () => {

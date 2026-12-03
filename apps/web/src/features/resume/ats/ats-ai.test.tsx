@@ -8,6 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as engine from "@headcv/resume/ats";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 
 const website = { url: "", label: "", inlineLink: false };
@@ -88,6 +89,7 @@ const makeResume = (lines: string[], headline = "Data Analyst") => {
 };
 
 const checked = (data: ResumeData, extra: Partial<AtsAnalysis> = {}): AtsAnalysis => ({
+	version: ATS_ANALYSIS_VERSION,
 	lines: Object.fromEntries(engine.listLines(data).map(({ hash }) => [hash, { problems: [], rewrite: null }])),
 	keywords: { source: engine.getKeywordSource(data, ""), fromJob: false, terms: [] },
 	jobDescription: "",
@@ -145,6 +147,14 @@ describe("status", () => {
 		mocks.analysis = { ats: checked(mocks.resume.data) };
 		await renderAi(makeResume([WEAK, "Shipped 3 dashboards", "Wrote the style guide"]));
 		await waitFor(() => expect(current.ai).toMatchObject({ status: "stale", changes: 2 }));
+	});
+
+	it("asks for a check again when the saved one answered older questions", async () => {
+		mocks.analysis = { ats: { ...checked(mocks.resume.data), version: undefined } };
+		await renderAi(mocks.resume.data);
+		// Every line is asked again, not only the changed ones.
+		const changes = engine.listLines(mocks.resume.data).length;
+		await waitFor(() => expect(current.ai).toMatchObject({ status: "stale", outdated: true, changes }));
 	});
 
 	it("is stale when the role changed, even with every line checked", async () => {
@@ -221,7 +231,7 @@ describe("keep and revert", () => {
 	beforeEach(() => {
 		const data = mocks.resume.data;
 		const [line] = engine.listLines(data);
-		mocks.analysis = { ats: checked(data, { lines: { [line?.hash ?? ""]: { problems: ["result"], rewrite } } }) };
+		mocks.analysis = { ats: checked(data, { lines: { [line?.hash ?? ""]: { problems: ["outcome"], rewrite } } }) };
 	});
 
 	it("replaces only that line, and remembers how to undo it", async () => {
@@ -280,11 +290,46 @@ describe("keep and revert", () => {
 	});
 });
 
+describe("suggest", () => {
+	it("checks a line the AI has not seen, rather than rewriting it blind", async () => {
+		mocks.analysis = { ats: checked(mocks.resume.data, { lines: {} }) };
+		await renderAi(mocks.resume.data);
+		await waitFor(() => expect(current.ats).not.toBeNull());
+
+		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
+		await waitFor(() => expect(mocks.analyze).toHaveBeenCalledWith({ resumeId: "r1" }, expect.anything()));
+		expect(mocks.rewrite).not.toHaveBeenCalled();
+	});
+
+	it("checks again when the saved check answered older questions", async () => {
+		mocks.analysis = { ats: { ...checked(mocks.resume.data), version: undefined } };
+		await renderAi(mocks.resume.data);
+		await waitFor(() => expect(current.ats).not.toBeNull());
+
+		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
+		await waitFor(() => expect(mocks.analyze).toHaveBeenCalled());
+		expect(mocks.rewrite).not.toHaveBeenCalled();
+	});
+
+	it("asks for a new version of a line the AI has seen", async () => {
+		const [line] = engine.listLines(mocks.resume.data);
+		mocks.analysis = { ats: checked(mocks.resume.data) };
+		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
+		await renderAi(mocks.resume.data);
+		await waitFor(() => expect(current.ai.status).toBe("current"));
+
+		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
+		await waitFor(() => expect(current.ats?.lines[line?.hash ?? ""]?.rewrite).toBe("Produced [number] reports"));
+		expect(mocks.rewrite.mock.calls[0]?.[0]).toEqual({ resumeId: "r1", hash: line?.hash });
+		expect(mocks.analyze).not.toHaveBeenCalled();
+	});
+});
+
 describe("regenerate and ask AI", () => {
 	it("shows the new suggestion as soon as it arrives", async () => {
 		const [line] = engine.listLines(mocks.resume.data);
 		mocks.analysis = {
-			ats: checked(mocks.resume.data, { lines: { [line?.hash ?? ""]: { problems: ["result"], rewrite: "Old" } } }),
+			ats: checked(mocks.resume.data, { lines: { [line?.hash ?? ""]: { problems: ["outcome"], rewrite: "Old" } } }),
 		};
 		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
 		await renderAi(mocks.resume.data);

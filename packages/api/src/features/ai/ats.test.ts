@@ -3,7 +3,7 @@ import type { ResumeData } from "@headcv/schema/resume/data";
 import { describe, expect, it } from "vitest";
 import { MockLanguageModelV3 } from "ai/test";
 import { getKeywordSource, hashText, listLines } from "@headcv/resume/ats";
-import { storedResumeAnalysisSchema } from "@headcv/schema/resume/analysis";
+import { ATS_ANALYSIS_VERSION, storedResumeAnalysisSchema } from "@headcv/schema/resume/analysis";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 import {
 	ATS_AI_LIMITS,
@@ -65,6 +65,9 @@ const fakeModel = (answers: string[]) => {
 	return { model, calls, sent: () => calls.map(({ user }) => JSON.parse(user)) };
 };
 
+/** Every problem a rewrite can be asked to fix, for the tests that are not about which ones. */
+const ALL_PROBLEMS = ["result", "verb", "outcome", "method", "language", "length", "filler"];
+
 const answer = (lines: { id: string; problems: string[]; rewrite: string }[], keywords: string[] = []) =>
 	JSON.stringify({ lines, keywords });
 
@@ -80,8 +83,48 @@ describe("acceptRewrite", () => {
 			"Wrote [number] reports in [time] and [number 2] more",
 		],
 		["Wrote reports", "Wrote <b>clear</b> reports", "Wrote clear reports"],
+		[
+			"Built dashboards in power bi for sales",
+			"Built Power BI dashboards that cut sales reporting time by [percent]",
+			"Built Power BI dashboards that cut sales reporting time by [percent]",
+		],
+		["Wrote services in TypeScript", "Shipped [number] TypeScript services", "Shipped [number] TypeScript services"],
+		["Ported the engine to C++", "Ported the game engine to C++ in [time]", "Ported the game engine to C++ in [time]"],
 	])("keeps a faithful rewrite of %j", (source, rewrite, expected) => {
-		expect(acceptRewrite(source, rewrite)).toBe(expected);
+		expect(acceptRewrite(source, rewrite, ALL_PROBLEMS)).toBe(expected);
+	});
+
+	it.each([
+		[
+			"a line that states its result",
+			"Increased sales by 20%",
+			"Increased sales by 20% by [how] to achieve [outcome]",
+			["method"],
+			"Increased sales by 20% by [how]",
+		],
+		[
+			"an Arabic line that states its result",
+			"زيادة المبيعات بنسبة 35%",
+			"زيادة المبيعات بنسبة 35% من خلال [how] لتحقيق [outcome]",
+			["method"],
+			"زيادة المبيعات بنسبة 35% من خلال [how]",
+		],
+		[
+			"a line with only a typo",
+			"Manage a team of 5 engineers",
+			"Managed a team of 5 engineers to [outcome] by [how]",
+			["language"],
+			"Managed a team of 5 engineers",
+		],
+		[
+			"a duty line",
+			"Worked on reports",
+			"Built reports that [outcome] by [how]",
+			["verb", "outcome"],
+			"Built reports that [outcome] by [how]",
+		],
+	])("asks only for what %s is missing", (_name, source, rewrite, problems, expected) => {
+		expect(acceptRewrite(source, rewrite, problems)).toBe(expected);
 	});
 
 	it.each([
@@ -93,8 +136,16 @@ describe("acceptRewrite", () => {
 		["no change", "Worked on reports", "  Worked on   reports "],
 		["nothing", "Worked on reports", "   "],
 		["a wall of text", "Worked on reports", "Built reports ".repeat(40)],
+		["a tool the candidate never named", "Built sales reports", "Built sales reports in SQL"],
+		["an acronym the candidate never wrote", "Grew online sales", "Grew online sales by [percent] with SEO"],
+		["a language the candidate never named", "Wrote the game engine", "Wrote the game engine in C++"],
+		["a framework the candidate never named", "Built the website", "Built the website with .NET"],
 	])("drops %s", (_name, source, rewrite) => {
-		expect(acceptRewrite(source, rewrite)).toBeNull();
+		expect(acceptRewrite(source, rewrite, ALL_PROBLEMS)).toBeNull();
+	});
+
+	it("drops a blank for something the line already says, when it cannot be cut out cleanly", () => {
+		expect(acceptRewrite("Increased sales by 20%", "Achieved [outcome] by raising sales 20%", ["method"])).toBeNull();
 	});
 });
 
@@ -111,6 +162,7 @@ describe("planAnalysis", () => {
 	it("needs no AI at all when nothing changed", () => {
 		const data = resume();
 		const saved: AtsAnalysis = {
+			version: ATS_ANALYSIS_VERSION,
 			lines: Object.fromEntries(LINES.map((line) => [hashText(line), { problems: [], rewrite: null }])),
 			keywords: { source: getKeywordSource(data, ""), fromJob: false, terms: ["SQL"] },
 			jobDescription: "",
@@ -119,9 +171,24 @@ describe("planAnalysis", () => {
 		expect(needsAi(planAnalysis(data, saved, ""))).toBe(false);
 	});
 
+	it("asks again about every line checked with older questions", () => {
+		const data = resume();
+		const saved: AtsAnalysis = {
+			lines: Object.fromEntries(LINES.map((line) => [hashText(line), { problems: [], rewrite: null }])),
+			keywords: { source: getKeywordSource(data, ""), fromJob: false, terms: ["SQL"] },
+			jobDescription: "",
+		};
+		const plan = planAnalysis(data, saved, "");
+
+		expect(plan.lines.map(({ text }) => text)).toEqual(LINES);
+		expect(plan.known).toEqual({});
+		expect(plan.keywordSource).toBeNull();
+	});
+
 	it("sends only the changed line, and forgets lines that are gone", () => {
 		const data = resume(["Worked on reports for the finance team", LINES[1] ?? ""]);
 		const saved: AtsAnalysis = {
+			version: ATS_ANALYSIS_VERSION,
 			lines: Object.fromEntries(LINES.map((line) => [hashText(line), { problems: [], rewrite: null }])),
 			keywords: null,
 			jobDescription: "",
@@ -165,9 +232,10 @@ describe("analyzeWithAi", () => {
 		expect(sent()).toEqual([
 			{
 				role: "Data Analyst",
+				// What the rules found goes with each line, so the AI fixes it too.
 				lines: [
-					{ id: "1", kind: "achievement", text: LINES[0] },
-					{ id: "2", kind: "achievement", text: LINES[1] },
+					{ id: "1", kind: "achievement", text: LINES[0], current: false, found: ["result"] },
+					{ id: "2", kind: "achievement", text: LINES[1], current: false, found: [] },
 				],
 				jobDescription: "",
 				wantKeywords: true,
@@ -179,16 +247,47 @@ describe("analyzeWithAi", () => {
 	it("saves a verdict for every line it sent, clean lines included", async () => {
 		const data = resume();
 		const { model } = fakeModel([
-			answer([{ id: "1", problems: ["result", "verb"], rewrite: "Built [number] sales reports for the team" }]),
+			answer([{ id: "1", problems: ["verb", "outcome"], rewrite: "Built [number] sales reports for the team" }]),
 		]);
 		const ats = await analyzeWithAi(model, data, planAnalysis(data, undefined, ""));
 
+		expect(ats).toMatchObject({ version: ATS_ANALYSIS_VERSION });
 		expect(ats.lines).toEqual({
 			[hashText(LINES[0] ?? "")]: {
-				problems: ["result", "verb"],
+				problems: ["verb", "outcome"],
 				rewrite: "Built [number] sales reports for the team",
 			},
 			[hashText(LINES[1] ?? "")]: { problems: [], rewrite: null },
+		});
+	});
+
+	it("keeps a rewrite for a line only the rules flagged, and none for a clean line", async () => {
+		const data = resume();
+		const { model } = fakeModel([
+			answer([
+				{ id: "1", problems: [], rewrite: "Produced [number] sales reports for the team" },
+				{ id: "2", problems: [], rewrite: "Reduced checkout errors 32% across 4 payment flows" },
+			]),
+		]);
+		const ats = await analyzeWithAi(model, data, planAnalysis(data, undefined, ""));
+
+		expect(ats.lines[hashText(LINES[0] ?? "")]).toEqual({
+			problems: [],
+			rewrite: "Produced [number] sales reports for the team",
+		});
+		expect(ats.lines[hashText(LINES[1] ?? "")]).toEqual({ problems: [], rewrite: null });
+	});
+
+	it("does not judge how a line was done before it says what it achieved", async () => {
+		const data = resume();
+		const { model } = fakeModel([
+			answer([{ id: "1", problems: ["outcome", "method"], rewrite: "Built sales reports that [outcome] by [how]" }]),
+		]);
+		const ats = await analyzeWithAi(model, data, planAnalysis(data, undefined, ""));
+
+		expect(ats.lines[hashText(LINES[0] ?? "")]).toEqual({
+			problems: ["outcome"],
+			rewrite: "Built sales reports that [outcome] by [how]",
 		});
 	});
 
@@ -198,8 +297,8 @@ describe("analyzeWithAi", () => {
 		const { model } = fakeModel([
 			answer([
 				{ id: "2", problems: ["result", "result"], rewrite: "Built 40 sales reports" },
-				{ id: "1", problems: ["result", "verb", "language"], rewrite: "" },
-				{ id: "99", problems: ["result"], rewrite: "Injected" },
+				{ id: "1", problems: ["outcome", "verb", "language"], rewrite: "" },
+				{ id: "99", problems: ["verb"], rewrite: "Injected" },
 			]),
 		]);
 		const plan = planAnalysis(data, undefined, "");
@@ -207,7 +306,8 @@ describe("analyzeWithAi", () => {
 		const summary = plan.lines.find(({ kind }) => kind === "summary");
 
 		expect(plan.lines[0]?.kind).toBe("summary");
-		expect(ats.lines[hashText(LINES[0] ?? "")]).toEqual({ problems: ["result"], rewrite: null });
+		// "result" is the rules' call, and the rewrite invents the number 40.
+		expect(ats.lines[hashText(LINES[0] ?? "")]).toEqual({ problems: [], rewrite: null });
 		expect(ats.lines[summary?.hash ?? ""]).toEqual({ problems: ["language"], rewrite: null });
 		expect(Object.keys(ats.lines)).toHaveLength(3);
 	});
@@ -272,7 +372,8 @@ describe("summarizeForApi", () => {
 	it("keeps the published analysis contract, with the same numbers as the score", () => {
 		const data = resume();
 		const ats: AtsAnalysis = {
-			lines: { [hashText(LINES[0] ?? "")]: { problems: ["result"], rewrite: "Built [number] reports" } },
+			version: ATS_ANALYSIS_VERSION,
+			lines: { [hashText(LINES[0] ?? "")]: { problems: ["outcome"], rewrite: "Built [number] reports" } },
 			keywords: null,
 			jobDescription: "",
 		};

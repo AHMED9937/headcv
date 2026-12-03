@@ -5,6 +5,7 @@ import { t } from "@lingui/core/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { saveResumeNow, useResumeStore, useUpdateResumeData } from "@/features/resume/builder/draft";
 import { getOrpcErrorMessage } from "@/libs/error-message";
@@ -31,6 +32,8 @@ export type AtsAi = {
 	/** False when no AI provider is set up: the score then runs on rules alone. */
 	available: boolean;
 	status: AtsAiStatus;
+	/** The saved check answered older questions; checking again adds the newer checks. */
+	outdated: boolean;
 	/** Lines changed since the last check. */
 	changes: number;
 	isAnalyzing: boolean;
@@ -39,6 +42,8 @@ export type AtsAi = {
 	jobDescription: string;
 	analyze: (jobDescription?: string) => void;
 	regenerate: (issue: AtsIssue) => void;
+	/** A suggestion for a line that has none yet. A line the AI has not checked is checked first. */
+	suggest: (issue: AtsIssue) => void;
 	keep: (issue: AtsIssue, text: string) => void;
 	revert: (fix: AtsFix) => void;
 	askAI: (issue: AtsIssue) => void;
@@ -50,12 +55,14 @@ const noop = () => {};
 export const inertAtsAi: AtsAi = {
 	available: false,
 	status: "never",
+	outdated: false,
 	changes: 0,
 	isAnalyzing: false,
 	regenerating: null,
 	jobDescription: "",
 	analyze: noop,
 	regenerate: noop,
+	suggest: noop,
 	keep: noop,
 	revert: noop,
 	askAI: noop,
@@ -130,6 +137,7 @@ export function useAtsAi({
 		onError: (error) => toast.error(t`No new suggestion this time.`, { description: aiErrorMessage(error) }),
 	});
 
+	const outdated = ats !== null && ats.version !== ATS_ANALYSIS_VERSION;
 	const { status, changes } = useMemo(() => {
 		if (!engine || !data || !ats) return { status: "never" as const, changes: 0 };
 		const changes = engine.listUncheckedLines(data, ats).length;
@@ -159,6 +167,18 @@ export function useAtsAi({
 			if (issue.line) rewriteMutation.mutate({ resumeId, hash: issue.line.hash });
 		},
 		[rewriteMutation, resumeId],
+	);
+
+	const suggest = useCallback(
+		(issue: AtsIssue) => {
+			const { line } = issue;
+			if (!line || !engine || !data) return;
+			// One check covers every new line at once; a line it has seen gets just its own new suggestion.
+			const unchecked = engine.listUncheckedLines(data, ats).some(({ hash }) => hash === line.hash);
+			if (unchecked) void analyze();
+			else regenerate(issue);
+		},
+		[engine, data, ats, analyze, regenerate],
 	);
 
 	const keep = useCallback(
@@ -210,12 +230,14 @@ export function useAtsAi({
 		() => ({
 			available,
 			status,
+			outdated,
 			changes,
 			isAnalyzing: analyzeMutation.isPending,
 			regenerating: rewriteMutation.isPending ? (rewriteMutation.variables?.hash ?? null) : null,
 			jobDescription: ats?.jobDescription ?? "",
 			analyze: (jobDescription) => void analyze(jobDescription),
 			regenerate,
+			suggest,
 			keep: (issue, text) => void keep(issue, text),
 			revert: (fix) => void revert(fix),
 			askAI,
@@ -224,6 +246,7 @@ export function useAtsAi({
 		[
 			available,
 			status,
+			outdated,
 			changes,
 			analyzeMutation.isPending,
 			rewriteMutation.isPending,
@@ -231,6 +254,7 @@ export function useAtsAi({
 			ats,
 			analyze,
 			regenerate,
+			suggest,
 			keep,
 			revert,
 			askAI,

@@ -763,10 +763,6 @@ msgstr "Backup codes copied to clipboard."
 msgid "Basics"
 msgstr "Basics"
 
-#: src/features/resume/ats/ats-labels.ts
-msgid "Be more specific"
-msgstr "Be more specific"
-
 #: src/features/resume/builder/ai-review.tsx
 msgid "Before"
 msgstr "Before"
@@ -1996,8 +1992,8 @@ msgid "Fill in the blanks first"
 msgstr "Fill in the blanks first"
 
 #: src/features/resume/ats/ats-issue-card.tsx
-msgid "Fill in the real numbers before you keep this line."
-msgstr "Fill in the real numbers before you keep this line."
+msgid "Fill in the blanks with what is true before you keep this line."
+msgstr "Fill in the blanks with what is true before you keep this line."
 
 #: src/features/builder/summary-builder.tsx
 msgid "Fill in your facts"
@@ -2450,6 +2446,11 @@ msgstr "How it works"
 msgid "home.nav.how"
 msgstr "How it works"
 
+#. A blank in an AI suggestion the user fills in
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "How you did it"
+msgstr "How you did it"
+
 #: src/features/resume/ats/ats-report.tsx
 msgid "How your score is calculated"
 msgstr "How your score is calculated"
@@ -2634,6 +2635,10 @@ msgstr "Keep current order"
 #: src/hooks/use-form-blocker.tsx
 msgid "Keep editing"
 msgstr "Keep editing"
+
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "Keep it only if every word is true for you."
+msgstr "Keep it only if every word is true for you."
 
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Keep or revert the pending AI review before applying another update."
@@ -3016,6 +3021,10 @@ msgstr "My CV"
 #: src/routes/builder/$resumeId/-sidebar/left/sections/basics.tsx
 msgid "Name"
 msgstr "Name"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Name the action, approach or tool behind the result."
+msgstr "Name the action, approach or tool behind the result."
 
 #: src/components/section-tips.tsx
 msgid "Name the awarding body and briefly show why the award is notable."
@@ -3857,8 +3866,12 @@ msgid "Saving…"
 msgstr "Saving…"
 
 #: src/features/resume/ats/ats-labels.ts
-msgid "Say what you did, how you did it and for whom."
-msgstr "Say what you did, how you did it and for whom."
+msgid "Say how you did it"
+msgstr "Say how you did it"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Say what got better because of your work, not only what the task was."
+msgstr "Say what got better because of your work, not only what the task was."
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Scan the QR code below with your preferred authenticator app. You can also copy the secret below and paste it into your app."
@@ -4069,6 +4082,10 @@ msgstr "Show link in title"
 #: src/features/auth/pages/resume-password.tsx
 msgid "Show password"
 msgstr "Show password"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Show what it achieved"
+msgstr "Show what it achieved"
 
 #: src/features/resume/ats/ats-labels.ts
 msgid "Show your skills in your experience"
@@ -4363,6 +4380,14 @@ msgstr "Strike"
 msgid "Strong"
 msgstr "Strong"
 
+#: src/features/resume/ats/ats-report.tsx
+msgid "Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z."
+msgstr "Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z."
+
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "Suggest a fix"
+msgstr "Suggest a fix"
+
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
 msgstr "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
@@ -4451,6 +4476,10 @@ msgstr "Text Color"
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "The agent needs your input."
 msgstr "The agent needs your input."
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "The AI checks have improved. Check again to see what they find."
+msgstr "The AI checks have improved. Check again to see what they find."
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "The AI couldn't apply the changes."
@@ -5215,6 +5244,11 @@ msgstr "What do you want to rename this section to?"
 #: src/routes/_home/-sections/faq.tsx
 msgid "home.faq.howItWorks"
 msgstr "What is HeadCV and how does it work?"
+
+#. A blank in an AI suggestion the user fills in
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "What it achieved"
+msgstr "What it achieved"
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 #: src/routes/dashboard/resumes/-components/menus/context-menu.tsx

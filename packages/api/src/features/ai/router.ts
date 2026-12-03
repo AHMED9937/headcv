@@ -4,8 +4,12 @@ import { ORPCError } from "@orpc/client";
 import { type } from "@orpc/server";
 import { AISDKError } from "ai";
 import { flattenError, ZodError, z } from "zod";
-import { listLines } from "@headcv/resume/ats";
-import { ATS_JOB_DESCRIPTION_MAX_LENGTH, storedResumeAnalysisSchema } from "@headcv/schema/resume/analysis";
+import { isLineCheck, listLines, scoreResume } from "@headcv/resume/ats";
+import {
+	ATS_ANALYSIS_VERSION,
+	ATS_JOB_DESCRIPTION_MAX_LENGTH,
+	storedResumeAnalysisSchema,
+} from "@headcv/schema/resume/analysis";
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
@@ -233,7 +237,12 @@ export const aiRouter = {
 				const provider = needsAi(plan) ? await getRunnableProvider(context.user.id) : null;
 				const ats = provider
 					? await analyzeWithAi(getModel({ ...provider, baseURL: provider.baseURL ?? "" }), resume.data, plan)
-					: { lines: plan.known, keywords: saved?.ats?.keywords ?? null, jobDescription: plan.jobDescription };
+					: {
+							version: ATS_ANALYSIS_VERSION,
+							lines: plan.known,
+							keywords: saved?.ats?.keywords ?? null,
+							jobDescription: plan.jobDescription,
+						};
 
 				return await resumeService.analysis.upsert({
 					id: input.resumeId,
@@ -288,10 +297,17 @@ export const aiRouter = {
 			const verdict = saved?.ats?.lines[input.hash];
 			if (!line || !saved?.ats || !verdict) throw new ORPCError("CONFLICT");
 
+			// What to fix comes from the score, so the rewrite also fixes what the rules found, not only the AI.
+			const checks = scoreResume(resume.data, saved.ats)
+				.issues.filter((issue) => issue.line?.hash === input.hash)
+				.flatMap(({ checks }) => checks)
+				.filter(isLineCheck);
+			if (checks.length === 0) throw new ORPCError("CONFLICT");
+
 			try {
 				const provider = await getRunnableProvider(context.user.id);
 				const model = getModel({ ...provider, baseURL: provider.baseURL ?? "" });
-				const rewrite = await rewriteWithAi(model, resume.data, line, verdict.problems, verdict.rewrite);
+				const rewrite = await rewriteWithAi(model, resume.data, line, [...new Set(checks)], verdict.rewrite);
 				if (!rewrite) throwAiProviderGatewayError();
 
 				const ats = { ...saved.ats, lines: { ...saved.ats.lines, [input.hash]: { ...verdict, rewrite } } };

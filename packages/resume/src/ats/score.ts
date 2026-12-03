@@ -1,6 +1,7 @@
 import type { AtsAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData, SectionItem } from "@headcv/schema/resume/data";
 import type { AtsEntry, AtsLine, AtsTarget } from "./lines";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { getTargetKey, htmlToText, isAchievementSection, listEntries, listEntryLines, listLines } from "./lines";
 import {
 	countWords,
@@ -44,10 +45,13 @@ export const ATS_CHECKS = {
 	"entry-bullets": { category: "structure", weight: 2 },
 	placeholder: { category: "structure", weight: 6 },
 	"no-lines": { category: "measurable", weight: 10 },
+	// "Accomplished X, as measured by Y, by doing Z": result is Y (the rules), outcome is X and method is Z (the AI).
 	result: { category: "measurable", weight: 6 },
+	outcome: { category: "measurable", weight: 3 },
+	method: { category: "measurable", weight: 2 },
 	verb: { category: "measurable", weight: 3 },
-	specific: { category: "measurable", weight: 2 },
-	language: { category: "measurable", weight: 2 },
+	// Typos are the mistake recruiters reject resumes for most often.
+	language: { category: "measurable", weight: 3 },
 	length: { category: "measurable", weight: 1 },
 	"job-keywords": { category: "keywords", weight: 10 },
 	skills: { category: "keywords", weight: 4 },
@@ -57,6 +61,22 @@ export const ATS_CHECKS = {
 } as const satisfies Record<string, { category: AtsCategory; weight: number }>;
 
 export type AtsCheck = keyof typeof ATS_CHECKS;
+
+/** Checks about the words of a single line: everything a rewrite of that line can fix. */
+export const LINE_CHECKS = [
+	"result",
+	"verb",
+	"outcome",
+	"method",
+	"language",
+	"length",
+	"filler",
+] as const satisfies readonly AtsCheck[];
+
+export type AtsLineCheck = (typeof LINE_CHECKS)[number];
+
+export const isLineCheck = (check: AtsCheck): check is AtsLineCheck =>
+	(LINE_CHECKS as readonly string[]).includes(check);
 
 export type AtsIssue = {
 	/** Stable while the user edits, so selection and saved state survive a re-score. */
@@ -119,9 +139,12 @@ const isDated = (value: object) =>
 const listJudgedLines = (data: ResumeData) =>
 	listLines(data).filter((line) => !isLabelLine(line.text) && !findPlaceholder(line.text));
 
+/** Saved verdicts answer the AI's current questions; older ones are asked again. */
+const isCurrentAnalysis = (ai?: AtsAnalysis | null) => ai?.version === ATS_ANALYSIS_VERSION;
+
 /** Judged lines the AI has not seen yet, or that changed since it did. Identical lines are sent once. */
 export function listUncheckedLines(data: ResumeData, ai?: AtsAnalysis | null): AtsLine[] {
-	const seen = new Set(Object.keys(ai?.lines ?? {}));
+	const seen = new Set(isCurrentAnalysis(ai) ? Object.keys(ai?.lines ?? {}) : []);
 	return listJudgedLines(data).filter((line) => {
 		if (seen.has(line.hash)) return false;
 		seen.add(line.hash);
@@ -206,6 +229,20 @@ function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 	return units;
 }
 
+const isLineLengthOk = (line: AtsLine) => within(countWords(line.text), LINE_WORDS);
+
+/**
+ * What the rules alone find wrong with a line, sent with it to the AI so its rewrite fixes these too.
+ * A missing number is listed for every achievement, though the score only asks for one on most of them.
+ */
+export function findRuleProblems(line: AtsLine): AtsLineCheck[] {
+	const problems: AtsLineCheck[] = [];
+	if (line.kind === "achievement" && !hasMeasurableResult(line.text)) problems.push("result");
+	if (line.kind === "achievement" && !isLineLengthOk(line)) problems.push("length");
+	if (isLatinText(line.text) && findFiller(line.text)) problems.push("filler");
+	return problems;
+}
+
 function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[] {
 	const units: Unit[] = [];
 	const add = (line: AtsLine, check: AtsCheck, passed: boolean, details: string[] = []) =>
@@ -249,12 +286,16 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 
 		if (line.kind === "achievement") {
 			if (verdict || isLatinText(line.text)) add(line, "verb", hasStrongVerb(line));
-			add(line, "length", within(countWords(line.text), LINE_WORDS));
+			// Only the current questions ask about X and Z; older verdicts still answer the rest until checked again.
+			if (verdict && isCurrentAnalysis(ai)) {
+				const hasOutcome = !verdict.problems.includes("outcome");
+				add(line, "outcome", hasOutcome);
+				// Z is how a result was reached. Without one, the task itself is the how: the line needs X first.
+				if (hasOutcome) add(line, "method", !verdict.problems.includes("method"));
+			}
+			add(line, "length", isLineLengthOk(line));
 		}
-		if (verdict) {
-			add(line, "specific", !verdict.problems.includes("specific"));
-			add(line, "language", !verdict.problems.includes("language"));
-		}
+		if (verdict) add(line, "language", !verdict.problems.includes("language"));
 		if (isLatinText(line.text)) {
 			const filler = findFiller(line.text);
 			add(line, "filler", !filler, filler ? [filler] : []);
