@@ -42,14 +42,12 @@ export const atsAnalysisSchema = z.object({
 	version: z.number().int().optional(),
 	/**
 	 * Keyed by the line's text fingerprint. An empty problem list means "checked and fine".
-	 * Version 1 also saved "result" and "specific", which no longer count, so they are dropped when read.
+	 * Version 1 also saved "result" and "specific", which no longer count, and a suggested rewrite; both are
+	 * dropped when read.
 	 */
 	lines: z.record(
 		z.string(),
-		z.object({
-			problems: z.array(z.string()).transform((problems) => problems.filter(isLineProblem)),
-			rewrite: z.string().nullable(),
-		}),
+		z.object({ problems: z.array(z.string()).transform((problems) => problems.filter(isLineProblem)) }),
 	),
 	/** `source` fingerprints the job description (or headline) the terms came from. */
 	keywords: z.object({ source: z.string(), fromJob: z.boolean(), terms: z.array(z.string()) }).nullable(),

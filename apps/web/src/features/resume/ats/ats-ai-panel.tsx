@@ -1,8 +1,6 @@
 import type { AtsReport } from "@headcv/resume/ats";
-import type { AtsFix } from "./ats-ai";
-import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
-import { ArrowUUpLeftIcon, BriefcaseIcon, CaretDownIcon, CheckCircleIcon, SparkleIcon } from "@phosphor-icons/react";
+import { BriefcaseIcon, CaretDownIcon, CheckCircleIcon, SparkleIcon } from "@phosphor-icons/react";
 import { ATS_JOB_DESCRIPTION_MAX_LENGTH } from "@headcv/schema/resume/analysis";
 import { Button } from "@headcv/ui/components/button";
 import { Spinner } from "@headcv/ui/components/spinner";
@@ -96,47 +94,5 @@ export function AtsJobCard({ report }: { report: AtsReport }) {
 				/>
 			</div>
 		</details>
-	);
-}
-
-/** Lines replaced with an AI suggestion in this session. Each can be put back while it is unchanged. */
-export function AtsFixes({ fixes }: { fixes: AtsFix[] }) {
-	const { ai } = useAts();
-	if (fixes.length === 0) return null;
-
-	return (
-		<section className="space-y-2" aria-labelledby="ats-fixes-title">
-			<h3 id="ats-fixes-title" className="font-sans font-semibold text-base rtl:font-arabic">
-				<Trans>Fixed</Trans>
-			</h3>
-			<ul className="space-y-2">
-				{fixes.map((fix) => (
-					<li
-						key={fix.issueId}
-						className="flex items-start gap-3 rounded-2xl border border-success/40 bg-background p-4"
-					>
-						<CheckCircleIcon weight="fill" className="mt-0.5 size-5 shrink-0 text-success-dark" aria-hidden="true" />
-						<p className="min-w-0 flex-1 break-words" dir="auto">
-							{fix.text}
-						</p>
-						{fix.gained > 0 && (
-							<span className="shrink-0 font-semibold text-sm text-success-dark tabular-nums" dir="ltr">
-								+{fix.gained}
-							</span>
-						)}
-						<Button
-							variant="ghost"
-							size="sm"
-							className="shrink-0 gap-1.5 max-lg:min-h-11"
-							aria-label={t`Revert: ${fix.text}`}
-							onClick={() => ai.revert(fix)}
-						>
-							<ArrowUUpLeftIcon aria-hidden="true" />
-							<Trans>Revert</Trans>
-						</Button>
-					</li>
-				))}
-			</ul>
-		</section>
 	);
 }

@@ -4,7 +4,6 @@ import { ORPCError } from "@orpc/client";
 import { type } from "@orpc/server";
 import { AISDKError } from "ai";
 import { flattenError, ZodError, z } from "zod";
-import { isLineCheck, listLines, scoreResume } from "@headcv/resume/ats";
 import {
 	ATS_ANALYSIS_VERSION,
 	ATS_JOB_DESCRIPTION_MAX_LENGTH,
@@ -15,7 +14,7 @@ import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
 import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
 import { resumeService } from "../resume/service";
-import { analyzeWithAi, needsAi, planAnalysis, rewriteWithAi, summarizeForApi } from "./ats";
+import { analyzeWithAi, needsAi, planAnalysis, summarizeForApi } from "./ats";
 import { aiService, fileInputSchema, getModel } from "./service";
 
 function isInvalidAiBaseUrlError(error: unknown): boolean {
@@ -265,61 +264,6 @@ export const aiRouter = {
 						cause: flattenError(error),
 					});
 				}
-				throw error;
-			}
-		}),
-
-	rewriteAtsLine: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/ai/rewrite-ats-line",
-			tags: ["AI"],
-			operationId: "rewriteAtsLine",
-			summary: "Suggest another version of one resume line",
-			description:
-				"Writes a new suggestion for one line of the resume, identified by the fingerprint of its words, and saves it with the analysis. The line is read from the saved resume, never from the request. Requires authentication and a paid plan.",
-			successDescription: "The new suggestion.",
-		})
-		.input(z.object({ resumeId: z.string(), hash: z.string().min(1).max(32) }))
-		.use(aiRequestRateLimit)
-		.output(z.object({ rewrite: z.string() }))
-		.errors({
-			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
-			CONFLICT: { message: "This line has changed since it was checked.", status: 409 },
-			UPGRADE_REQUIRED: { message: ATS_SCORE_PAID_MESSAGE, status: 403 },
-		})
-		.handler(async ({ context, input }) => {
-			const resume = await resumeService.getById({ id: input.resumeId, userId: context.user.id });
-			await assertAtsScoreAccess(context.user.id);
-
-			const line = listLines(resume.data).find(({ hash }) => hash === input.hash);
-			const saved = await resumeService.analysis.getById({ id: input.resumeId, userId: context.user.id });
-			const verdict = saved?.ats?.lines[input.hash];
-			if (!line || !saved?.ats || !verdict) throw new ORPCError("CONFLICT");
-
-			// What to fix comes from the score, so the rewrite also fixes what the rules found, not only the AI.
-			const checks = scoreResume(resume.data, saved.ats)
-				.issues.filter((issue) => issue.line?.hash === input.hash)
-				.flatMap(({ checks }) => checks)
-				.filter(isLineCheck);
-			if (checks.length === 0) throw new ORPCError("CONFLICT");
-
-			try {
-				const provider = await getRunnableProvider(context.user.id);
-				const model = getModel({ ...provider, baseURL: provider.baseURL ?? "" });
-				const rewrite = await rewriteWithAi(model, resume.data, line, [...new Set(checks)], verdict.rewrite);
-				if (!rewrite) throwAiProviderGatewayError();
-
-				const ats = { ...saved.ats, lines: { ...saved.ats.lines, [input.hash]: { ...verdict, rewrite } } };
-				await resumeService.analysis.upsert({
-					id: input.resumeId,
-					userId: context.user.id,
-					analysis: { ...saved, ats, updatedAt: new Date() },
-				});
-				return { rewrite };
-			} catch (error) {
-				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
 				throw error;
 			}
 		}),

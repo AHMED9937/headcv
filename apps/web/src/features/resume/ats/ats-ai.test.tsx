@@ -18,7 +18,6 @@ const mocks = vi.hoisted(() => ({
 	resume: null as unknown as { id: string; isLocked: boolean; data: ResumeData },
 	analysis: null as unknown,
 	analyze: vi.fn(),
-	rewrite: vi.fn(),
 	askAI: vi.fn(),
 	save: vi.fn(),
 	leave: vi.fn(),
@@ -31,16 +30,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("sonner", () => ({ toast: { error: mocks.toast, success: vi.fn() } }));
 vi.mock("@/features/resume/builder/ai-assistant", () => ({ useAiAssistant: () => ({ askAI: mocks.askAI }) }));
 vi.mock("./ats-navigation", () => ({ leaveOpenEditor: mocks.leave, closeOpenEditor: mocks.close }));
-vi.mock("@/features/resume/builder/draft", () => ({
-	saveResumeNow: mocks.save,
-	useResumeStore: { getState: () => ({ resume: mocks.resume }) },
-	useUpdateResumeData: () => (change: (draft: ResumeData) => void) => {
-		if (mocks.resume.isLocked) return;
-		const data = structuredClone(mocks.resume.data);
-		change(data);
-		mocks.resume = { ...mocks.resume, data };
-	},
-}));
+vi.mock("@/features/resume/builder/draft", () => ({ saveResumeNow: mocks.save }));
 vi.mock("@/libs/orpc/client", () => ({
 	orpc: {
 		resume: {
@@ -63,7 +53,6 @@ vi.mock("@/libs/orpc/client", () => ({
 		},
 		ai: {
 			analyzeResume: { mutationOptions: () => ({ mutationFn: mocks.analyze }) },
-			rewriteAtsLine: { mutationOptions: () => ({ mutationFn: mocks.rewrite }) },
 		},
 	},
 }));
@@ -90,7 +79,7 @@ const makeResume = (lines: string[], headline = "Data Analyst") => {
 
 const checked = (data: ResumeData, extra: Partial<AtsAnalysis> = {}): AtsAnalysis => ({
 	version: ATS_ANALYSIS_VERSION,
-	lines: Object.fromEntries(engine.listLines(data).map(({ hash }) => [hash, { problems: [], rewrite: null }])),
+	lines: Object.fromEntries(engine.listLines(data).map(({ hash }) => [hash, { problems: [] }])),
 	keywords: { source: engine.getKeywordSource(data, ""), fromJob: false, terms: [] },
 	jobDescription: "",
 	...extra,
@@ -225,137 +214,16 @@ describe("analyze", () => {
 	});
 });
 
-describe("keep and revert", () => {
-	const rewrite = "Built 12 weekly sales reports";
-
-	beforeEach(() => {
-		const data = mocks.resume.data;
-		const [line] = engine.listLines(data);
-		mocks.analysis = { ats: checked(data, { lines: { [line?.hash ?? ""]: { problems: ["outcome"], rewrite } } }) };
-	});
-
-	it("replaces only that line, and remembers how to undo it", async () => {
-		const before = engine.getLineField(mocks.resume.data, { section: "experience", itemId: "job" });
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-		const issue = weakIssue(mocks.resume.data);
-
-		act(() => current.ai.keep(issue, rewrite));
-		await waitFor(() => expect(current.ai.fixes).toHaveLength(1));
-
-		const after = engine.getLineField(mocks.resume.data, issue.target);
-		expect(after).toBe(`<ul><li><p>${rewrite}</p></li></ul><p><strong>Kept</strong> as is</p>`);
-		expect(current.ai.fixes[0]).toMatchObject({ issueId: issue.id, before, after, text: rewrite });
-		expect(current.ai.fixes[0]?.gained).toBeGreaterThan(0);
-
-		act(() => current.ai.revert(current.ai.fixes[0] as never));
-		await waitFor(() => expect(current.ai.fixes).toHaveLength(0));
-		expect(engine.getLineField(mocks.resume.data, issue.target)).toBe(before);
-	});
-
-	it("refuses a line that changed since it was checked", async () => {
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-		const issue = weakIssue(mocks.resume.data);
-		mocks.resume = { ...mocks.resume, data: makeResume(["Worked on reports for finance"]) };
-
-		act(() => current.ai.keep(issue, rewrite));
-		await waitFor(() => expect(mocks.toast).toHaveBeenCalled());
-		expect(current.ai.fixes).toHaveLength(0);
-		expect(engine.listLines(mocks.resume.data)[0]?.text).toBe("Worked on reports for finance");
-	});
-
-	it("records nothing on a locked resume", async () => {
-		mocks.resume = { ...mocks.resume, isLocked: true };
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-
-		act(() => current.ai.keep(weakIssue(mocks.resume.data), rewrite));
-		await act(async () => {});
-		expect(current.ai.fixes).toHaveLength(0);
-	});
-
-	it("does not revert over later edits", async () => {
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-		act(() => current.ai.keep(weakIssue(mocks.resume.data), rewrite));
-		await waitFor(() => expect(current.ai.fixes).toHaveLength(1));
-		const edited = makeResume(["Built 12 weekly sales reports for finance"]);
-		mocks.resume = { ...mocks.resume, data: edited };
-
-		act(() => current.ai.revert(current.ai.fixes[0] as never));
-		await waitFor(() => expect(current.ai.fixes).toHaveLength(0));
-		expect(mocks.resume.data).toBe(edited);
-		expect(mocks.toast).toHaveBeenCalledWith("This line changed after you kept it, so it cannot be reverted.");
-	});
-});
-
-describe("suggest", () => {
-	it("checks a line the AI has not seen, rather than rewriting it blind", async () => {
-		mocks.analysis = { ats: checked(mocks.resume.data, { lines: {} }) };
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-
-		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
-		await waitFor(() => expect(mocks.analyze).toHaveBeenCalledWith({ resumeId: "r1" }, expect.anything()));
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("checks again when the saved check answered older questions", async () => {
-		mocks.analysis = { ats: { ...checked(mocks.resume.data), version: undefined } };
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-
-		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
-		await waitFor(() => expect(mocks.analyze).toHaveBeenCalled());
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("asks for a new version of a line the AI has seen", async () => {
-		const [line] = engine.listLines(mocks.resume.data);
-		mocks.analysis = { ats: checked(mocks.resume.data) };
-		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ai.status).toBe("current"));
-
-		act(() => current.ai.suggest(weakIssue(mocks.resume.data)));
-		await waitFor(() => expect(current.ats?.lines[line?.hash ?? ""]?.rewrite).toBe("Produced [number] reports"));
-		expect(mocks.rewrite.mock.calls[0]?.[0]).toEqual({ resumeId: "r1", hash: line?.hash });
-		expect(mocks.analyze).not.toHaveBeenCalled();
-	});
-});
-
-describe("regenerate and ask AI", () => {
-	it("shows the new suggestion as soon as it arrives", async () => {
-		const [line] = engine.listLines(mocks.resume.data);
-		mocks.analysis = {
-			ats: checked(mocks.resume.data, { lines: { [line?.hash ?? ""]: { problems: ["outcome"], rewrite: "Old" } } }),
-		};
-		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
-		await renderAi(mocks.resume.data);
-		await waitFor(() => expect(current.ats).not.toBeNull());
-
-		act(() => current.ai.regenerate(weakIssue(mocks.resume.data)));
-		await waitFor(() => expect(current.ats?.lines[line?.hash ?? ""]?.rewrite).toBe("Produced [number] reports"));
-		expect(mocks.rewrite.mock.calls[0]?.[0]).toEqual({ resumeId: "r1", hash: line?.hash });
-	});
-
-	it("has nothing to regenerate for an issue without a line", async () => {
-		await renderAi(mocks.resume.data);
-		act(() => current.ai.regenerate({ ...weakIssue(mocks.resume.data), line: undefined }));
-		await act(async () => {});
-
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("opens the AI Assistant with the line and what to fix", async () => {
+describe("ask AI", () => {
+	it("opens the AI Assistant with the line, its entry and what to fix", async () => {
 		await renderAi(mocks.resume.data);
 		current.ai.askAI(weakIssue(mocks.resume.data));
 
 		const prompt = mocks.askAI.mock.calls[0]?.[0] as string;
 		expect(prompt).toContain(`"${WEAK}"`);
+		expect(prompt).toContain('my "Analyst, Acme" entry');
 		expect(prompt).toContain("Show a measurable result");
-		expect(prompt).toContain("ask me for any missing numbers");
+		expect(prompt).toContain("Ask me for anything you need");
 	});
 
 	it("asks about missing job keywords without inventing them", async () => {
@@ -367,9 +235,9 @@ describe("regenerate and ask AI", () => {
 			details: ["SQL", "Power BI"],
 		});
 
-		expect(mocks.askAI.mock.calls[0]?.[0]).toBe(
-			"Help me add these keywords to my resume where they are true for me: SQL, Power BI. Ask me which ones I really have before you change anything.",
-		);
+		const prompt = mocks.askAI.mock.calls[0]?.[0] as string;
+		expect(prompt).toContain("Details: SQL, Power BI.");
+		expect(prompt).toContain("Use only facts from my resume or that I give you.");
 	});
 });
 
@@ -382,14 +250,11 @@ describe("server calls", () => {
 			mocks.analysis = { ats: checked(mocks.resume.data) };
 			return mocks.analysis;
 		});
-		mocks.rewrite.mockResolvedValue({ rewrite: "Produced [number] reports" });
 		await renderAi(mocks.resume.data, { queryClient: getQueryClient() });
 		await waitFor(() => expect([...mocks.fetches].sort()).toEqual(["analysis", "providers"]));
 
 		act(() => current.ai.analyze());
 		await waitFor(() => expect(current.ats).not.toBeNull());
-		act(() => current.ai.regenerate(weakIssue(mocks.resume.data)));
-		await waitFor(() => expect(mocks.rewrite).toHaveBeenCalled());
 		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
 		expect([...mocks.fetches].sort()).toEqual(["analysis", "providers"]);

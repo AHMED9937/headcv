@@ -8,14 +8,14 @@ import { Accordion } from "@headcv/ui/components/accordion";
 import { Button } from "@headcv/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@headcv/ui/components/popover";
 import { cn } from "@headcv/utils/style";
-import { AtsAiBar, AtsFixes, AtsJobCard } from "./ats-ai-panel";
+import { AtsAiBar, AtsJobCard } from "./ats-ai-panel";
 import { useAts } from "./ats-context";
 import { AtsIssueCard } from "./ats-issue-card";
 import { getCategoryLabel, getCheckText, getGrade, getGradeLabel } from "./ats-labels";
 import { AtsMeter, AtsRing, AtsScrollArea, gradeTextClassName } from "./ats-score";
 
 export function AtsReportView({ report }: { report: AtsReport }) {
-	const { selectedIssueId, selectIssue, ai } = useAts();
+	const { selectedIssueId, selectIssue } = useAts();
 	const [filter, setFilter] = useState<AtsCategory | null>(null);
 
 	const selected = report.issues.find(({ id }) => id === selectedIssueId);
@@ -72,8 +72,6 @@ export function AtsReportView({ report }: { report: AtsReport }) {
 					))}
 				</Accordion>
 			)}
-
-			<AtsFixes fixes={ai.fixes} />
 		</AtsScrollArea>
 	);
 }

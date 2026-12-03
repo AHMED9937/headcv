@@ -23,7 +23,6 @@ const mocks = vi.hoisted(() => ({
 	getById: vi.fn(),
 	provider: vi.fn(),
 	analyze: vi.fn(),
-	rewrite: vi.fn(),
 }));
 vi.mock("../billing/service", () => ({
 	entitlementService: { hasPaidAccess: async () => mocks.paid, reserveAiChat: async () => true },
@@ -40,7 +39,6 @@ vi.mock("../ai-providers/service", () => ({ aiProvidersService: { getDefaultRunn
 vi.mock("./ats", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./ats")>()),
 	analyzeWithAi: mocks.analyze,
-	rewriteWithAi: mocks.rewrite,
 }));
 
 const { aiRouter } = await import("./router");
@@ -66,7 +64,7 @@ data.sections.experience.items = [
 
 const verdicts = {
 	version: ATS_ANALYSIS_VERSION,
-	lines: { [hashText(LINE)]: { problems: ["outcome" as const], rewrite: "Built [number] reports" } },
+	lines: { [hashText(LINE)]: { problems: ["outcome" as const] } },
 };
 const savedAnalysis = (ats: Partial<NonNullable<StoredResumeAnalysis["ats"]>> = {}): StoredResumeAnalysis => ({
 	overallScore: 50,
@@ -80,8 +78,6 @@ const savedAnalysis = (ats: Partial<NonNullable<StoredResumeAnalysis["ats"]>> = 
 
 const analyze = (input: Record<string, unknown> = {}) =>
 	call(aiRouter.analyzeResume, { resumeId: "r1", ...input } as never, { context });
-const rewrite = (input: Record<string, unknown> = {}) =>
-	call(aiRouter.rewriteAtsLine, { resumeId: "r1", hash: hashText(LINE), ...input } as never, { context });
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -95,13 +91,9 @@ beforeEach(() => {
 	mocks.upsert.mockImplementation(async ({ analysis }) => analysis);
 	mocks.provider.mockResolvedValue({ provider: "openai", model: "gpt-4o-mini", apiKey: "k", baseURL: null });
 	mocks.analyze.mockResolvedValue({ ...verdicts, keywords: null, jobDescription: "" });
-	mocks.rewrite.mockResolvedValue("Produced [number] reports");
 });
 
-describe.each([
-	["analyzeResume", analyze],
-	["rewriteAtsLine", rewrite],
-])("%s security", (_name, run) => {
+describe.each([["analyzeResume", analyze]])("%s security", (_name, run) => {
 	it("turns away signed-out visitors", async () => {
 		session.user = null;
 		await expect(run()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
@@ -120,7 +112,6 @@ describe.each([
 
 		expect(mocks.provider).not.toHaveBeenCalled();
 		expect(mocks.analyze).not.toHaveBeenCalled();
-		expect(mocks.rewrite).not.toHaveBeenCalled();
 		expect(mocks.upsert).not.toHaveBeenCalled();
 	});
 
@@ -181,62 +172,5 @@ describe("analyzeResume", () => {
 		const { APICallError } = await import("ai");
 		mocks.analyze.mockRejectedValue(new APICallError({ message: "down", url: "u", requestBodyValues: {} }));
 		await expect(analyze()).rejects.toMatchObject({ code: "BAD_GATEWAY" });
-	});
-});
-
-describe("rewriteAtsLine", () => {
-	it("rewrites the line from the saved resume and saves the new suggestion", async () => {
-		mocks.saved = savedAnalysis();
-		await expect(rewrite()).resolves.toEqual({ rewrite: "Produced [number] reports" });
-
-		const [, , line, problems, avoid] = mocks.rewrite.mock.calls[0] ?? [];
-		expect(line).toMatchObject({ text: LINE });
-		// The rules found no number, the AI found no outcome: the rewrite fixes both.
-		expect(problems).toEqual(["result", "outcome"]);
-		expect(avoid).toBe("Built [number] reports");
-		expect(mocks.upsert.mock.calls[0]?.[0].analysis.ats.lines[hashText(LINE)].rewrite).toBe(
-			"Produced [number] reports",
-		);
-	});
-
-	it.each([
-		["a line that is no longer in the resume", { hash: hashText("Some other line") }, savedAnalysis()],
-		[
-			"a deleted line whose old verdict is still saved",
-			{ hash: hashText("Some other line") },
-			savedAnalysis({ lines: { [hashText("Some other line")]: { problems: ["outcome"], rewrite: null } } }),
-		],
-		["a line that was never checked", {}, savedAnalysis({ lines: {} })],
-		["a resume that was never checked", {}, null],
-	])("refuses %s", async (_name, input, saved) => {
-		mocks.saved = saved;
-		await expect(rewrite(input)).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("asks the rewrite to fix what the rules found, even when the AI found nothing", async () => {
-		mocks.saved = savedAnalysis({ lines: { [hashText(LINE)]: { problems: [], rewrite: null } } });
-		await rewrite();
-
-		expect(mocks.rewrite.mock.calls[0]?.[3]).toEqual(["result"]);
-	});
-
-	it("refuses a line with nothing left to fix", async () => {
-		const strong = "Cut weekly reporting time 40% for the sales team by automating SQL exports";
-		const fixed = structuredClone(data);
-		Object.assign(fixed.sections.experience.items[0] ?? {}, { description: `<p>${strong}</p>` });
-		mocks.getById.mockResolvedValue({ id: "r1", data: fixed });
-		mocks.saved = savedAnalysis({ lines: { [hashText(strong)]: { problems: [], rewrite: null } } });
-
-		await expect(rewrite({ hash: hashText(strong) })).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("reports when no safe suggestion could be written, and saves nothing", async () => {
-		mocks.saved = savedAnalysis();
-		mocks.rewrite.mockResolvedValue(null);
-
-		await expect(rewrite()).rejects.toMatchObject({ code: "BAD_GATEWAY" });
-		expect(mocks.upsert).not.toHaveBeenCalled();
 	});
 });

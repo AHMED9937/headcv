@@ -62,22 +62,6 @@ export const ATS_CHECKS = {
 
 export type AtsCheck = keyof typeof ATS_CHECKS;
 
-/** Checks about the words of a single line: everything a rewrite of that line can fix. */
-export const LINE_CHECKS = [
-	"result",
-	"verb",
-	"outcome",
-	"method",
-	"language",
-	"length",
-	"filler",
-] as const satisfies readonly AtsCheck[];
-
-export type AtsLineCheck = (typeof LINE_CHECKS)[number];
-
-export const isLineCheck = (check: AtsCheck): check is AtsLineCheck =>
-	(LINE_CHECKS as readonly string[]).includes(check);
-
 export type AtsIssue = {
 	/** Stable while the user edits, so selection and saved state survive a re-score. */
 	id: string;
@@ -91,8 +75,6 @@ export type AtsIssue = {
 	/** Overall score this issue costs. */
 	points: number;
 	impact: AtsImpact;
-	/** The AI's rewrite of the line, when it has one. */
-	rewrite: string | null;
 };
 
 export type AtsReport = {
@@ -120,7 +102,7 @@ const OCCASIONAL_LIMIT = 3;
 type Unit = {
 	check: AtsCheck;
 	passed: number;
-	issue: Pick<AtsIssue, "id" | "target"> & Partial<Pick<AtsIssue, "line" | "details" | "rewrite">>;
+	issue: Pick<AtsIssue, "id" | "target"> & Partial<Pick<AtsIssue, "line" | "details">>;
 };
 
 const impactOf = (points: number): AtsImpact => (points >= 3 ? "high" : points >= 1 ? "medium" : "low");
@@ -231,18 +213,6 @@ function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 
 const isLineLengthOk = (line: AtsLine) => within(countWords(line.text), LINE_WORDS);
 
-/**
- * What the rules alone find wrong with a line, sent with it to the AI so its rewrite fixes these too.
- * A missing number is listed for every achievement, though the score only asks for one on most of them.
- */
-export function findRuleProblems(line: AtsLine): AtsLineCheck[] {
-	const problems: AtsLineCheck[] = [];
-	if (line.kind === "achievement" && !hasMeasurableResult(line.text)) problems.push("result");
-	if (line.kind === "achievement" && !isLineLengthOk(line)) problems.push("length");
-	if (isLatinText(line.text) && findFiller(line.text)) problems.push("filler");
-	return problems;
-}
-
 function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[] {
 	const units: Unit[] = [];
 	const add = (line: AtsLine, check: AtsCheck, passed: boolean, details: string[] = []) =>
@@ -254,7 +224,6 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 				target: line.target,
 				line,
 				details,
-				rewrite: ai?.lines[line.hash]?.rewrite ?? null,
 			},
 		});
 
@@ -264,7 +233,7 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 	}
 
 	// "Is there a real number?" is mechanical: the rules answered it better than the AI did in our evaluation,
-	// and they never change their answer. The AI still flags it, to write a rewrite with a blank for the number.
+	// and they never change their answer.
 	const hasResult = (line: AtsLine) => hasMeasurableResult(line.text);
 	const hasStrongVerb = (line: AtsLine) => {
 		const verdict = ai?.lines[line.hash];
@@ -387,7 +356,7 @@ export function scoreResume(data: ResumeData, ai?: AtsAnalysis | null): AtsRepor
 			existing.details.push(...(issue.details ?? []));
 		} else {
 			const details = [...(issue.details ?? [])];
-			issues.set(issue.id, { rewrite: null, ...issue, details, category, checks: [check], points, impact: "low" });
+			issues.set(issue.id, { ...issue, details, category, checks: [check], points, impact: "low" });
 		}
 	}
 

@@ -40,7 +40,6 @@ const issue = (overrides: Partial<AtsIssue>): AtsIssue => ({
 	details: [],
 	points: 3.7,
 	impact: "high",
-	rewrite: null,
 	...overrides,
 });
 
