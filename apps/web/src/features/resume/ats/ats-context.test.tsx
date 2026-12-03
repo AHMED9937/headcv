@@ -125,10 +125,11 @@ describe("AtsProvider access", () => {
 		expect(screen.getByText("highlights off")).toBeInTheDocument();
 	});
 
-	it("gives paid users the score", async () => {
+	// The first paid render downloads the engine cold, which takes seconds on a busy machine.
+	it("gives paid users the score", { timeout: 15_000 }, async () => {
 		renderAts();
 
-		expect(await screen.findByText(/overall \d/)).toBeInTheDocument();
+		expect(await screen.findByText(/overall \d/, undefined, { timeout: 10_000 })).toBeInTheDocument();
 		expect(screen.getByText("access granted")).toBeInTheDocument();
 		expect(mocks.engineLoads).toBe(1);
 	});
