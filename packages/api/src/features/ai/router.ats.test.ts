@@ -2,6 +2,7 @@ import type { StoredResumeAnalysis } from "@headcv/schema/resume/analysis";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { call, ORPCError } from "@orpc/server";
 import { hashText } from "@headcv/resume/ats";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 
 vi.mock("@headcv/env/server", () => ({ vercelPreviewOrigins: [], env: { APP_URL: "https://app.test" } }));
@@ -22,7 +23,6 @@ const mocks = vi.hoisted(() => ({
 	getById: vi.fn(),
 	provider: vi.fn(),
 	analyze: vi.fn(),
-	rewrite: vi.fn(),
 }));
 vi.mock("../billing/service", () => ({
 	entitlementService: { hasPaidAccess: async () => mocks.paid, reserveAiChat: async () => true },
@@ -39,7 +39,6 @@ vi.mock("../ai-providers/service", () => ({ aiProvidersService: { getDefaultRunn
 vi.mock("./ats", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./ats")>()),
 	analyzeWithAi: mocks.analyze,
-	rewriteWithAi: mocks.rewrite,
 }));
 
 const { aiRouter } = await import("./router");
@@ -63,7 +62,10 @@ data.sections.experience.items = [
 	},
 ];
 
-const verdicts = { lines: { [hashText(LINE)]: { problems: ["result" as const], rewrite: "Built [number] reports" } } };
+const verdicts = {
+	version: ATS_ANALYSIS_VERSION,
+	lines: { [hashText(LINE)]: { problems: ["outcome" as const] } },
+};
 const savedAnalysis = (ats: Partial<NonNullable<StoredResumeAnalysis["ats"]>> = {}): StoredResumeAnalysis => ({
 	overallScore: 50,
 	scorecard: [{ dimension: "Resume Structure", score: 50, rationale: "x" }],
@@ -76,8 +78,6 @@ const savedAnalysis = (ats: Partial<NonNullable<StoredResumeAnalysis["ats"]>> = 
 
 const analyze = (input: Record<string, unknown> = {}) =>
 	call(aiRouter.analyzeResume, { resumeId: "r1", ...input } as never, { context });
-const rewrite = (input: Record<string, unknown> = {}) =>
-	call(aiRouter.rewriteAtsLine, { resumeId: "r1", hash: hashText(LINE), ...input } as never, { context });
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -91,13 +91,9 @@ beforeEach(() => {
 	mocks.upsert.mockImplementation(async ({ analysis }) => analysis);
 	mocks.provider.mockResolvedValue({ provider: "openai", model: "gpt-4o-mini", apiKey: "k", baseURL: null });
 	mocks.analyze.mockResolvedValue({ ...verdicts, keywords: null, jobDescription: "" });
-	mocks.rewrite.mockResolvedValue("Produced [number] reports");
 });
 
-describe.each([
-	["analyzeResume", analyze],
-	["rewriteAtsLine", rewrite],
-])("%s security", (_name, run) => {
+describe.each([["analyzeResume", analyze]])("%s security", (_name, run) => {
 	it("turns away signed-out visitors", async () => {
 		session.user = null;
 		await expect(run()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
@@ -116,7 +112,6 @@ describe.each([
 
 		expect(mocks.provider).not.toHaveBeenCalled();
 		expect(mocks.analyze).not.toHaveBeenCalled();
-		expect(mocks.rewrite).not.toHaveBeenCalled();
 		expect(mocks.upsert).not.toHaveBeenCalled();
 	});
 
@@ -145,6 +140,20 @@ describe("analyzeResume", () => {
 		expect(mocks.upsert).not.toHaveBeenCalled();
 	});
 
+	it("saves the current version even when no AI call is needed", async () => {
+		const empty = structuredClone(defaultResumeData);
+		mocks.getById.mockResolvedValue({ id: "r1", data: empty });
+		mocks.saved = {
+			...savedAnalysis({ lines: {}, jobDescription: "Old post" }),
+			ats: { lines: {}, keywords: null, jobDescription: "Old post" },
+		};
+
+		const result = await analyze({ jobDescription: "" });
+
+		expect(mocks.analyze).not.toHaveBeenCalled();
+		expect(result.ats).toMatchObject({ version: ATS_ANALYSIS_VERSION, jobDescription: "" });
+	});
+
 	it("keeps the saved job description unless a new one is sent", async () => {
 		mocks.saved = savedAnalysis({ jobDescription: "We need SQL" });
 		await analyze();
@@ -163,43 +172,5 @@ describe("analyzeResume", () => {
 		const { APICallError } = await import("ai");
 		mocks.analyze.mockRejectedValue(new APICallError({ message: "down", url: "u", requestBodyValues: {} }));
 		await expect(analyze()).rejects.toMatchObject({ code: "BAD_GATEWAY" });
-	});
-});
-
-describe("rewriteAtsLine", () => {
-	it("rewrites the line from the saved resume and saves the new suggestion", async () => {
-		mocks.saved = savedAnalysis();
-		await expect(rewrite()).resolves.toEqual({ rewrite: "Produced [number] reports" });
-
-		const [, , line, problems, avoid] = mocks.rewrite.mock.calls[0] ?? [];
-		expect(line).toMatchObject({ text: LINE });
-		expect(problems).toEqual(["result"]);
-		expect(avoid).toBe("Built [number] reports");
-		expect(mocks.upsert.mock.calls[0]?.[0].analysis.ats.lines[hashText(LINE)].rewrite).toBe(
-			"Produced [number] reports",
-		);
-	});
-
-	it.each([
-		["a line that is no longer in the resume", { hash: hashText("Some other line") }, savedAnalysis()],
-		[
-			"a deleted line whose old verdict is still saved",
-			{ hash: hashText("Some other line") },
-			savedAnalysis({ lines: { [hashText("Some other line")]: { problems: ["result"], rewrite: null } } }),
-		],
-		["a line that was never checked", {}, savedAnalysis({ lines: {} })],
-		["a resume that was never checked", {}, null],
-	])("refuses %s", async (_name, input, saved) => {
-		mocks.saved = saved;
-		await expect(rewrite(input)).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(mocks.rewrite).not.toHaveBeenCalled();
-	});
-
-	it("reports when no safe suggestion could be written, and saves nothing", async () => {
-		mocks.saved = savedAnalysis();
-		mocks.rewrite.mockResolvedValue(null);
-
-		await expect(rewrite()).rejects.toMatchObject({ code: "BAD_GATEWAY" });
-		expect(mocks.upsert).not.toHaveBeenCalled();
 	});
 });

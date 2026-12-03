@@ -40,7 +40,6 @@ const issue = (overrides: Partial<AtsIssue>): AtsIssue => ({
 	details: [],
 	points: 3.7,
 	impact: "high",
-	rewrite: null,
 	...overrides,
 });
 
@@ -60,6 +59,7 @@ const lineIssue = issue({
 		index: 0,
 		isListItem: true,
 		hasLink: false,
+		current: false,
 	},
 });
 const skillsIssue = issue({

@@ -23,6 +23,8 @@ export type AtsLine = {
 	isListItem: boolean;
 	/** One-click replacement would drop a link, so such lines are only edited by hand. */
 	hasLink: boolean;
+	/** The line describes a job the candidate still holds, so present tense is right for it. */
+	current: boolean;
 };
 
 export type AtsEntry = {
@@ -104,7 +106,7 @@ export const htmlToText = (html: string) =>
 		.map((block) => block.text)
 		.join("\n");
 
-function linesFromHtml(html: string, kind: AtsLine["kind"], target: AtsTarget): AtsLine[] {
+function linesFromHtml(html: string, kind: AtsLine["kind"], target: AtsTarget, current = false): AtsLine[] {
 	return collectBlocks(parse(html)).map(({ text, isListItem, hasLink }, index) => ({
 		id: `${getTargetKey(target)}#${index}`,
 		hash: hashText(text),
@@ -114,7 +116,16 @@ function linesFromHtml(html: string, kind: AtsLine["kind"], target: AtsTarget): 
 		index,
 		isListItem,
 		hasLink,
+		current,
 	}));
+}
+
+const PRESENT = /\b(?:present|current|now|today)\b|حتى الآن|الآن|حالي/iu;
+
+/** Still held: started with no end date, or an older free-text period that ends in "Present". */
+export function isCurrentEntry(value: object): boolean {
+	const { startDate, endDate, period } = value as { startDate?: string; endDate?: string; period?: string };
+	return (!!startDate?.trim() && !endDate?.trim()) || PRESENT.test(period ?? "");
 }
 
 // --- Resume ------------------------------------------------------------------
@@ -143,10 +154,11 @@ export function listEntries(data: ResumeData): AtsEntry[] {
 
 export function listEntryLines({ section, item, target }: AtsEntry): AtsLine[] {
 	if (!isAchievementSection(section)) return [];
-	const lines = linesFromHtml("description" in item ? item.description : "", "achievement", target);
+	const description = "description" in item ? item.description : "";
+	const lines = linesFromHtml(description, "achievement", target, isCurrentEntry(item));
 	const roles = "roles" in item ? (item.roles ?? []) : [];
 	for (const role of roles) {
-		lines.push(...linesFromHtml(role.description, "achievement", { ...target, roleId: role.id }));
+		lines.push(...linesFromHtml(role.description, "achievement", { ...target, roleId: role.id }, isCurrentEntry(role)));
 	}
 	return lines;
 }

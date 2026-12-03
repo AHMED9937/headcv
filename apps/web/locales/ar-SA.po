@@ -489,10 +489,6 @@ msgstr "مراجعة الذكاء الاصطناعي"
 msgid "AI rewrites that keep your facts and never invent numbers"
 msgstr "إعادة صياغة بالذكاء الاصطناعي تحافظ على حقائقك ولا تختلق الأرقام"
 
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "AI suggestion"
-msgstr "اقتراح الذكاء الاصطناعي"
-
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-base.tsx
 msgid "AI updated"
 msgstr "حدّثه الذكاء الاصطناعي"
@@ -530,11 +526,6 @@ msgstr "اقتربنا..."
 #: src/features/auth/pages/register.tsx
 msgid "Already have an account? <0/>"
 msgstr "لديك حساب بالفعل؟ <0/>"
-
-#. A blank in an AI suggestion the user fills in
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Amount"
-msgstr "المبلغ"
 
 #: src/features/resume/ats/ats-labels.ts
 msgid "An entry without details gives the reader nothing to evaluate."
@@ -767,10 +758,6 @@ msgstr "تم نسخ رموز النسخ الاحتياطي إلى الحافظة
 #: src/libs/resume/section.tsx
 msgid "Basics"
 msgstr "الأساسيات"
-
-#: src/features/resume/ats/ats-labels.ts
-msgid "Be more specific"
-msgstr "كن أكثر تحديدًا"
 
 #: src/features/resume/builder/ai-review.tsx
 msgid "Before"
@@ -1518,6 +1505,10 @@ msgstr "التصميم"
 msgid "Design your resume"
 msgstr "صمّم سيرتك الذاتية"
 
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Details: {details}."
+msgstr "التفاصيل: {details}."
+
 #. Destructive action button to turn off two-factor authentication
 #: src/dialogs/auth/disable-two-factor.tsx
 #: src/features/settings/authentication/components/two-factor.tsx
@@ -1996,14 +1987,6 @@ msgstr "الأسئلة الشائعة"
 msgid "Fill in every fact before applying the formula."
 msgstr "املأ كل المعلومات قبل تطبيق الصيغة."
 
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Fill in the blanks first"
-msgstr "املأ الفراغات أولًا"
-
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Fill in the real numbers before you keep this line."
-msgstr "اكتب الأرقام الحقيقية قبل أن تعتمد هذا السطر."
-
 #: src/features/builder/summary-builder.tsx
 msgid "Fill in your facts"
 msgstr "املأ معلوماتك"
@@ -2037,10 +2020,6 @@ msgstr "ملاءمة العرض"
 #: src/features/resume/ats/ats-labels.ts
 msgid "Fix the wording"
 msgstr "صحّح الصياغة"
-
-#: src/features/resume/ats/ats-ai-panel.tsx
-msgid "Fixed"
-msgstr "تم الإصلاح"
 
 #: src/dialogs/resume/sections/language.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -2359,21 +2338,13 @@ msgstr "العنوان 6"
 msgid "Headline"
 msgstr "العنوان"
 
-#: src/features/resume/ats/ats-ai.ts
-msgid "Help me add these keywords to my resume where they are true for me: {keywords}. Ask me which ones I really have before you change anything."
-msgstr "ساعدني في إضافة هذه الكلمات المفتاحية إلى سيرتي الذاتية حيث تنطبق عليّ فعلًا: {keywords}. اسألني أيّها أملكها حقًا قبل أن تغيّر أي شيء."
-
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Help me edit my {label} section. Ask what I want to change before applying changes."
 msgstr "ساعدني في تعديل قسم {label}. اسألني عمّا أريد تغييره قبل تطبيق التغييرات."
 
-#: src/features/resume/ats/ats-ai.ts
-msgid "Help me improve this line from my resume: \"{line}\". What to fix: {problems}. Use only facts I give you, and ask me for any missing numbers before you change anything."
-msgstr "ساعدني في تحسين هذا السطر من سيرتي الذاتية: \"{line}\". ما يجب إصلاحه: {problems}. استخدم فقط الحقائق التي أعطيك إياها، واسألني عن أي أرقام ناقصة قبل أن تغيّر أي شيء."
-
-#: src/features/resume/ats/ats-ai.ts
-msgid "Help me with this part of my resume: {problems}. Ask me what you need before you change anything."
-msgstr "ساعدني في هذا الجزء من سيرتي الذاتية: {problems}. اسألني عمّا تحتاجه قبل أن تغيّر أي شيء."
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Help me improve my resume. What to fix: {problems}."
+msgstr "ساعدني في تحسين سيرتي الذاتية. المطلوب إصلاحه: {problems}."
 
 #: src/dialogs/resume/template/gallery.tsx
 msgid "Here's a range of resume templates for different professions and personalities. Whether you prefer modern or classic, bold or simple, there is a design to match you. Look through the options below and choose a template that fits your style."
@@ -2549,6 +2520,10 @@ msgstr "هل استخدام HeadCV مجاني؟"
 msgid "Issuer"
 msgstr "الجهة المُصدِّرة"
 
+#: src/features/resume/ats/ats-prompts.ts
+msgid "It is about my \"{entry}\" entry."
+msgstr "الأمر يخص بند \"{entry}\" في سيرتي."
+
 #: src/features/resume/ats/ats-labels.ts
 msgid "It lets employers see more of your work in one click."
 msgstr "يتيح لأصحاب العمل رؤية المزيد من أعمالك بنقرة واحدة."
@@ -2615,7 +2590,6 @@ msgstr "انضم إلى المتقدمين الذين حولوا خبراتهم 
 msgid "Justify Align"
 msgstr "محاذاة بضبط العرض"
 
-#: src/features/resume/ats/ats-issue-card.tsx
 #: src/features/resume/builder/ai-review.tsx
 msgid "Keep"
 msgstr "احتفظ"
@@ -3022,6 +2996,10 @@ msgstr "سيرتي الذاتية"
 msgid "Name"
 msgstr "الاسم"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Name the action, approach or tool behind the result."
+msgstr "اذكر الإجراء أو الأسلوب أو الأداة التي حققت النتيجة."
+
 #: src/components/section-tips.tsx
 msgid "Name the awarding body and briefly show why the award is notable."
 msgstr "اذكر الجهة المانحة ووضّح باختصار أهمية الجائزة."
@@ -3117,10 +3095,6 @@ msgstr "لم يتم إرجاع أي بيانات من مزود الذكاء ال
 msgid "No issues"
 msgstr "لا توجد مشكلات"
 
-#: src/features/resume/ats/ats-ai.ts
-msgid "No new suggestion this time."
-msgstr "لا يوجد اقتراح جديد هذه المرة."
-
 #: src/features/settings/authentication/components/passkeys.tsx
 msgid "No passkeys registered yet."
 msgstr "لم يتم تسجيل أي مفاتيح مرور حتى الآن."
@@ -3148,11 +3122,6 @@ msgstr "ملاحظات"
 #: src/features/resume/ats/ats-report.tsx
 msgid "Nothing left to fix here"
 msgstr "لا شيء متبقٍّ لإصلاحه هنا"
-
-#. A blank in an AI suggestion the user fills in
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Number"
-msgstr "العدد"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
@@ -3315,16 +3284,6 @@ msgstr "PDF"
 #: src/routes/_home/-sections/features.tsx
 msgid "home.free.download"
 msgstr "ملفات PDF، متى احتجتها"
-
-#. A blank in an AI suggestion the user fills in
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "People"
-msgstr "الأشخاص"
-
-#. A blank in an AI suggestion the user fills in
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Percent"
-msgstr "النسبة المئوية"
 
 #: src/features/resume/builder/ai-changes.ts
 msgid "Period"
@@ -3756,15 +3715,9 @@ msgstr "السير الذاتية"
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
-#: src/features/resume/ats/ats-ai-panel.tsx
 #: src/features/resume/builder/ai-review.tsx
 msgid "Revert"
 msgstr "تراجع"
-
-#. placeholder {0}: fix.text
-#: src/features/resume/ats/ats-ai-panel.tsx
-msgid "Revert: {0}"
-msgstr "تراجع: {0}"
 
 #: src/features/builder/steps.ts
 #: src/features/resume/builder/ai-assistant-banner.tsx
@@ -3862,8 +3815,12 @@ msgid "Saving…"
 msgstr "جارٍ الحفظ…"
 
 #: src/features/resume/ats/ats-labels.ts
-msgid "Say what you did, how you did it and for whom."
-msgstr "اذكر ما فعلته، وكيف فعلته، ولمن."
+msgid "Say how you did it"
+msgstr "اذكر كيف أنجزت ذلك"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Say what got better because of your work, not only what the task was."
+msgstr "اذكر ما تحسّن بفضل عملك، لا المهمة وحدها."
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Scan the QR code below with your preferred authenticator app. You can also copy the secret below and paste it into your app."
@@ -4074,6 +4031,10 @@ msgstr "إظهار الرابط في العنوان"
 #: src/features/auth/pages/resume-password.tsx
 msgid "Show password"
 msgstr "إظهار كلمة المرور"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Show what it achieved"
+msgstr "أظهر ما حققه عملك"
 
 #: src/features/resume/ats/ats-labels.ts
 msgid "Show your skills in your experience"
@@ -4368,6 +4329,10 @@ msgstr "شطب"
 msgid "Strong"
 msgstr "قوي"
 
+#: src/features/resume/ats/ats-report.tsx
+msgid "Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z."
+msgstr "الأسطر القوية تتبع صيغة XYZ: حققتُ X، مقيسًا بـ Y، من خلال Z."
+
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
 msgstr "اقترح نسخة بديلة من قسم {label}. حافظ على الحقائق واسألني قبل تطبيق التغييرات."
@@ -4457,6 +4422,10 @@ msgstr "لون النص"
 msgid "The agent needs your input."
 msgstr "يحتاج الوكيل إلى رأيك."
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "The AI checks have improved. Check again to see what they find."
+msgstr "تحسّنت فحوصات الذكاء الاصطناعي. افحص مجددًا لترى ما تجده."
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "The AI couldn't apply the changes."
 msgstr "لم يتمكن الذكاء الاصطناعي من تطبيق التغييرات."
@@ -4509,6 +4478,14 @@ msgstr "يشير تقييم HeadCV ATS إلى هذا السطر"
 #: src/dialogs/resume/import.tsx
 msgid "The imported file could not be parsed into a valid resume."
 msgstr "تعذر تحليل الملف المستورد إلى سيرة ذاتية صالحة."
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "The line, from my \"{entry}\" entry: \"{text}\""
+msgstr "السطر من بند \"{entry}\": \"{text}\""
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "The line: \"{text}\""
+msgstr "السطر: \"{text}\""
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -4625,18 +4602,6 @@ msgstr "هذا اسم مناسب لعناوين URL لسيرتك الذاتية.
 msgid "This keeps the entire pending update, including other sections. You can then request another change in chat."
 msgstr "سيؤدي هذا إلى الاحتفاظ بالتحديث المعلّق بالكامل، بما في ذلك الأقسام الأخرى. يمكنك بعدها طلب تغيير آخر في المحادثة."
 
-#: src/features/resume/ats/ats-ai.ts
-msgid "This line changed after you kept it, so it cannot be reverted."
-msgstr "تغيّر هذا السطر بعد اعتماده، لذا لا يمكن التراجع عنه."
-
-#: src/features/resume/ats/ats-ai.ts
-msgid "This line changed since it was checked. Check your resume again."
-msgstr "تغيّر هذا السطر منذ فحصه. افحص سيرتك الذاتية مجددًا."
-
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "This line has a link, so edit it by hand to keep the link."
-msgstr "يحتوي هذا السطر على رابط، لذا عدّله يدويًا للحفاظ على الرابط."
-
 #: src/libs/error-message.ts
 msgid "This patch no longer matches the current resume version."
 msgstr "لم يعد هذا التعديل مطابقًا للنسخة الحالية من السيرة الذاتية."
@@ -4709,11 +4674,6 @@ msgstr "تم حذف الموضوع."
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Tighten the skills section so it supports the target role instead of reading like a keyword dump."
 msgstr "قم بتضييق قسم المهارات بحيث يدعم الدور المستهدف بدلاً من أن يكون أشبه بقائمة من الكلمات المفتاحية."
-
-#. A blank in an AI suggestion the user fills in
-#: src/features/resume/ats/ats-issue-card.tsx
-msgid "Time"
-msgstr "المدة"
 
 #: src/components/tip-popover.tsx
 msgid "Tip"
@@ -5076,6 +5036,10 @@ msgstr "استخدم عنوانًا من: {0}"
 #: src/components/input/color-picker.tsx
 msgid "Use color {color}"
 msgstr "استخدام اللون {color}"
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Use only facts from my resume or that I give you. Ask me for anything you need, such as numbers or details, before you change anything."
+msgstr "استخدم فقط الحقائق الموجودة في سيرتي أو التي أعطيك إياها. اسألني عن أي شيء تحتاجه، مثل الأرقام أو التفاصيل، قبل أن تغيّر أي شيء."
 
 #: src/components/section-tips.tsx
 msgid "Use the exact credential and issuer, with a verification link when available."

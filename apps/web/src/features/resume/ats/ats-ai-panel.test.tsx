@@ -14,7 +14,7 @@ import { inertAtsAi } from "./ats-ai";
 const ats = vi.hoisted(() => ({ ai: null as unknown as AtsAi, editIssue: vi.fn() }));
 vi.mock("./ats-context", () => ({ useAts: () => ats }));
 
-const { AtsAiBar, AtsFixes, AtsJobCard } = await import("./ats-ai-panel");
+const { AtsAiBar, AtsJobCard } = await import("./ats-ai-panel");
 const { AtsIssueCard } = await import("./ats-issue-card");
 const { JobDescriptionField } = await import("@/features/resume/job-description-field");
 
@@ -24,9 +24,6 @@ const setAi = (overrides: Partial<AtsAi>) => {
 		...inertAtsAi,
 		available: true,
 		analyze: vi.fn(),
-		keep: vi.fn(),
-		revert: vi.fn(),
-		regenerate: vi.fn(),
 		askAI: vi.fn(),
 		...overrides,
 	};
@@ -41,6 +38,7 @@ const line = {
 	index: 0,
 	isListItem: true,
 	hasLink: false,
+	current: false,
 };
 const issue = (overrides: Partial<AtsIssue> = {}): AtsIssue => ({
 	id: "measurable:experience/job#0",
@@ -51,7 +49,6 @@ const issue = (overrides: Partial<AtsIssue> = {}): AtsIssue => ({
 	details: [],
 	points: 4,
 	impact: "high",
-	rewrite: "Built [number] reports in [time]",
 	...overrides,
 });
 const openCard = (card: AtsIssue) =>
@@ -80,6 +77,10 @@ describe("AtsAiBar", () => {
 		[{ status: "stale", changes: 2 }, "2 lines changed since the last AI check."],
 		[{ status: "stale", changes: 1 }, "1 line changed since the last AI check."],
 		[{ status: "stale", changes: 0 }, "Your target role changed since the last AI check."],
+		[
+			{ status: "stale", changes: 3, outdated: true },
+			"The AI checks have improved. Check again to see what they find.",
+		],
 	] as const)("asks to check again when %j", async (state, text) => {
 		setAi(state);
 		ui(<AtsAiBar />);
@@ -108,90 +109,47 @@ describe("AtsAiBar", () => {
 	});
 });
 
-describe("an AI suggestion", () => {
-	it("keeps the line only once every blank is filled, with the real values", async () => {
-		openCard(issue());
-		const keep = screen.getByRole("button", { name: "Keep" });
-		expect(keep).toBeDisabled();
+describe("an issue", () => {
+	const phone: AtsIssue = {
+		...issue(),
+		id: "phone:basics",
+		category: "structure",
+		checks: ["phone"],
+		line: undefined,
+		target: { section: "basics" },
+	};
 
-		await userEvent.type(screen.getByLabelText("Number"), "12");
-		expect(keep).toBeDisabled();
-		await userEvent.type(screen.getByLabelText("Time"), "2 weeks");
-		await userEvent.click(keep);
+	it.each([
+		["a line", issue()],
+		["a line with several problems", issue({ checks: ["verb", "outcome", "language"] })],
+		["part of the resume", phone],
+	])("about %s offers exactly two ways to fix it, and no suggestion", async (_name, card) => {
+		openCard(card);
+		const actions = screen.getAllByRole("button").filter((button) => button.getAttribute("aria-expanded") === null);
 
-		expect(ats.ai.keep).toHaveBeenCalledWith(
-			expect.objectContaining({ id: issue().id }),
-			"Built 12 reports in 2 weeks",
-		);
-	});
+		expect(actions.map((button) => button.textContent)).toEqual(["Edit manually", "Edit with AI"]);
+		for (const name of ["Keep", "Regenerate", "Suggest a fix", "Revert"]) {
+			expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+		}
+		expect(screen.queryByText("AI suggestion")).not.toBeInTheDocument();
 
-	it("shows the current line once and the suggestion once", () => {
-		openCard(issue({ rewrite: "Built weekly reports" }));
-
-		expect(screen.getByText("Built weekly reports")).toBeInTheDocument();
-		expect(screen.getAllByText("Worked on reports").filter(({ tagName }) => tagName === "BLOCKQUOTE")).toHaveLength(1);
-	});
-
-	it("shows the values typed into the blanks in the suggestion", async () => {
-		openCard(issue());
-		await userEvent.type(screen.getByLabelText("Number"), "12");
-
-		expect(screen.getByText("Built 12 reports in [time]")).toBeInTheDocument();
-	});
-
-	it("offers every way to change the line", async () => {
-		openCard(issue());
-		await userEvent.click(screen.getByRole("button", { name: "Regenerate" }));
 		await userEvent.click(screen.getByRole("button", { name: "Edit with AI" }));
 		await userEvent.click(screen.getByRole("button", { name: "Edit manually" }));
-
-		expect(ats.ai.regenerate).toHaveBeenCalledOnce();
-		expect(ats.ai.askAI).toHaveBeenCalledOnce();
-		expect(ats.editIssue).toHaveBeenCalledOnce();
-	});
-
-	it("is not kept in one click when it would drop a link", () => {
-		openCard(issue({ line: { ...line, hasLink: true } }));
-
-		expect(screen.queryByRole("button", { name: "Keep" })).not.toBeInTheDocument();
-		expect(screen.getByText("This line has a link, so edit it by hand to keep the link.")).toBeInTheDocument();
-	});
-
-	it("waits while a new suggestion is on its way", () => {
-		setAi({ regenerating: "h1" });
-		openCard(issue({ rewrite: "Built weekly reports" }));
-
-		expect(screen.getByRole("button", { name: "Keep" })).toBeDisabled();
-		expect(screen.getByRole("button", { name: "Regenerate" })).toBeDisabled();
-	});
-
-	it("starts with empty blanks when a new suggestion arrives", async () => {
-		const { rerender } = openCard(issue());
-		await userEvent.type(screen.getByLabelText("Number"), "12");
-
-		rerender(
-			<I18nProvider i18n={i18n}>
-				<Accordion defaultValue={[issue().id]}>
-					<AtsIssueCard issue={issue({ rewrite: "Made [number] reports" })} />
-				</Accordion>
-			</I18nProvider>,
-		);
-		expect(screen.getByLabelText("Number")).toHaveValue("");
-	});
-
-	it("is replaced by Edit with AI when there is no suggestion", () => {
-		openCard(issue({ rewrite: null }));
-
-		expect(screen.queryByRole("button", { name: "Keep" })).not.toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Edit with AI" })).toBeInTheDocument();
+		expect(ats.ai.askAI).toHaveBeenCalledWith(expect.objectContaining({ id: card.id }));
+		expect(ats.editIssue).toHaveBeenCalledWith(expect.objectContaining({ id: card.id }));
 	});
 
 	it("offers only manual editing without an AI provider", () => {
 		setAi({ available: false });
-		openCard(issue({ rewrite: null }));
+		openCard(issue());
 
 		expect(screen.queryByRole("button", { name: "Edit with AI" })).not.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Edit manually" })).toBeInTheDocument();
+	});
+
+	it("quotes the line it is about once", () => {
+		openCard(issue());
+		expect(screen.getAllByText("Worked on reports").filter(({ tagName }) => tagName === "BLOCKQUOTE")).toHaveLength(1);
 	});
 });
 
@@ -249,29 +207,5 @@ describe("JobDescriptionField", () => {
 
 		expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 		expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
-	});
-});
-
-describe("AtsFixes", () => {
-	it("lists what was kept, what it gained, and reverts it", async () => {
-		const fix = {
-			issueId: "i1",
-			target: line.target,
-			before: "<p>a</p>",
-			after: "<p>b</p>",
-			text: "Built 12 reports",
-			gained: 4,
-		};
-		ui(<AtsFixes fixes={[fix]} />);
-
-		expect(screen.getByRole("heading", { name: "Fixed" })).toBeInTheDocument();
-		expect(screen.getByText("+4")).toBeInTheDocument();
-		await userEvent.click(screen.getByRole("button", { name: "Revert: Built 12 reports" }));
-		expect(ats.ai.revert).toHaveBeenCalledWith(fix);
-	});
-
-	it("shows nothing before anything is fixed", () => {
-		const { container } = ui(<AtsFixes fixes={[]} />);
-		expect(container).toBeEmptyDOMElement();
 	});
 });

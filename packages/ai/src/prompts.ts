@@ -5,7 +5,6 @@ const readPrompt = (filename: string) => {
 };
 
 const analyzeResumeSystemPrompt = readPrompt("analyze-resume-system.md");
-const atsRewriteSystemPrompt = readPrompt("ats-rewrite-system.md");
 const chatSystemPromptTemplate = readPrompt("chat-system.md");
 const docxParserSystemPrompt = readPrompt("docx-parser-system.md");
 const docxParserUserPrompt = readPrompt("docx-parser-user.md");
@@ -14,7 +13,6 @@ const pdfParserUserPrompt = readPrompt("pdf-parser-user.md");
 
 export {
 	analyzeResumeSystemPrompt,
-	atsRewriteSystemPrompt,
 	chatSystemPromptTemplate,
 	docxParserSystemPrompt,
 	docxParserUserPrompt,

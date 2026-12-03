@@ -1,6 +1,7 @@
 import type { AtsAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData, SectionItem } from "@headcv/schema/resume/data";
 import type { AtsEntry, AtsLine, AtsTarget } from "./lines";
+import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { getTargetKey, htmlToText, isAchievementSection, listEntries, listEntryLines, listLines } from "./lines";
 import {
 	countWords,
@@ -44,10 +45,13 @@ export const ATS_CHECKS = {
 	"entry-bullets": { category: "structure", weight: 2 },
 	placeholder: { category: "structure", weight: 6 },
 	"no-lines": { category: "measurable", weight: 10 },
+	// "Accomplished X, as measured by Y, by doing Z": result is Y (the rules), outcome is X and method is Z (the AI).
 	result: { category: "measurable", weight: 6 },
+	outcome: { category: "measurable", weight: 3 },
+	method: { category: "measurable", weight: 2 },
 	verb: { category: "measurable", weight: 3 },
-	specific: { category: "measurable", weight: 2 },
-	language: { category: "measurable", weight: 2 },
+	// Typos are the mistake recruiters reject resumes for most often.
+	language: { category: "measurable", weight: 3 },
 	length: { category: "measurable", weight: 1 },
 	"job-keywords": { category: "keywords", weight: 10 },
 	skills: { category: "keywords", weight: 4 },
@@ -71,8 +75,6 @@ export type AtsIssue = {
 	/** Overall score this issue costs. */
 	points: number;
 	impact: AtsImpact;
-	/** The AI's rewrite of the line, when it has one. */
-	rewrite: string | null;
 };
 
 export type AtsReport = {
@@ -100,7 +102,7 @@ const OCCASIONAL_LIMIT = 3;
 type Unit = {
 	check: AtsCheck;
 	passed: number;
-	issue: Pick<AtsIssue, "id" | "target"> & Partial<Pick<AtsIssue, "line" | "details" | "rewrite">>;
+	issue: Pick<AtsIssue, "id" | "target"> & Partial<Pick<AtsIssue, "line" | "details">>;
 };
 
 const impactOf = (points: number): AtsImpact => (points >= 3 ? "high" : points >= 1 ? "medium" : "low");
@@ -119,9 +121,12 @@ const isDated = (value: object) =>
 const listJudgedLines = (data: ResumeData) =>
 	listLines(data).filter((line) => !isLabelLine(line.text) && !findPlaceholder(line.text));
 
+/** Saved verdicts answer the AI's current questions; older ones are asked again. */
+const isCurrentAnalysis = (ai?: AtsAnalysis | null) => ai?.version === ATS_ANALYSIS_VERSION;
+
 /** Judged lines the AI has not seen yet, or that changed since it did. Identical lines are sent once. */
 export function listUncheckedLines(data: ResumeData, ai?: AtsAnalysis | null): AtsLine[] {
-	const seen = new Set(Object.keys(ai?.lines ?? {}));
+	const seen = new Set(isCurrentAnalysis(ai) ? Object.keys(ai?.lines ?? {}) : []);
 	return listJudgedLines(data).filter((line) => {
 		if (seen.has(line.hash)) return false;
 		seen.add(line.hash);
@@ -206,6 +211,8 @@ function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 	return units;
 }
 
+const isLineLengthOk = (line: AtsLine) => within(countWords(line.text), LINE_WORDS);
+
 function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[] {
 	const units: Unit[] = [];
 	const add = (line: AtsLine, check: AtsCheck, passed: boolean, details: string[] = []) =>
@@ -217,7 +224,6 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 				target: line.target,
 				line,
 				details,
-				rewrite: ai?.lines[line.hash]?.rewrite ?? null,
 			},
 		});
 
@@ -227,7 +233,7 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 	}
 
 	// "Is there a real number?" is mechanical: the rules answered it better than the AI did in our evaluation,
-	// and they never change their answer. The AI still flags it, to write a rewrite with a blank for the number.
+	// and they never change their answer.
 	const hasResult = (line: AtsLine) => hasMeasurableResult(line.text);
 	const hasStrongVerb = (line: AtsLine) => {
 		const verdict = ai?.lines[line.hash];
@@ -249,12 +255,16 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 
 		if (line.kind === "achievement") {
 			if (verdict || isLatinText(line.text)) add(line, "verb", hasStrongVerb(line));
-			add(line, "length", within(countWords(line.text), LINE_WORDS));
+			// Only the current questions ask about X and Z; older verdicts still answer the rest until checked again.
+			if (verdict && isCurrentAnalysis(ai)) {
+				const hasOutcome = !verdict.problems.includes("outcome");
+				add(line, "outcome", hasOutcome);
+				// Z is how a result was reached. Without one, the task itself is the how: the line needs X first.
+				if (hasOutcome) add(line, "method", !verdict.problems.includes("method"));
+			}
+			add(line, "length", isLineLengthOk(line));
 		}
-		if (verdict) {
-			add(line, "specific", !verdict.problems.includes("specific"));
-			add(line, "language", !verdict.problems.includes("language"));
-		}
+		if (verdict) add(line, "language", !verdict.problems.includes("language"));
 		if (isLatinText(line.text)) {
 			const filler = findFiller(line.text);
 			add(line, "filler", !filler, filler ? [filler] : []);
@@ -346,7 +356,7 @@ export function scoreResume(data: ResumeData, ai?: AtsAnalysis | null): AtsRepor
 			existing.details.push(...(issue.details ?? []));
 		} else {
 			const details = [...(issue.details ?? [])];
-			issues.set(issue.id, { rewrite: null, ...issue, details, category, checks: [check], points, impact: "low" });
+			issues.set(issue.id, { ...issue, details, category, checks: [check], points, impact: "low" });
 		}
 	}
 
