@@ -140,7 +140,8 @@ describe("scoreResume", () => {
 		const { issues, categories } = scoreResume(data);
 
 		expect(issues.map(({ checks }) => checks)).toEqual(Array.from({ length: count }, () => ["placeholder"]));
-		expect(categories.structure.score).toBe(Math.round(100 * (1 - (6 / 43) * (Math.min(count, 3) / 3))));
+		// 6 of the 47 structure points: the 43 that every resume has, plus newest-first and bullets per job.
+		expect(categories.structure.score).toBe(Math.round(100 * (1 - (6 / 47) * (Math.min(count, 3) / 3))));
 	});
 
 	it.each<[string, (data: ResumeData) => unknown]>([
@@ -218,8 +219,8 @@ describe("scoreResume", () => {
 	it("gives part of the points for part of the skills", () => {
 		const data = strongResume((draft) => Object.assign(draft.sections.skills, { items: ["React", "Node"].map(skill) }));
 
-		// 2 of 5 skills: 40% of the 4 points out of 12 that this check is worth.
-		expect(scoreResume(data).categories.keywords.score).toBe(Math.round(100 * (1 - (4 * 0.6) / 12)));
+		// 2 of 5 skills: 40% of the 4 points out of 13 that this check is worth.
+		expect(scoreResume(data).categories.keywords.score).toBe(Math.round(100 * (1 - (4 * 0.6) / 13)));
 	});
 
 	it("reads the keywords of grouped skills instead of the group's name", () => {
@@ -366,7 +367,8 @@ describe("the promises the UI makes", () => {
 
 describe("AI verdicts", () => {
 	const line = "Shipped 5 integrated subsystems in TypeScript and React for the team";
-	const data = strongResume((draft) => setLines(draft, [line]));
+	// Three bullets, so the job itself is fine and only the verdicts about this line count.
+	const data = strongResume((draft) => setLines(draft, [line, STRONG_LINES[1] ?? "", STRONG_LINES[2] ?? ""]));
 
 	it("add the problems only judgment can find", () => {
 		const ai = analysis({ lines: { [hashText(line)]: { problems: ["method", "language"] } } });
@@ -501,5 +503,169 @@ describe("target keywords", () => {
 		data.basics.headline = "Software Engineer, Payments";
 
 		expect(scoreResume(data, ai).keywords).toEqual({ fromJob: true, found: ["React"], missing: [] });
+	});
+});
+
+describe("what recruiters ask of a work history", () => {
+	const NOW = new Date(Date.UTC(2026, 11, 1));
+	const job = (id: string, startDate: string, endDate: string, lines = STRONG_LINES) => ({
+		id,
+		hidden: false,
+		company: `Company ${id}`,
+		position: "Software Engineer",
+		location: "",
+		startDate,
+		endDate,
+		website,
+		description: list(lines),
+		roles: [],
+	});
+	const withJobs = (jobs: ReturnType<typeof job>[], change: (data: ResumeData) => void = () => {}) =>
+		strongResume((draft) => {
+			draft.sections.experience.items = jobs;
+			change(draft);
+		});
+	const issuesOf = (data: ResumeData, check: string) =>
+		scoreResume(data, undefined, NOW).issues.filter(({ checks }) => checks.includes(check as never));
+
+	it("asks for the newest job first", () => {
+		const older = job("old", "2018-01", "2021-12");
+		const newer = job("new", "2022-01", "");
+
+		expect(issuesOf(withJobs([older, newer]), "newest-first")).toMatchObject([{ target: { section: "experience" } }]);
+		expect(issuesOf(withJobs([newer, older]), "newest-first")).toEqual([]);
+	});
+
+	it("judges each list of jobs on its own, and leaves undated jobs to the dates check", () => {
+		const data = withJobs([job("a", "2022-01", ""), job("undated", "", "")], (draft) => {
+			draft.customSections = [
+				{
+					id: "freelance",
+					type: "experience",
+					title: "Freelance",
+					columns: 1,
+					hidden: false,
+					items: [job("f1", "2015-01", "2016-01"), job("f2", "2017-01", "2018-01")],
+				},
+			];
+		});
+
+		expect(issuesOf(data, "newest-first")).toMatchObject([
+			{ target: { section: "experience", customSectionId: "freelance" } },
+		]);
+	});
+
+	it.each([
+		["a recent job with 2 bullets", [job("a", "2022-01", "", STRONG_LINES.slice(0, 2))], ["a"]],
+		["a recent job with 3 bullets", [job("a", "2022-01", "")], []],
+		[
+			"the second most recent job with 5 bullets, still recent",
+			[job("a", "2022-01", ""), job("b", "2019-01", "2021-12", [...STRONG_LINES, ...STRONG_LINES.slice(0, 2)])],
+			[],
+		],
+		[
+			"a recent job with 7 bullets",
+			[job("a", "2022-01", "", [...STRONG_LINES, ...STRONG_LINES, ...STRONG_LINES.slice(0, 1)])],
+			["a"],
+		],
+		[
+			"an older job with 5 bullets",
+			[
+				job("a", "2022-01", ""),
+				job("b", "2019-01", "2021-12"),
+				job("c", "2015-01", "2018-12", [...STRONG_LINES, ...STRONG_LINES.slice(0, 2)]),
+			],
+			["c"],
+		],
+		[
+			"an older job with 4 bullets",
+			[
+				job("a", "2022-01", ""),
+				job("b", "2019-01", "2021-12"),
+				job("c", "2015-01", "2018-12", [...STRONG_LINES, ...STRONG_LINES.slice(0, 1)]),
+			],
+			[],
+		],
+	])("counts bullets per job: %s", (_name, jobs, flagged) => {
+		expect(issuesOf(withJobs(jobs), "bullet-count").map(({ target }) => target.itemId)).toEqual(flagged);
+	});
+
+	it("leaves a job with no bullets or one long paragraph to their own checks", () => {
+		const paragraph = `<p>${"Built and shipped features for the billing team every sprint ".repeat(5)}</p>`;
+		const data = withJobs([
+			{ ...job("a", "2022-01", ""), description: paragraph },
+			{ ...job("b", "2019-01", "2021-12"), description: "" },
+		]);
+
+		expect(issuesOf(data, "bullet-count")).toEqual([]);
+		expect(issuesOf(data, "entry-bullets")).toHaveLength(1);
+		expect(issuesOf(data, "entry-lines")).toHaveLength(1);
+	});
+
+	it("asks for projects early in a career, and only then", () => {
+		const early = withJobs([job("a", "2026-01", "")]);
+		const withProject = withJobs([job("a", "2026-01", "")], (draft) => {
+			draft.sections.projects.items = [
+				{ id: "p", hidden: false, name: "Billing app", period: "", website, description: "" },
+			] as never;
+		});
+
+		expect(issuesOf(early, "projects")).toMatchObject([{ target: { section: "projects" } }]);
+		expect(issuesOf(withProject, "projects")).toEqual([]);
+		expect(issuesOf(withJobs([job("a", "2023-01", "")]), "projects")).toEqual([]);
+		expect(issuesOf(withJobs([]), "projects")).toHaveLength(1);
+		// An undated job could be long ago, so the months are not known.
+		expect(issuesOf(withJobs([job("a", "", "")]), "projects")).toEqual([]);
+	});
+
+	it.each([
+		["Where I worked", false],
+		["Work History", true],
+		["Professional Experience", true],
+		["الخبرات العملية", true],
+		["رحلتي", false],
+	])("knows %j as an experience heading: %s", (title, standard) => {
+		const data = strongResume((draft) => Object.assign(draft.sections.experience, { title }));
+
+		expect(issuesOf(data, "headings").map(({ details }) => details)).toEqual(standard ? [] : [[title]]);
+	});
+
+	it("only looks at headings that are shown", () => {
+		const data = strongResume((draft) => {
+			Object.assign(draft.sections.awards, { title: "Shiny things", hidden: true });
+			Object.assign(draft.summary, { title: "About me" });
+		});
+		expect(issuesOf(data, "headings")).toEqual([]);
+	});
+
+	it("asks for a shorter skills list past 20 skills", () => {
+		const many = (count: number) =>
+			strongResume((draft) =>
+				Object.assign(draft.sections.skills, {
+					items: Array.from({ length: count }, (_, index) => skill(`Skill ${index}`)),
+				}),
+			);
+
+		expect(issuesOf(many(21), "skills-focus")).toHaveLength(1);
+		expect(issuesOf(many(20), "skills-focus")).toEqual([]);
+	});
+
+	it("keeps the points adding up to what is missing from 100 with every new check failing", () => {
+		const data = withJobs(
+			[job("old", "2025-01", "2025-06", STRONG_LINES.slice(0, 1)), job("new", "2026-01", "", STRONG_LINES.slice(0, 2))],
+			(draft) => {
+				Object.assign(draft.sections.experience, { title: "Where I worked" });
+				Object.assign(draft.sections.skills, {
+					items: Array.from({ length: 25 }, (_, index) => skill(`Skill ${index}`)),
+				});
+			},
+		);
+		const { overall, issues } = scoreResume(data, undefined, NOW);
+		const checks = issues.flatMap((issue) => issue.checks);
+
+		for (const check of ["newest-first", "bullet-count", "headings", "projects", "skills-focus"]) {
+			expect(checks).toContain(check);
+		}
+		expect(Math.abs(100 - issues.reduce((sum, issue) => sum + issue.points, 0) - overall)).toBeLessThanOrEqual(0.5);
 	});
 });

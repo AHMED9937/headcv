@@ -85,6 +85,26 @@ export function getCheckText(check: AtsCheck): CheckText {
 			title: t`Replace leftover template text`,
 			why: t`Sample text tells the reader that the resume is not finished.`,
 		}))
+		.with("newest-first", () => ({
+			title: t`List your newest job first`,
+			why: t`Recruiters read your current or latest job first, so it belongs at the top.`,
+		}))
+		.with("bullet-count", () => ({
+			title: t`Use 3 to 5 bullets for recent jobs`,
+			why: t`A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer.`,
+		}))
+		.with("headings", () => ({
+			title: t`Use a standard section heading`,
+			why: t`Applicant tracking systems find sections by names such as Experience, Education and Skills.`,
+		}))
+		.with("projects", () => ({
+			title: t`Add 2 to 3 projects`,
+			why: t`Early in a career, projects show what you can do while your work experience is short.`,
+		}))
+		.with("skills-focus", () => ({
+			title: t`List only your most relevant skills`,
+			why: t`A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows.`,
+		}))
 		.with("no-lines", () => ({
 			title: t`Add your achievements`,
 			why: t`Describe your work, projects or volunteering, so there are results to measure.`,

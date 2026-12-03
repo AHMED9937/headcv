@@ -189,6 +189,10 @@ msgid "A few sentences at the top show your fit before the details."
 msgstr "A few sentences at the top show your fit before the details."
 
 #: src/features/resume/ats/ats-labels.ts
+msgid "A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer."
+msgstr "A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer."
+
+#: src/features/resume/ats/ats-labels.ts
 msgid "A job title under your name shows readers and keyword searches which role you want."
 msgstr "A job title under your name shows readers and keyword searches which role you want."
 
@@ -218,6 +222,10 @@ msgstr "A resume with this slug already exists."
 msgid "A skill is more convincing when your work mentions it. These are only listed:"
 msgstr "A skill is more convincing when your work mentions it. These are only listed:"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows."
+msgstr "A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "A4"
 msgstr "A4"
@@ -225,6 +233,10 @@ msgstr "A4"
 #: src/features/builder/additional-sections.tsx
 msgid "Add"
 msgstr "Add"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add 2 to 3 projects"
+msgstr "Add 2 to 3 projects"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom-fields.tsx
 msgid "Add a custom field"
@@ -579,6 +591,10 @@ msgstr "Anyone with the link can view and download the resume."
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Apple"
 msgstr "Apple"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Applicant tracking systems find sections by names such as Experience, Education and Skills."
+msgstr "Applicant tracking systems find sections by names such as Experience, Education and Skills."
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Applied"
@@ -1614,6 +1630,10 @@ msgstr "Duplicate your resume to create a new one, just like the original."
 #: src/dialogs/resume/index.tsx
 msgid "Duplicating your resume..."
 msgstr "Duplicating your resume..."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Early in a career, projects show what you can do while your work experience is short."
+msgstr "Early in a career, projects show what you can do while your work experience is short."
 
 #: src/components/input/chip-input.tsx
 msgid "Edit"
@@ -2780,9 +2800,17 @@ msgstr "Linking your {providerName} account..."
 msgid "List at least 5 skills"
 msgstr "List at least 5 skills"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "List only your most relevant skills"
+msgstr "List only your most relevant skills"
+
 #: src/components/section-tips.tsx
 msgid "List relevant, demonstrable skills using terminology from the target role."
 msgstr "List relevant, demonstrable skills using terminology from the target role."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "List your newest job first"
+msgstr "List your newest job first"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -3503,6 +3531,10 @@ msgstr "Recipient"
 #: src/features/resume/ats/ats-labels.ts
 msgid "Recruiters often filter candidates by city or country."
 msgstr "Recruiters often filter candidates by city or country."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters read your current or latest job first, so it belongs at the top."
+msgstr "Recruiters read your current or latest job first, so it belongs at the top."
 
 #: src/components/level/combobox.tsx
 msgid "Rectangle"
@@ -5010,6 +5042,10 @@ msgstr "URL"
 msgid "billing.usage.title"
 msgstr "Usage"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use 3 to 5 bullets for recent jobs"
+msgstr "Use 3 to 5 bullets for recent jobs"
+
 #: src/components/section-tips.tsx
 msgid "Use a clear, professional headshot with a neutral background."
 msgstr "Use a clear, professional headshot with a neutral background."
@@ -5021,6 +5057,10 @@ msgstr "Use a different email"
 #: src/components/section-tips.tsx
 msgid "Use a recognized and honest proficiency level."
 msgstr "Use a recognized and honest proficiency level."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use a standard section heading"
+msgstr "Use a standard section heading"
 
 #. Hint under the registration email field listing accepted email domains
 #. placeholder {0}: signupEmailDomains.join(", ")

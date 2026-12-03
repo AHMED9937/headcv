@@ -194,6 +194,10 @@ msgid "A few sentences at the top show your fit before the details."
 msgstr "بضع جمل في الأعلى تُظهر مدى ملاءمتك قبل الدخول في التفاصيل."
 
 #: src/features/resume/ats/ats-labels.ts
+msgid "A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer."
+msgstr "بضع نتائج قوية لكل وظيفة أفضل من قائمة طويلة. الوظائف الحديثة تحتاج إلى النصيب الأكبر، والقديمة إلى أقل."
+
+#: src/features/resume/ats/ats-labels.ts
 msgid "A job title under your name shows readers and keyword searches which role you want."
 msgstr "المسمى الوظيفي أسفل اسمك يوضّح للقارئ ولعمليات البحث بالكلمات المفتاحية الوظيفة التي تريدها."
 
@@ -223,6 +227,10 @@ msgstr "توجد سيرة ذاتية بهذا المعرّف بالفعل."
 msgid "A skill is more convincing when your work mentions it. These are only listed:"
 msgstr "تكون المهارة أكثر إقناعًا عندما يذكرها عملك. هذه المهارات مذكورة في القائمة فقط:"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows."
+msgstr "القائمة الطويلة جدًا تُخفي أقوى مهاراتك. احتفظ بالمهارات التي تطلبها الوظائف التي تستهدفها وتُظهرها خبراتك."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "A4"
 msgstr "حجم الورق A4"
@@ -230,6 +238,10 @@ msgstr "حجم الورق A4"
 #: src/features/builder/additional-sections.tsx
 msgid "Add"
 msgstr "إضافة"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add 2 to 3 projects"
+msgstr "أضف من 2 إلى 3 مشاريع"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom-fields.tsx
 msgid "Add a custom field"
@@ -584,6 +596,10 @@ msgstr "يمكن لأي شخص لديه الرابط عرض السيرة الذ�
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Apple"
 msgstr "آبل"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Applicant tracking systems find sections by names such as Experience, Education and Skills."
+msgstr "تتعرف أنظمة تتبع المتقدمين على الأقسام من أسمائها المعتادة، مثل الخبرة والتعليم والمهارات."
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Applied"
@@ -1619,6 +1635,10 @@ msgstr "استنسخ سيرتك الذاتية لإنشاء سيرة جديدة 
 #: src/dialogs/resume/index.tsx
 msgid "Duplicating your resume..."
 msgstr "جاري استنساخ سيرتك الذاتية..."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Early in a career, projects show what you can do while your work experience is short."
+msgstr "في بداية المسيرة المهنية، تُظهر المشاريع ما تستطيع فعله ما دامت خبرتك العملية قصيرة."
 
 #: src/components/input/chip-input.tsx
 msgid "Edit"
@@ -2785,9 +2805,17 @@ msgstr "جاري ربط حسابك على {providerName}..."
 msgid "List at least 5 skills"
 msgstr "اذكر 5 مهارات على الأقل"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "List only your most relevant skills"
+msgstr "اذكر المهارات الأكثر صلة فقط"
+
 #: src/components/section-tips.tsx
 msgid "List relevant, demonstrable skills using terminology from the target role."
 msgstr "اذكر مهارات ذات صلة يمكن إثباتها باستخدام مصطلحات الوظيفة المستهدفة."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "List your newest job first"
+msgstr "ابدأ بأحدث وظيفة"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -3508,6 +3536,10 @@ msgstr "المستلم"
 #: src/features/resume/ats/ats-labels.ts
 msgid "Recruiters often filter candidates by city or country."
 msgstr "غالبًا ما يصفّي مسؤولو التوظيف المرشحين حسب المدينة أو الدولة."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters read your current or latest job first, so it belongs at the top."
+msgstr "يقرأ مسؤولو التوظيف وظيفتك الحالية أو الأحدث أولًا، لذا مكانها في الأعلى."
 
 #: src/components/level/combobox.tsx
 msgid "Rectangle"
@@ -5015,6 +5047,10 @@ msgstr "عنوان URL"
 msgid "billing.usage.title"
 msgstr "الاستخدام"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use 3 to 5 bullets for recent jobs"
+msgstr "استخدم من 3 إلى 5 نقاط للوظائف الحديثة"
+
 #: src/components/section-tips.tsx
 msgid "Use a clear, professional headshot with a neutral background."
 msgstr "استخدم صورة شخصية واضحة واحترافية بخلفية محايدة."
@@ -5026,6 +5062,10 @@ msgstr "استخدم بريدًا إلكترونيًا مختلفًا"
 #: src/components/section-tips.tsx
 msgid "Use a recognized and honest proficiency level."
 msgstr "استخدم مستوى إتقان معترفًا به وصادقًا."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use a standard section heading"
+msgstr "استخدم عنوانًا معتادًا للقسم"
 
 #. Hint under the registration email field listing accepted email domains
 #. placeholder {0}: signupEmailDomains.join(", ")
