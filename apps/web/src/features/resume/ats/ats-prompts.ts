@@ -1,6 +1,10 @@
 import type { AtsEntry, AtsIssue, AtsTarget } from "@headcv/resume/ats";
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { getCheckText } from "./ats-labels";
+
+/** "A, B, C" in English, "A، وB، وC" in Arabic: the list style of the language the prompt is written in. */
+const formatList = (items: string[]) => new Intl.ListFormat(i18n.locale, { type: "unit" }).format(items);
 
 const firstText = (value: object, keys: string[]) =>
 	keys
@@ -30,9 +34,9 @@ export function describeEntry(entries: AtsEntry[], target: AtsTarget): string | 
  */
 export function getChatPrompt(issue: AtsIssue, entry: string | undefined): string {
 	const texts = issue.checks.map(getCheckText);
-	const problems = texts.map(({ title }) => title).join("; ");
+	const problems = formatList(texts.map(({ title }) => title));
 	const reasons = texts.map(({ why }) => why).join(" ");
-	const details = issue.details.join(", ");
+	const details = formatList(issue.details);
 	const text = issue.line?.text;
 
 	const where = text

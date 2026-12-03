@@ -53,7 +53,7 @@ describe("getChatPrompt", () => {
 		const prompt = getChatPrompt(issue({ checks: ["result", "verb"], line }), "Analyst, Acme");
 
 		expect(prompt.split("\n")).toEqual([
-			"Help me improve my resume. What to fix: Show a measurable result; Start with a strong action verb.",
+			"Help me improve my resume. What to fix: Show a measurable result, Start with a strong action verb.",
 			`${getCheckText("result").why} ${getCheckText("verb").why}`,
 			`The line, from my "Analyst, Acme" entry: "${LINE}"`,
 			HONEST,
@@ -70,6 +70,18 @@ describe("getChatPrompt", () => {
 		expect(getChatPrompt(issue({ checks: ["job-keywords"], details: ["SQL", "Power BI"] }), undefined)).toContain(
 			"Details: SQL, Power BI.",
 		);
+	});
+
+	it("lists the problems the way the prompt's language does", () => {
+		i18n.loadAndActivate({ locale: "ar", messages: {} });
+		const prompt = getChatPrompt(
+			issue({ checks: ["result", "verb", "outcome"], details: ["SQL", "Power BI"] }),
+			undefined,
+		);
+		i18n.loadAndActivate({ locale: "en", messages: {} });
+
+		expect(prompt).toContain(`${getCheckText("result").title}، و${getCheckText("verb").title}، و`);
+		expect(prompt).toContain("SQL وPower BI");
 	});
 
 	it("quotes a line even when its entry cannot be named", () => {
