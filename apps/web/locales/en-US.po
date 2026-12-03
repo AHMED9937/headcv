@@ -4461,6 +4461,12 @@ msgstr "The AI couldn't apply the changes."
 msgid "The AI is updating your resume…"
 msgstr "The AI is updating your resume…"
 
+#. Error shown when every AI model is too busy to answer (resume import, ATS Score check)
+#: src/dialogs/resume/import.tsx
+#: src/features/resume/ats/ats-ai.ts
+msgid "The AI is very busy right now. Please try again in a minute."
+msgstr "The AI is very busy right now. Please try again in a minute."
+
 #. Error description when AI returns invalid resume analysis format
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "The AI returned an invalid analysis format. Please try again."

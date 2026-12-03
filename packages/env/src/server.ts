@@ -124,6 +124,8 @@ export const env = createEnv({
 		// Global AI Provider (managed via .env, not per-user)
 		AI_PROVIDER: z.string().min(1).optional(),
 		AI_MODEL: z.string().min(1).optional(),
+		// Another model of the same provider, asked once when AI_MODEL answers "busy".
+		AI_FALLBACK_MODEL: z.string().min(1).optional(),
 		AI_BASE_URL: z.string().min(1).optional(),
 		AI_API_KEY: z.string().min(1).optional(),
 

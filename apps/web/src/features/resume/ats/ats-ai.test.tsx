@@ -6,6 +6,7 @@ import type { AtsAi } from "./ats-ai";
 import { act, render, waitFor } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
+import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as engine from "@headcv/resume/ats";
 import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
@@ -210,6 +211,18 @@ describe("analyze", () => {
 
 		await waitFor(() =>
 			expect(mocks.toast).toHaveBeenCalledWith("Your resume could not be checked.", expect.anything()),
+		);
+	});
+
+	it("asks the user to wait a minute when the AI is too busy", async () => {
+		mocks.analyze.mockRejectedValue(new ORPCError("SERVICE_UNAVAILABLE"));
+		await renderAi(mocks.resume.data);
+		act(() => current.ai.analyze());
+
+		await waitFor(() =>
+			expect(mocks.toast).toHaveBeenCalledWith("Your resume could not be checked.", {
+				description: "The AI is very busy right now. Please try again in a minute.",
+			}),
 		);
 	});
 });

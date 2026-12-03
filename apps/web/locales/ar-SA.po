@@ -4466,6 +4466,12 @@ msgstr "لم يتمكن الذكاء الاصطناعي من تطبيق التغ
 msgid "The AI is updating your resume…"
 msgstr "الذكاء الاصطناعي يحدّث سيرتك الذاتية…"
 
+#. Error shown when every AI model is too busy to answer (resume import, ATS Score check)
+#: src/dialogs/resume/import.tsx
+#: src/features/resume/ats/ats-ai.ts
+msgid "The AI is very busy right now. Please try again in a minute."
+msgstr "الذكاء الاصطناعي مشغول جدًا الآن. يُرجى المحاولة مرة أخرى بعد دقيقة."
+
 #. Error description when AI returns invalid resume analysis format
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "The AI returned an invalid analysis format. Please try again."
