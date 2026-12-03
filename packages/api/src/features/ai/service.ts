@@ -77,7 +77,7 @@ type GetModelInput = {
 	apiKey: string;
 	baseURL?: string;
 	/** Another model of the same provider, asked once when `model` answers "busy". */
-	fallbackModel?: string;
+	fallbackModel?: string | undefined;
 };
 
 type LanguageModelV3 = Parameters<typeof wrapLanguageModel>[0]["model"];

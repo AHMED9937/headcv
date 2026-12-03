@@ -24,7 +24,7 @@ export type AiProviderResponse = {
 type EnvAiProvider = AiProviderResponse & {
 	apiKey: string;
 	/** Asked once when `model` answers "busy". Server-only, like the key. */
-	fallbackModel?: string;
+	fallbackModel?: string | undefined;
 };
 
 const ENV_PROVIDER_ID = "env";
@@ -37,7 +37,7 @@ function getEnvProviderConfig(): {
 	model: string;
 	baseURL: string | null;
 	apiKey: string;
-	fallbackModel?: string;
+	fallbackModel?: string | undefined;
 } | null {
 	const rawProvider = env.AI_PROVIDER?.trim();
 	const model = env.AI_MODEL?.trim();
