@@ -6,7 +6,18 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { streamToEventIterator } from "@orpc/server";
-import { convertToModelMessages, createGateway, generateText, Output, stepCountIs, streamText, tool } from "ai";
+import {
+	APICallError,
+	convertToModelMessages,
+	createGateway,
+	generateText,
+	Output,
+	RetryError,
+	stepCountIs,
+	streamText,
+	tool,
+	wrapLanguageModel,
+} from "ai";
 import { createOllama } from "ollama-ai-provider-v2";
 import { match } from "ts-pattern";
 import { z } from "zod";
@@ -65,12 +76,59 @@ type GetModelInput = {
 	model: string;
 	apiKey: string;
 	baseURL?: string;
+	/** Another model of the same provider, asked once when `model` answers "busy". */
+	fallbackModel?: string;
 };
+
+type LanguageModelV3 = Parameters<typeof wrapLanguageModel>[0]["model"];
 
 const MAX_AI_FILE_BYTES = 10 * 1024 * 1024; // 10MB
 const MAX_AI_FILE_BASE64_CHARS = Math.ceil((MAX_AI_FILE_BYTES * 4) / 3) + 4;
 
+/** Rate limited (429), overloaded (503, or 529 at Anthropic): another model may still answer. */
+const BUSY_STATUS_CODES = new Set([429, 503, 529]);
+
+/** True when the provider said it is too busy, also after the AI SDK gave up retrying. */
+export function isProviderBusyError(error: unknown): boolean {
+	if (RetryError.isInstance(error)) return isProviderBusyError(error.lastError);
+	return APICallError.isInstance(error) && BUSY_STATUS_CODES.has(error.statusCode ?? 0);
+}
+
+/**
+ * Builds `input.model`. With a `fallbackModel`, a call that `input.model` answers "busy" is sent once to the
+ * fallback; any other error is left to the caller, so a bad request is never paid for twice.
+ */
+function withFallback(input: GetModelInput, create: (model: string) => LanguageModelV3): LanguageModelV3 {
+	const primary = create(input.model);
+	const fallbackModel = input.fallbackModel?.trim();
+	if (!fallbackModel || fallbackModel === input.model) return primary;
+
+	const fallback = create(fallbackModel);
+	const orFallback = async <T>(call: () => PromiseLike<T>, retry: () => PromiseLike<T>): Promise<T> => {
+		try {
+			return await call();
+		} catch (error) {
+			if (!isProviderBusyError(error)) throw error;
+			console.warn("AI model busy, using the fallback model", { model: input.model, fallbackModel });
+			return await retry();
+		}
+	};
+
+	return wrapLanguageModel({
+		model: primary,
+		middleware: {
+			specificationVersion: "v3",
+			wrapGenerate: ({ doGenerate, params }) => orFallback(doGenerate, () => fallback.doGenerate(params)),
+			wrapStream: ({ doStream, params }) => orFallback(doStream, () => fallback.doStream(params)),
+		},
+	});
+}
+
 export function getModel(input: GetModelInput) {
+	return withFallback(input, (model) => createModel({ ...input, model }));
+}
+
+function createModel(input: GetModelInput) {
 	const { provider, model, apiKey } = input;
 	const baseURL = resolveAiBaseUrl(input);
 
@@ -98,7 +156,8 @@ export function getModel(input: GetModelInput) {
 export function getAgentModel(input: GetModelInput) {
 	if (!supportsProviderNativeWebSearch(input)) return getModel(input);
 
-	return createOpenAI({ apiKey: input.apiKey, baseURL: resolveAiBaseUrl(input) }).responses(input.model);
+	const openai = createOpenAI({ apiKey: input.apiKey, baseURL: resolveAiBaseUrl(input) });
+	return withFallback(input, (model) => openai.responses(model));
 }
 
 const aiCredentialsSchema = z.object({
@@ -106,6 +165,7 @@ const aiCredentialsSchema = z.object({
 	model: z.string().trim().min(1),
 	apiKey: z.string().trim().min(1),
 	baseURL: z.string().optional().default(""),
+	fallbackModel: z.string().optional(),
 });
 
 export const fileInputSchema = z.object({

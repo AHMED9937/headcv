@@ -159,6 +159,10 @@ export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 								comment: "Error shown when AI provider is unreachable during PDF/DOCX resume import",
 								message: "Could not reach the AI provider. Please try again.",
 							}),
+							SERVICE_UNAVAILABLE: t({
+								comment: "Error shown when every AI model is too busy to answer (resume import, ATS Score check)",
+								message: "The AI is very busy right now. Please try again in a minute.",
+							}),
 						},
 						fallback: t({
 							comment: "Fallback toast when importing a resume fails for an unknown reason",

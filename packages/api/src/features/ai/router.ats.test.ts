@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 	getById: vi.fn(),
 	provider: vi.fn(),
 	analyze: vi.fn(),
+	getModel: vi.fn(),
 }));
 vi.mock("../billing/service", () => ({
 	entitlementService: { hasPaidAccess: async () => mocks.paid, reserveAiChat: async () => true },
@@ -39,6 +40,10 @@ vi.mock("../ai-providers/service", () => ({ aiProvidersService: { getDefaultRunn
 vi.mock("./ats", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./ats")>()),
 	analyzeWithAi: mocks.analyze,
+}));
+vi.mock("./service", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./service")>()),
+	getModel: mocks.getModel,
 }));
 
 const { aiRouter } = await import("./router");
@@ -172,5 +177,29 @@ describe("analyzeResume", () => {
 		const { APICallError } = await import("ai");
 		mocks.analyze.mockRejectedValue(new APICallError({ message: "down", url: "u", requestBodyValues: {} }));
 		await expect(analyze()).rejects.toMatchObject({ code: "BAD_GATEWAY" });
+	});
+
+	it("says the AI is busy when every model stayed busy through the retries", async () => {
+		const { APICallError, RetryError } = await import("ai");
+		const busy = new APICallError({ message: "overloaded", url: "u", requestBodyValues: {}, statusCode: 503 });
+		mocks.analyze.mockRejectedValue(
+			new RetryError({ message: "Failed after 2 attempts", reason: "maxRetriesExceeded", errors: [busy, busy] }),
+		);
+		await expect(analyze()).rejects.toMatchObject({
+			code: "SERVICE_UNAVAILABLE",
+			message: "The AI is very busy right now. Please try again in a minute.",
+		});
+	});
+
+	it("hands the configured fallback model to the AI call", async () => {
+		mocks.provider.mockResolvedValue({
+			provider: "gemini",
+			model: "main",
+			apiKey: "k",
+			baseURL: null,
+			fallbackModel: "backup",
+		});
+		await analyze();
+		expect(mocks.getModel).toHaveBeenCalledWith(expect.objectContaining({ model: "main", fallbackModel: "backup" }));
 	});
 });

@@ -1109,6 +1109,7 @@ export const agentService = {
 						model: runnableProvider.model,
 						apiKey: runnableProvider.apiKey,
 						baseURL: runnableProvider.baseURL ?? "",
+						fallbackModel: runnableProvider.fallbackModel,
 					}),
 				});
 

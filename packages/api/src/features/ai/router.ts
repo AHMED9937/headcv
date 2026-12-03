@@ -15,7 +15,7 @@ import { aiProvidersService } from "../ai-providers/service";
 import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
 import { resumeService } from "../resume/service";
 import { analyzeWithAi, needsAi, planAnalysis, summarizeForApi } from "./ats";
-import { aiService, fileInputSchema, getModel } from "./service";
+import { aiService, fileInputSchema, getModel, isProviderBusyError } from "./service";
 
 function isInvalidAiBaseUrlError(error: unknown): boolean {
 	return error instanceof Error && error.message === "INVALID_AI_BASE_URL";
@@ -25,7 +25,10 @@ function isAiProviderGatewayError(error: unknown): boolean {
 	return error instanceof AISDKError;
 }
 
-function throwAiProviderGatewayError(): never {
+const AI_BUSY_MESSAGE = "The AI is very busy right now. Please try again in a minute.";
+
+function throwAiProviderGatewayError(error: unknown): never {
+	if (isProviderBusyError(error)) throw new ORPCError("SERVICE_UNAVAILABLE", { message: AI_BUSY_MESSAGE });
 	throw new ORPCError("BAD_GATEWAY", { message: "Could not reach the AI provider." });
 }
 
@@ -70,6 +73,7 @@ export const aiRouter = {
 		.use(aiRequestRateLimit)
 		.errors({
 			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
 			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
 			UPGRADE_REQUIRED: { message: RESUME_LIMIT_MESSAGE, status: 403 },
 		})
@@ -85,11 +89,12 @@ export const aiRouter = {
 					model: provider.model,
 					apiKey: provider.apiKey,
 					baseURL: provider.baseURL ?? "",
+					fallbackModel: provider.fallbackModel,
 					file: input.file,
 				});
 			} catch (error) {
 				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
 				if (error instanceof ZodError) throwResumeStructureError(error);
 				throw error;
 			}
@@ -119,6 +124,7 @@ export const aiRouter = {
 		.use(aiRequestRateLimit)
 		.errors({
 			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
 			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
 			UPGRADE_REQUIRED: { message: RESUME_LIMIT_MESSAGE, status: 403 },
 		})
@@ -134,12 +140,13 @@ export const aiRouter = {
 					model: provider.model,
 					apiKey: provider.apiKey,
 					baseURL: provider.baseURL ?? "",
+					fallbackModel: provider.fallbackModel,
 					mediaType: input.mediaType,
 					file: input.file,
 				});
 			} catch (error) {
 				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
 				if (error instanceof ZodError) throwResumeStructureError(error);
 				throw error;
 			}
@@ -185,13 +192,14 @@ export const aiRouter = {
 					model: provider.model,
 					apiKey: provider.apiKey,
 					baseURL: provider.baseURL ?? "",
+					fallbackModel: provider.fallbackModel,
 					messages: input.messages,
 					resumeData: resume.data,
 					resumeUpdatedAt: resume.updatedAt,
 				});
 			} catch (error) {
 				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
 				throw error;
 			}
 		}),
@@ -219,6 +227,7 @@ export const aiRouter = {
 		.output(storedResumeAnalysisSchema)
 		.errors({
 			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
 			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
 			UPGRADE_REQUIRED: { message: ATS_SCORE_PAID_MESSAGE, status: 403 },
 		})
@@ -257,7 +266,7 @@ export const aiRouter = {
 				});
 			} catch (error) {
 				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
 				if (error instanceof ZodError) {
 					throw new ORPCError("BAD_REQUEST", {
 						message: "Invalid resume analysis structure",

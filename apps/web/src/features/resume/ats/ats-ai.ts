@@ -49,6 +49,7 @@ const aiErrorMessage = (error: unknown) =>
 	getOrpcErrorMessage(error, {
 		byCode: {
 			BAD_GATEWAY: t`Could not reach the AI provider. Please try again.`,
+			SERVICE_UNAVAILABLE: t`The AI is very busy right now. Please try again in a minute.`,
 			BAD_REQUEST: t`The AI returned an invalid answer. Please try again.`,
 			TOO_MANY_REQUESTS: t`Too many requests. Please wait a moment and try again.`,
 		},

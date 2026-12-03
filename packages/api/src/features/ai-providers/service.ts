@@ -23,6 +23,8 @@ export type AiProviderResponse = {
 
 type EnvAiProvider = AiProviderResponse & {
 	apiKey: string;
+	/** Asked once when `model` answers "busy". Server-only, like the key. */
+	fallbackModel?: string;
 };
 
 const ENV_PROVIDER_ID = "env";
@@ -35,6 +37,7 @@ function getEnvProviderConfig(): {
 	model: string;
 	baseURL: string | null;
 	apiKey: string;
+	fallbackModel?: string;
 } | null {
 	const rawProvider = env.AI_PROVIDER?.trim();
 	const model = env.AI_MODEL?.trim();
@@ -49,7 +52,7 @@ function getEnvProviderConfig(): {
 	const apiKey = rawApiKey ?? "";
 	const baseURL = env.AI_BASE_URL?.trim() ? resolveAiBaseUrl({ provider, baseURL: env.AI_BASE_URL.trim() }) : null;
 
-	return { provider, model, baseURL, apiKey };
+	return { provider, model, baseURL, apiKey, fallbackModel: env.AI_FALLBACK_MODEL?.trim() || undefined };
 }
 
 function buildEnvProviderResponse(): AiProviderResponse | null {
@@ -94,6 +97,7 @@ function getEnvProvider(): EnvAiProvider {
 	return {
 		...response,
 		apiKey: config.apiKey,
+		fallbackModel: config.fallbackModel,
 	};
 }
 
