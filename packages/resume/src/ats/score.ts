@@ -1,7 +1,9 @@
 import type { AtsAnalysis } from "@headcv/schema/resume/analysis";
-import type { ResumeData, SectionItem } from "@headcv/schema/resume/data";
+import type { ResumeData, SectionItem, SectionType } from "@headcv/schema/resume/data";
+import type { Span } from "./history";
 import type { AtsEntry, AtsLine, AtsTarget } from "./lines";
 import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
+import { byRecency, countMonths, getSpan, isNewestFirst, monthOf } from "./history";
 import { getTargetKey, htmlToText, isAchievementSection, listEntries, listEntryLines, listLines } from "./lines";
 import {
 	countWords,
@@ -44,6 +46,12 @@ export const ATS_CHECKS = {
 	"entry-lines": { category: "structure", weight: 3 },
 	"entry-bullets": { category: "structure", weight: 2 },
 	placeholder: { category: "structure", weight: 6 },
+	// What recruiters at large employers ask for: newest job first, a few results per job, headings an applicant
+	// tracking system knows, and projects when work experience is short.
+	"newest-first": { category: "structure", weight: 2 },
+	"bullet-count": { category: "structure", weight: 2 },
+	headings: { category: "structure", weight: 1 },
+	projects: { category: "structure", weight: 2 },
 	"no-lines": { category: "measurable", weight: 10 },
 	// "Accomplished X, as measured by Y, by doing Z": result is Y (the rules), outcome is X and method is Z (the AI).
 	result: { category: "measurable", weight: 6 },
@@ -58,6 +66,7 @@ export const ATS_CHECKS = {
 	"skills-evidence": { category: "keywords", weight: 4 },
 	"headline-match": { category: "keywords", weight: 2 },
 	filler: { category: "keywords", weight: 2 },
+	"skills-focus": { category: "keywords", weight: 1 },
 } as const satisfies Record<string, { category: AtsCategory; weight: number }>;
 
 export type AtsCheck = keyof typeof ATS_CHECKS;
@@ -89,6 +98,49 @@ export type AtsReport = {
 export const RESULT_TARGET = 0.6;
 
 const MIN_SKILLS = 5;
+/** Past this many, a skills list reads as everything rather than what matters. */
+const MAX_SKILLS = 20;
+/** Recent jobs show 3 to 6 results; older ones need fewer. */
+const RECENT_JOBS = 2;
+const BULLETS = { recentMin: 3, max: 6, olderMax: 4 };
+/** Below two years of work, projects carry the weight that jobs cannot yet. */
+const EARLY_CAREER_MONTHS = 24;
+
+// English heading words match whole (plural or not), so "Where I worked" is not "Work"; Arabic stems match inside
+// a word, which carries its article and endings ("الخبرات").
+const heading = (english: string[], arabic: string[]) =>
+	new RegExp(String.raw`(?<!\p{L})(?:${english.join("|")})(?:s|es)?(?!\p{L})|${arabic.join("|")}`, "iu");
+
+/** Headings an applicant tracking system recognises for each section, in English and Arabic. */
+const STANDARD_HEADINGS = {
+	summary: heading(
+		["summary", "profile", "about me", "about", "objective", "overview"],
+		["ملخ", "نبذ", "تعريف", "عني"],
+	),
+	experience: heading(
+		["experience", "employment", "work", "work history", "career", "job"],
+		["خبر", "عمل", "وظ", "مهني"],
+	),
+	education: heading(
+		["education", "academic", "qualification", "studies", "degree"],
+		["تعليم", "دراس", "مؤهل", "أكاديم"],
+	),
+	projects: heading(["project", "portfolio"], ["مشروع", "مشاريع", "أعمال"]),
+	skills: heading(
+		["skill", "competenc(?:y|ie)", "expertise", "technolog(?:y|ie)", "tool", "tech stack"],
+		["مهار", "كفاء", "أدوات", "تقني"],
+	),
+	languages: heading(["language"], ["لغ"]),
+	interests: heading(["interest", "hobb(?:y|ie)", "activit(?:y|ie)"], ["اهتمام", "هواي", "أنشط"]),
+	awards: heading(["award", "honou?r", "achievement", "recognition"], ["جائز", "جوائز", "تكريم", "إنجاز"]),
+	certifications: heading(
+		["certification", "certificate", "licen[cs]e", "credential", "course", "training"],
+		["شهاد", "ترخيص", "دورات", "تدريب"],
+	),
+	publications: heading(["publication", "research", "paper", "article"], ["نشر", "منشور", "بحث", "أبحاث", "مقال"]),
+	volunteer: heading(["volunteer", "volunteering", "community", "community service"], ["تطوع", "مجتمع"]),
+	references: heading(["reference", "referee"], ["مرجع", "مراجع", "توصي", "معرف"]),
+} satisfies Record<SectionType | "summary", RegExp>;
 const SKILL_EVIDENCE_TARGET = 0.5;
 const LINE_WORDS = { min: 5, max: 38 };
 const SUMMARY_WORDS = { min: 20, max: 110 };
@@ -155,6 +207,10 @@ const entryStrings = ({ item }: AtsEntry): string[] =>
 		}),
 	);
 
+/** A single paragraph long enough to need splitting into bullets. */
+const isWallOfText = (lines: AtsLine[]) =>
+	lines.length === 1 && !lines[0]?.isListItem && (countWords(lines[0]?.text ?? "") ?? 0) > WALL_OF_TEXT_WORDS;
+
 function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 	const { basics, summary } = data;
 	const units: Unit[] = [];
@@ -180,6 +236,18 @@ function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 	if (summaryText) add("summary-length", within(countWords(summaryText), SUMMARY_WORDS), summaryTarget);
 	addPlaceholder([summaryText], summaryTarget);
 
+	// Only a renamed section is looked at; the default heading is always a standard one.
+	if (summaryText && hasText(summary.title)) {
+		add("headings", STANDARD_HEADINGS.summary.test(summary.title), summaryTarget, [summary.title.trim()]);
+	}
+	for (const [section, value] of Object.entries(data.sections) as [
+		SectionType,
+		ResumeData["sections"][SectionType],
+	][]) {
+		if (value.hidden || !hasText(value.title) || !value.items.some(({ hidden }) => !hidden)) continue;
+		add("headings", STANDARD_HEADINGS[section].test(value.title), { section }, [value.title.trim()]);
+	}
+
 	const history = entries.some(({ section }) => section === "experience" || section === "education");
 	add("history", history, { section: "experience" });
 
@@ -198,14 +266,62 @@ function structureUnits(data: ResumeData, entries: AtsEntry[]): Unit[] {
 		}
 		if (isAchievementSection(section)) {
 			const lines = listEntryLines(entry);
-			const [only] = lines;
 			add("entry-lines", lines.length > 0, target);
-			if (only) {
-				const isWall = lines.length === 1 && !only.isListItem && (countWords(only.text) ?? 0) > WALL_OF_TEXT_WORDS;
-				add("entry-bullets", !isWall, target);
-			}
+			if (lines.length > 0) add("entry-bullets", !isWallOfText(lines), target);
 		}
 		addPlaceholder(entryStrings(entry), target);
+	}
+
+	return units;
+}
+
+/** Checks on the work history as a whole: its order, how much each job says, and what fills a short one. */
+function historyUnits(entries: AtsEntry[], now: number): Unit[] {
+	const units: Unit[] = [];
+	const add = (check: AtsCheck, passed: boolean, target: AtsTarget) =>
+		units.push({ check, passed: Number(passed), issue: { id: `${check}:${getTargetKey(target)}`, target } });
+
+	const jobs = entries.filter(({ section }) => section === "experience");
+	const spans = new Map(jobs.map((job) => [job, getSpan(job, now)]));
+
+	// Newest first, in each list of jobs: the built-in one and every custom experience section.
+	const lists = new Map<string | undefined, Span[]>();
+	for (const job of jobs) {
+		const span = spans.get(job);
+		if (span) lists.set(job.target.customSectionId, [...(lists.get(job.target.customSectionId) ?? []), span]);
+	}
+	for (const [customSectionId, list] of lists) {
+		if (list.length > 1)
+			add("newest-first", isNewestFirst(list), {
+				section: "experience",
+				...(customSectionId ? { customSectionId } : {}),
+			});
+	}
+
+	// Jobs without dates count as the oldest; "entry-dates" already asks for them.
+	const ranked = [...jobs].sort((left, right) => {
+		const [a, b] = [spans.get(left), spans.get(right)];
+		return a && b ? byRecency(a, b) : a ? -1 : b ? 1 : 0;
+	});
+	ranked.forEach((job, rank) => {
+		const lines = listEntryLines(job);
+		// No description, or one paragraph to split, is already its own issue.
+		if (lines.length === 0 || isWallOfText(lines)) return;
+		const passed =
+			rank < RECENT_JOBS
+				? lines.length >= BULLETS.recentMin && lines.length <= BULLETS.max
+				: lines.length <= BULLETS.olderMax;
+		add("bullet-count", passed, job.target);
+	});
+
+	// Only when every job is dated, so the months are known.
+	const known = [...spans.values()];
+	if (known.every((span) => span !== null) && countMonths(known as Span[]) < EARLY_CAREER_MONTHS) {
+		add(
+			"projects",
+			entries.some(({ section }) => section === "projects"),
+			{ section: "projects" },
+		);
 	}
 
 	return units;
@@ -292,6 +408,7 @@ function keywordUnits(
 	const experience = [...lines.map(({ text }) => text), ...positions].join("\n");
 
 	add("skills", Math.min(1, skills.length / MIN_SKILLS), { section: "skills" });
+	if (skills.length > 0) add("skills-focus", Number(skills.length <= MAX_SKILLS), { section: "skills" });
 	if (skills.length > 0) {
 		const unproven = skills.filter((skill) => !includesTerm(experience, skill));
 		const proven = (skills.length - unproven.length) / Math.ceil(skills.length * SKILL_EVIDENCE_TARGET);
@@ -320,14 +437,20 @@ function keywordUnits(
 }
 
 /**
- * Scores a resume. Pure and deterministic: the same resume and the same saved AI verdicts always
- * give the same report. AI only ever answers yes/no questions about single lines; the numbers come from here.
+ * Scores a resume. Pure and deterministic: the same resume, saved AI verdicts and month always give the same
+ * report (the month only matters for a job still held). AI only ever answers yes/no questions about single lines;
+ * the numbers come from here.
  */
-export function scoreResume(data: ResumeData, ai?: AtsAnalysis | null): AtsReport {
+export function scoreResume(data: ResumeData, ai?: AtsAnalysis | null, now: Date = new Date()): AtsReport {
 	const entries = listEntries(data);
 	const lines = listJudgedLines(data);
 	const { units: keywordChecks, keywords } = keywordUnits(data, entries, lines, ai);
-	const units = [...structureUnits(data, entries), ...lineUnits(lines, ai), ...keywordChecks];
+	const units = [
+		...structureUnits(data, entries),
+		...historyUnits(entries, monthOf(now)),
+		...lineUnits(lines, ai),
+		...keywordChecks,
+	];
 
 	const looked = new Map<AtsCheck, { places: number; failed: number }>();
 	for (const { check, passed } of units) {
