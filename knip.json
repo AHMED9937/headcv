@@ -59,7 +59,7 @@
 			"entry": ["*.mjs"]
 		},
 		"packages/api": {
-			"entry": ["scripts/*.mjs"]
+			"entry": ["scripts/*.mjs", "vitest.eval.config.ts", "src/**/*.eval.ts"]
 		}
 	},
 	"ignoreDependencies": ["@headcv/config", "npm-check-updates"]
