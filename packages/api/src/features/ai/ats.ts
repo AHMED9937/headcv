@@ -82,7 +82,7 @@ const isKeywordLength = (text: string) => text.length >= 2 && text.length <= KEY
  * Keeps only what can be trusted: terms from the post written as the post writes them, and other names that are
  * not themselves another term (if the post asks for both Java and JavaScript, "Java" is no other name for either).
  */
-export function cleanRequirements(
+function cleanRequirements(
 	raw: z.infer<typeof analysisOutputSchema>["keywords"],
 	jobDescription: string,
 ): AtsRequirement[] {
