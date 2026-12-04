@@ -80,10 +80,15 @@ export const isLabelLine = (text: string) => LABEL_LINE.test(text);
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Whole-term, case-insensitive search that also works for "C++", "C#", ".NET" and simple plurals. */
-export function includesTerm(text: string, term: string): boolean {
+/**
+ * Whole-term, case-insensitive search that also works for "C++", "C#", ".NET" and simple plurals. Returns the term
+ * as the text writes it ("PostgreSQL" for "postgresql"), without a plural ending, or null when it is not there.
+ */
+export function matchTerm(text: string, term: string): string | null {
 	const needle = normalizeText(term);
-	if (!needle) return false;
+	if (!needle) return null;
 	const pattern = escapeRegExp(needle).replace(/ /g, "\\s+");
-	return new RegExp(`(?<![\\p{L}\\p{Nd}])${pattern}(?:e?s)?(?![\\p{L}\\p{Nd}+#])`, "iu").test(text);
+	return new RegExp(`(?<![\\p{L}\\p{Nd}])(${pattern})(?:e?s)?(?![\\p{L}\\p{Nd}+#])`, "iu").exec(text)?.[1] ?? null;
 }
+
+export const includesTerm = (text: string, term: string): boolean => matchTerm(text, term) !== null;

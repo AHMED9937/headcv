@@ -36,6 +36,14 @@ export const atsLineProblemSchema = z.enum(["verb", "outcome", "method", "langua
 const isLineProblem = (problem: string): problem is z.infer<typeof atsLineProblemSchema> =>
 	atsLineProblemSchema.safeParse(problem).success;
 
+/** One thing a job asks for. `aliases` are other names for the same thing ("JS" for "JavaScript"). */
+export const atsRequirementSchema = z.object({
+	term: z.string(),
+	aliases: z.array(z.string()),
+	/** False when the post only prefers it ("a plus", "nice to have"). */
+	required: z.boolean(),
+});
+
 /** The AI's verdicts behind the ATS score, saved so an unchanged line is never sent to the AI again. */
 export const atsAnalysisSchema = z.object({
 	/** Absent on analyses saved before version 2. */
@@ -50,7 +58,17 @@ export const atsAnalysisSchema = z.object({
 		z.object({ problems: z.array(z.string()).transform((problems) => problems.filter(isLineProblem)) }),
 	),
 	/** `source` fingerprints the job description (or headline) the terms came from. */
-	keywords: z.object({ source: z.string(), fromJob: z.boolean(), terms: z.array(z.string()) }).nullable(),
+	keywords: z
+		.object({
+			source: z.string(),
+			fromJob: z.boolean(),
+			terms: z.array(z.string()),
+			/** What the job asks for, with other names for each. Absent on analyses saved before it existed. */
+			requirements: z.array(atsRequirementSchema).optional(),
+			/** The job title the post is hiring for, when there is a post and it names one. */
+			title: z.string().nullable().optional(),
+		})
+		.nullable(),
 	jobDescription: z.string(),
 });
 
@@ -71,3 +89,5 @@ export type StoredResumeAnalysis = z.infer<typeof storedResumeAnalysisSchema>;
 export type AtsLineProblem = z.infer<typeof atsLineProblemSchema>;
 
 export type AtsAnalysis = z.infer<typeof atsAnalysisSchema>;
+
+export type AtsRequirement = z.infer<typeof atsRequirementSchema>;

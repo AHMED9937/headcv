@@ -137,7 +137,9 @@ describe("analyzeResume", () => {
 
 	it("makes no AI call and writes nothing when nothing changed", async () => {
 		const { getKeywordSource } = await import("@headcv/resume/ats");
-		mocks.saved = savedAnalysis({ keywords: { source: getKeywordSource(data, ""), fromJob: false, terms: [] } });
+		mocks.saved = savedAnalysis({
+			keywords: { source: getKeywordSource(data, ""), fromJob: false, terms: [], requirements: [] },
+		});
 
 		await expect(analyze()).resolves.toEqual(mocks.saved);
 		expect(mocks.provider).not.toHaveBeenCalled();

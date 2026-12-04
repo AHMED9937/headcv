@@ -8,6 +8,7 @@ import {
 	hasWeakOpener,
 	includesTerm,
 	isLabelLine,
+	matchTerm,
 } from "./text";
 
 describe("hasMeasurableResult", () => {
@@ -107,6 +108,19 @@ describe("includesTerm", () => {
 
 	it("treats special characters in a term as plain text", () => {
 		expect(() => includesTerm("a(b", "(b[")).not.toThrow();
+	});
+});
+
+describe("matchTerm", () => {
+	it("gives the term as the text writes it, without a plural ending", () => {
+		expect(matchTerm("Experience with PostgreSQL and REST APIs", "postgresql")).toBe("PostgreSQL");
+		expect(matchTerm("Experience with PostgreSQL and REST APIs", "rest   api")).toBe("REST API");
+		expect(matchTerm("خبرة في إدارة المشاريع", "إدارة المشاريع")).toBe("إدارة المشاريع");
+	});
+
+	it("gives nothing for a term the text does not contain", () => {
+		expect(matchTerm("Used JavaScript daily", "Java")).toBeNull();
+		expect(matchTerm("anything", "  ")).toBeNull();
 	});
 });
 

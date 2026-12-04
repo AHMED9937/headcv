@@ -1,5 +1,6 @@
 import type { AtsAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData } from "@headcv/schema/resume/data";
+import type { AtsCheck } from "./score";
 import { describe, expect, it } from "vitest";
 import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { defaultResumeData } from "@headcv/schema/resume/default";
@@ -503,6 +504,90 @@ describe("target keywords", () => {
 		data.basics.headline = "Software Engineer, Payments";
 
 		expect(scoreResume(data, ai).keywords).toEqual({ fromJob: true, found: ["React"], missing: [] });
+	});
+});
+
+describe("matching a job post", () => {
+	const POST = "We are hiring.";
+	const need = (term: string, required = true, aliases: string[] = []) => ({ term, required, aliases });
+	const withPost = (data: ResumeData, requirements: ReturnType<typeof need>[], title: string | null = null) =>
+		analysis({
+			jobDescription: POST,
+			keywords: {
+				source: getKeywordSource(data, POST),
+				fromJob: true,
+				terms: requirements.map(({ term }) => term),
+				requirements,
+				title,
+			},
+		});
+	const issueOf = (data: ResumeData, ai: AtsAnalysis, check: AtsCheck) =>
+		scoreResume(data, ai).issues.find(({ checks }) => checks.includes(check));
+
+	it("costs twice as much for a missing required skill as for a nice-to-have one", () => {
+		const data = strongResume();
+		const ai = withPost(data, [need("Kubernetes"), need("TypeScript"), need("Terraform", false), need("Kafka", false)]);
+
+		const required = issueOf(data, ai, "required-keywords");
+		const preferred = issueOf(data, ai, "preferred-keywords");
+		expect(required).toMatchObject({ details: ["Kubernetes"] });
+		expect(preferred).toMatchObject({ details: ["Terraform", "Kafka"] });
+		// One required skill missing costs exactly what two nice-to-have ones cost.
+		expect(required?.points).toBeCloseTo(preferred?.points ?? 0, 6);
+		expect(checksOf(data, ai)).not.toContain("job-keywords");
+	});
+
+	it("keeps the whole post worth what the one keyword list was worth", () => {
+		const data = strongResume();
+		const asOneList = analysis({
+			jobDescription: POST,
+			keywords: { source: getKeywordSource(data, POST), fromJob: true, terms: ["Kubernetes", "Terraform"] },
+		});
+		const split = withPost(data, [need("Kubernetes"), need("Terraform", false)]);
+
+		expect(scoreResume(data, split).overall).toBe(scoreResume(data, asOneList).overall);
+	});
+
+	it("counts a skill written under another name, and suggests the post's word", () => {
+		const data = strongResume();
+		const ai = withPost(data, [need("Node.js", true, ["Node"]), need("TypeScript")]);
+
+		expect(scoreResume(data, ai).keywords).toEqual({ fromJob: true, found: ["Node.js", "TypeScript"], missing: [] });
+		expect(issueOf(data, ai, "required-keywords")).toBeUndefined();
+		expect(issueOf(data, ai, "exact-wording")).toMatchObject({
+			details: ["Node → Node.js"],
+			target: { section: "skills" },
+		});
+	});
+
+	it("asks for the post's job title in the headline or a job title held, in any word order", () => {
+		const data = strongResume();
+		const ai = withPost(data, [need("TypeScript")], "Backend Engineer");
+
+		expect(issueOf(data, ai, "job-title")).toMatchObject({
+			details: ["Backend Engineer"],
+			target: { section: "basics" },
+		});
+		editJob(data, { position: "Engineer, Backend" });
+		expect(issueOf(data, ai, "job-title")).toBeUndefined();
+	});
+
+	it("checks no wording or job title without a post", () => {
+		const data = strongResume();
+		const ai = analysis({
+			keywords: {
+				source: getKeywordSource(data, ""),
+				fromJob: false,
+				terms: ["Node.js", "Kubernetes"],
+				requirements: [need("Node.js", true, ["Node"]), need("Kubernetes")],
+				title: "Backend Engineer",
+			},
+		});
+
+		expect(issueOf(data, ai, "job-keywords")).toMatchObject({ details: ["Kubernetes"] });
+		const checks = checksOf(data, ai);
+		for (const check of ["exact-wording", "job-title", "required-keywords"] as const)
+			expect(checks).not.toContain(check);
 	});
 });
 
