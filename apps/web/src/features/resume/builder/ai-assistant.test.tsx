@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 	navigate: vi.fn(),
 	search: {} as { mode?: string },
 	action: null as unknown,
+	discard: vi.fn(),
 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate, useSearch: () => mocks.search }));
@@ -22,8 +23,13 @@ vi.mock("./draft", () => ({
 	refreshResumeFromServer: mocks.refresh,
 }));
 vi.mock("@/libs/orpc/client", () => ({
+	client: { agent: { threads: { discard: mocks.discard } } },
 	orpc: {
 		agent: {
+			threads: {
+				get: { queryKey: ({ input }: { input: { id: string } }) => ["thread", input.id] },
+				list: { queryKey: () => ["threads"] },
+			},
 			actions: {
 				latestByResume: {
 					queryKey: () => ["action"],
@@ -47,6 +53,19 @@ function Controls() {
 			<p>{context.reviewData?.sections.experience.items[0]?.description}</p>
 			<p>{context.open ? "Chat open" : "Chat closed"}</p>
 			<p>{context.draft}</p>
+			<p>{`thread ${context.view === "chat" ? context.threadId : "none"}`}</p>
+			<button type="button" onClick={() => context.openChat(undefined, "thread-x")}>
+				Open chat x
+			</button>
+			<button type="button" onClick={() => context.selectThread("thread-y")}>
+				Open chat y
+			</button>
+			<button type="button" onClick={context.backToThreads}>
+				Back to chats
+			</button>
+			<button type="button" onClick={context.close}>
+				Close
+			</button>
 			<button type="button" onClick={() => context.editWithAI("summary")}>
 				Edit with AI
 			</button>
@@ -71,6 +90,7 @@ beforeEach(() => {
 	mocks.search = {};
 	mocks.refresh.mockResolvedValue(undefined);
 	mocks.keep.mockResolvedValue({ status: "accepted" });
+	mocks.discard.mockResolvedValue({ discarded: true });
 	mocks.action = {
 		id: "action-1",
 		threadId: "thread-1",
@@ -218,5 +238,58 @@ describe("AI review provider", () => {
 		await screen.findByText("Chat open");
 		expect(mocks.confirm).not.toHaveBeenCalled();
 		expect(screen.getByText("Fix this line")).toBeInTheDocument();
+	});
+});
+
+describe("leaving a chat", () => {
+	/** A provider with no pending AI update, and chat x loaded with `messages`. */
+	function renderWithChat(messages: unknown[]) {
+		mocks.action = null;
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		queryClient.setQueryData(["thread", "thread-x"], { messages, isReadOnly: false });
+		queryClient.setQueryData(["threads"], [{ id: "thread-x" }, { id: "thread-y" }]);
+		render(
+			<QueryClientProvider client={queryClient}>
+				<AiAssistantProvider resumeId="resume-1">
+					<Controls />
+				</AiAssistantProvider>
+			</QueryClientProvider>,
+		);
+		return queryClient;
+	}
+
+	it.each([
+		"Close",
+		"Back to chats",
+		"Open chat y",
+	])("deletes a chat the user leaves (%s) without writing anything", async (leave) => {
+		const queryClient = renderWithChat([]);
+		await userEvent.click(screen.getByText("Open chat x"));
+		await screen.findByText("thread thread-x");
+
+		await userEvent.click(screen.getByText(leave));
+
+		await waitFor(() => expect(mocks.discard).toHaveBeenCalledWith({ id: "thread-x" }));
+		expect(mocks.discard).toHaveBeenCalledOnce();
+		// Gone from the list straight away, so Edit with AI cannot reopen it while it is being deleted.
+		expect(queryClient.getQueryData(["threads"])).toEqual([{ id: "thread-y" }]);
+	});
+
+	it("keeps a chat the user wrote in", async () => {
+		renderWithChat([{ id: "message-1" }]);
+		await userEvent.click(screen.getByText("Open chat x"));
+		await userEvent.click(screen.getByText("Close"));
+
+		expect(mocks.discard).not.toHaveBeenCalled();
+	});
+
+	it("puts Edit with AI into the chat that is open, and leaves nothing to delete", async () => {
+		renderWithChat([]);
+		await userEvent.click(screen.getByText("Open chat x"));
+		await userEvent.click(screen.getByText("Ask AI"));
+
+		expect(await screen.findByText("Fix this line")).toBeInTheDocument();
+		expect(screen.getByText("thread thread-x")).toBeInTheDocument();
+		expect(mocks.discard).not.toHaveBeenCalled();
 	});
 });

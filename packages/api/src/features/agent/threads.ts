@@ -90,6 +90,27 @@ export const threadsRouter = {
 			}
 		}),
 
+	discard: protectedProcedure
+		.route({
+			method: "POST",
+			path: "/agent/threads/{id}/discard",
+			tags: ["Agent"],
+			operationId: "discardEmptyAgentThread",
+			summary: "Delete an agent thread nobody wrote in",
+			description:
+				"Deletes the thread only while it has no messages and no run in progress, so leaving an empty chat leaves nothing behind. A thread with messages is kept and the response says so.",
+		})
+		.input(z.object({ id: z.string() }))
+		.output(z.object({ discarded: z.boolean() }))
+		.handler(async ({ context, input }) => {
+			try {
+				return await agentService.threads.discard({ id: input.id, userId: context.user.id });
+			} catch (error) {
+				if (isAgentEnvironmentUnavailable(error)) throwUnavailable();
+				throw error;
+			}
+		}),
+
 	delete: protectedProcedure
 		.route({
 			method: "DELETE",

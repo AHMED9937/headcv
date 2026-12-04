@@ -5,14 +5,14 @@ import type { BuilderSearch } from "@/routes/builder/$resumeId/-components/works
 import { t } from "@lingui/core/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { normalizeResumeData } from "@headcv/resume/normalize";
 import { applyResumePatches } from "@headcv/resume/patch";
 import { getStepForSection } from "@/features/builder/steps";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getAgentErrorMessage } from "@/libs/error-message";
-import { orpc } from "@/libs/orpc/client";
+import { client, orpc } from "@/libs/orpc/client";
 import { getSectionTitle, leftSidebarSections } from "@/libs/resume/section";
 import { getEditorTab } from "@/routes/builder/$resumeId/-components/workspace-search";
 import { getAffectedPreviewSectionIds, getAffectedSections, getSectionReviewGroups } from "./ai-changes";
@@ -63,6 +63,46 @@ export function useAiAssistant() {
 	const context = useContext(AiAssistantContext);
 	if (!context) throw new Error("useAiAssistant must be used within an AiAssistantProvider");
 	return context;
+}
+
+/**
+ * Deletes a chat when the user leaves it without having written anything, so opening the assistant never
+ * leaves empty chats behind. The server deletes it only if it is still empty when the request arrives.
+ */
+function useDiscardEmptyChat(openThreadId: string | null) {
+	const queryClient = useQueryClient();
+	const lastThreadIdRef = useRef<string | null>(null);
+
+	const discardIfEmpty = useCallback(
+		(id: string) => {
+			const chat = queryClient.getQueryData(orpc.agent.threads.get.queryKey({ input: { id } }));
+			if (!chat || chat.isReadOnly || chat.messages.length > 0) return;
+
+			// Out of the list at once, so the next "Edit with AI" cannot pick the chat being deleted.
+			const listKey = orpc.agent.threads.list.queryKey();
+			queryClient.setQueryData(listKey, (threads) => threads?.filter((thread) => thread.id !== id));
+			void client.agent.threads
+				.discard({ id })
+				.catch(() => {})
+				.finally(() => queryClient.invalidateQueries({ queryKey: listKey }));
+		},
+		[queryClient],
+	);
+
+	// Leaving is any change of the open chat: closing, going back to the list, or opening another chat.
+	useEffect(() => {
+		const left = lastThreadIdRef.current;
+		lastThreadIdRef.current = openThreadId;
+		if (left && left !== openThreadId) discardIfEmpty(left);
+	}, [openThreadId, discardIfEmpty]);
+
+	// Leaving the builder with the chat still open.
+	useEffect(
+		() => () => {
+			if (lastThreadIdRef.current) discardIfEmpty(lastThreadIdRef.current);
+		},
+		[discardIfEmpty],
+	);
 }
 
 export function AiAssistantProvider({ children, resumeId }: { children: React.ReactNode; resumeId: string }) {
@@ -184,13 +224,15 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	}, []);
 	const openChat = useCallback(
 		(nextDraft?: string, preferredThreadId?: string) => {
-			const nextThreadId = preferredThreadId ?? action?.threadId ?? null;
+			// A chat that is already open gets the request; otherwise the thread list picks the latest chat.
+			const openThreadId = open && view === "chat" ? threadId : null;
+			const nextThreadId = preferredThreadId ?? action?.threadId ?? openThreadId;
 			setDraft(nextDraft);
 			setThreadId(nextThreadId);
 			setView(nextThreadId ? "chat" : "threads");
 			setOpen(true);
 		},
-		[action?.threadId],
+		[action?.threadId, open, view, threadId],
 	);
 	const selectThread = useCallback((nextThreadId: string) => {
 		setThreadId(nextThreadId);
@@ -202,6 +244,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 		setView("threads");
 	}, []);
 	const close = useCallback(() => setOpen(false), []);
+	useDiscardEmptyChat(open && view === "chat" ? threadId : null);
 	const focusChanges = useCallback(() => {
 		const firstChangedSection = visibleChangedPreviewSectionIds[0];
 		void navigate({

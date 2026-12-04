@@ -38,11 +38,12 @@ export function AiAssistantPanel() {
 	if (!open) return null;
 
 	return (
+		// z-50 like menus and dialogs: they portal after the panel, so its thread menu and confirmations show on top.
 		<section
 			role="dialog"
 			aria-modal="false"
 			aria-labelledby="builder-ai-assistant-title"
-			className="fixed end-3 bottom-20 z-60 flex h-[min(42rem,calc(100svh-6rem))] w-[calc(100vw-1.5rem)] max-w-[32rem] flex-col overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl sm:end-6"
+			className="fixed end-3 bottom-20 z-50 flex h-[min(42rem,calc(100svh-6rem))] w-[calc(100vw-1.5rem)] max-w-[32rem] flex-col overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl sm:end-6"
 		>
 			<header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3">
 				<div className="min-w-0">
@@ -82,11 +83,12 @@ function AssistantThreadList({
 }: {
 	resumeId: string;
 	onSelectThread: (threadId: string) => void;
-	/** A request is already typed in, so it goes straight into a new chat instead of waiting on the list. */
+	/** A request is already typed in, so it goes straight into the latest chat (or a new one) instead of waiting on the list. */
 	startWithDraft: boolean;
 }) {
 	const queryClient = useQueryClient();
 	const createThread = useMutation(orpc.agent.threads.create.mutationOptions());
+	const { data: threads, isFetched } = useQuery(orpc.agent.threads.list.queryOptions());
 	const startedRef = useRef(false);
 
 	const onNewThread = () => {
@@ -113,9 +115,12 @@ function AssistantThreadList({
 	};
 
 	useEffect(() => {
-		if (!startWithDraft || startedRef.current) return;
+		if (!startWithDraft || startedRef.current || !isFetched) return;
 		startedRef.current = true;
-		onNewThread();
+		// The list is newest first, so this is the chat about this resume the user used last.
+		const latest = threads?.find((thread) => thread.workingResumeId === resumeId && thread.status === "active");
+		if (latest) onSelectThread(latest.id);
+		else onNewThread();
 	});
 
 	return (
