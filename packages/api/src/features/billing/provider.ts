@@ -85,6 +85,8 @@ export interface CheckoutSessionDetails {
 	paymentStatus: string | null;
 	customerId: string | null;
 	subscriptionId: string | null;
+	/** The charge itself; tells a second payment apart from one payment reported twice. */
+	paymentId: string | null;
 }
 
 // ---------------------------------------------------------------------------

@@ -238,6 +238,7 @@ export class DodoPaymentsProvider implements PaymentProvider {
 				paymentStatus: session.payment_status ?? null,
 				customerId,
 				subscriptionId,
+				paymentId: session.payment_id ?? null,
 			};
 		} catch {
 			return null;
