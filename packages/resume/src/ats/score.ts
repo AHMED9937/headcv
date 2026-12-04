@@ -62,6 +62,14 @@ export const ATS_CHECKS = {
 	language: { category: "measurable", weight: 3 },
 	length: { category: "measurable", weight: 1 },
 	"job-keywords": { category: "keywords", weight: 10 },
+	// With a job post, its required and nice-to-have skills share the job-keywords budget between them, a missing
+	// required skill costing twice a nice-to-have one. keywordUnits makes the split; these weights are unused.
+	"required-keywords": { category: "keywords", weight: 10 },
+	"preferred-keywords": { category: "keywords", weight: 10 },
+	// A skill under another name ("JS") can be missed by a recruiter searching for the post's word ("JavaScript").
+	"exact-wording": { category: "keywords", weight: 2 },
+	// Recruiters search by job title first.
+	"job-title": { category: "keywords", weight: 3 },
 	skills: { category: "keywords", weight: 4 },
 	"skills-evidence": { category: "keywords", weight: 4 },
 	"headline-match": { category: "keywords", weight: 2 },
@@ -155,6 +163,8 @@ type Unit = {
 	check: AtsCheck;
 	passed: number;
 	issue: Pick<AtsIssue, "id" | "target"> & Partial<Pick<AtsIssue, "line" | "details">>;
+	/** Overrides the check's weight, for checks whose share depends on the resume or the job post. */
+	weight?: number;
 };
 
 const impactOf = (points: number): AtsImpact => (points >= 3 ? "high" : points >= 1 ? "medium" : "low");
@@ -390,6 +400,9 @@ function lineUnits(lines: AtsLine[], ai: AtsAnalysis | null | undefined): Unit[]
 	return units;
 }
 
+/** The words of a job title that a resume has to show, in any order: "Backend Engineer" in "Engineer, Backend". */
+const titleWords = (title: string) => normalizeText(title).match(/[\p{L}\p{Nd}+#.]{2,}/gu) ?? [];
+
 function keywordUnits(
 	data: ResumeData,
 	entries: AtsEntry[],
@@ -397,8 +410,8 @@ function keywordUnits(
 	ai: AtsAnalysis | null | undefined,
 ): { units: Unit[]; keywords: AtsReport["keywords"] } {
 	const units: Unit[] = [];
-	const add = (check: AtsCheck, passed: number, target: AtsTarget, details: string[] = []) =>
-		units.push({ check, passed, issue: { id: check, target, details } });
+	const add = (check: AtsCheck, passed: number, target: AtsTarget, details: string[] = [], weight?: number) =>
+		units.push({ check, passed, issue: { id: check, target, details }, ...(weight === undefined ? {} : { weight }) });
 
 	const skills = listSkills(data);
 	const positions = entries.flatMap(({ section, item }) => [
@@ -426,12 +439,54 @@ function keywordUnits(
 	const isCurrent = ai?.keywords?.source === getKeywordSource(data, ai?.jobDescription ?? "");
 	if (!ai?.keywords || !isCurrent || ai.keywords.terms.length === 0) return { units, keywords: null };
 
-	const { terms, fromJob } = ai.keywords;
+	const { fromJob, title } = ai.keywords;
+	// Analyses saved before requirements existed have plain terms: each one required, under its own name only.
+	const requirements =
+		ai.keywords.requirements ?? ai.keywords.terms.map((term) => ({ term, aliases: [], required: true }));
 	const summary = data.summary.hidden ? "" : htmlToText(data.summary.content);
 	const everything = [headline, summary, ...entries.flatMap(entryStrings), ...skills].join("\n");
-	const found = terms.filter((term) => includesTerm(everything, term));
-	const missing = terms.filter((term) => !found.includes(term));
-	add("job-keywords", found.length / terms.length, { section: "skills" }, missing);
+	// A skill counts under the post's own word or under another name for it ("JS" for "JavaScript").
+	const matches = requirements.map((requirement) => ({
+		...requirement,
+		exact: includesTerm(everything, requirement.term),
+		alias: requirement.aliases.find((alias) => includesTerm(everything, alias)),
+	}));
+	type Match = (typeof matches)[number];
+	const isFound = ({ exact, alias }: Match) => exact || alias !== undefined;
+	const termsOf = (list: Match[]) => list.map(({ term }) => term);
+	const found = termsOf(matches.filter(isFound));
+	const missing = termsOf(matches.filter((match) => !isFound(match)));
+	const target: AtsTarget = { section: "skills" };
+
+	if (!fromJob || !ai.keywords.requirements) {
+		add("job-keywords", found.length / matches.length, target, missing);
+	} else {
+		// One budget for the post's skills, split so that each missing required skill costs twice a nice-to-have one.
+		const required = matches.filter((match) => match.required);
+		const preferred = matches.filter((match) => !match.required);
+		const budget = 2 * required.length + preferred.length;
+		for (const [check, list, perSkill] of [
+			["required-keywords", required, 2],
+			["preferred-keywords", preferred, 1],
+		] as const) {
+			if (list.length === 0) continue;
+			const absent = termsOf(list.filter((match) => !isFound(match)));
+			const weight = (ATS_CHECKS["job-keywords"].weight * perSkill * list.length) / budget;
+			add(check, 1 - absent.length / list.length, target, absent, weight);
+		}
+		const renamed = matches.filter((match) => !match.exact && match.alias !== undefined);
+		if (found.length > 0) {
+			const details = renamed.map(({ alias, term }) => `${alias} → ${term}`);
+			add("exact-wording", 1 - renamed.length / found.length, target, details);
+		}
+	}
+
+	// The post's job title, in the headline or in one of the job titles held.
+	const words = fromJob && title ? titleWords(title) : [];
+	if (title && words.length > 0) {
+		const shown = [headline, ...positions].some((place) => words.every((word) => includesTerm(place, word)));
+		add("job-title", Number(shown), { section: "basics" }, [title]);
+	}
 
 	return { units, keywords: { fromJob, found, missing } };
 }
@@ -452,21 +507,21 @@ export function scoreResume(data: ResumeData, ai?: AtsAnalysis | null, now: Date
 		...keywordChecks,
 	];
 
-	const looked = new Map<AtsCheck, { places: number; failed: number }>();
-	for (const { check, passed } of units) {
+	const looked = new Map<AtsCheck, { places: number; failed: number; weight: number }>();
+	for (const { check, passed, weight = ATS_CHECKS[check].weight } of units) {
 		const { places, failed } = looked.get(check) ?? { places: 0, failed: 0 };
-		looked.set(check, { places: places + 1, failed: failed + Number(passed < 1) });
+		looked.set(check, { places: places + 1, failed: failed + Number(passed < 1), weight });
 	}
 
 	const totals = { structure: 0, measurable: 0, keywords: 0 };
 	const lost = { structure: 0, measurable: 0, keywords: 0 };
-	for (const check of looked.keys()) totals[ATS_CHECKS[check].category] += ATS_CHECKS[check].weight;
+	for (const [check, { weight }] of looked) totals[ATS_CHECKS[check].category] += weight;
 
 	const issues = new Map<string, AtsIssue>();
 	for (const { check, passed, issue } of units) {
 		if (passed >= 1) continue;
-		const { category, weight } = ATS_CHECKS[check];
-		const { places, failed } = looked.get(check) ?? { places: 1, failed: 1 };
+		const { category } = ATS_CHECKS[check];
+		const { places, failed, weight } = looked.get(check) ?? { places: 1, failed: 1, weight: 0 };
 		const share = OCCASIONAL_CHECKS.has(check) ? Math.max(OCCASIONAL_LIMIT, failed) : places;
 		const loss = (weight * (1 - passed)) / share;
 		const points = (ATS_WEIGHTS[category] * loss) / totals[category];

@@ -405,6 +405,14 @@ msgid "Add the missing keywords"
 msgstr "أضف الكلمات المفتاحية الناقصة"
 
 #: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing nice-to-have skills"
+msgstr "أضف المهارات الإضافية الناقصة"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing required skills"
+msgstr "أضف المهارات المطلوبة الناقصة"
+
+#: src/features/resume/ats/ats-labels.ts
 msgid "Add work experience or education"
 msgstr "أضف خبرة عملية أو تعليمًا"
 
@@ -2947,6 +2955,10 @@ msgstr "الهامش (عمودي)"
 msgid "Match a job description"
 msgstr "طابق مع وصف وظيفة"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Match the job title"
+msgstr "طابق المسمى الوظيفي"
+
 #: src/features/resume/ats/ats-ai-panel.tsx
 msgid "Match to this job"
 msgstr "طابق مع هذه الوظيفة"
@@ -3544,6 +3556,10 @@ msgstr "غالبًا ما يصفّي مسؤولو التوظيف المرشحي�
 #: src/features/resume/ats/ats-labels.ts
 msgid "Recruiters read your current or latest job first, so it belongs at the top."
 msgstr "يقرأ مسؤولو التوظيف وظيفتك الحالية أو الأحدث أولًا، لذا مكانها في الأعلى."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters search by job title first. Your headline and job titles do not show this one."
+msgstr "يبحث مسؤولو التوظيف بالمسمى الوظيفي أولًا. لا يظهر هذا المسمى في عنوانك ولا في مسمياتك الوظيفية."
 
 #: src/components/level/combobox.tsx
 msgid "Rectangle"
@@ -4521,6 +4537,14 @@ msgstr "يشير تقييم HeadCV ATS إلى هذا السطر"
 msgid "The imported file could not be parsed into a valid resume."
 msgstr "تعذر تحليل الملف المستورد إلى سيرة ذاتية صالحة."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description asks for these and they are not in your resume. Add the ones you really have."
+msgstr "يطلبها وصف الوظيفة ولم نجدها في سيرتك الذاتية. أضف منها ما تمتلكه فعلًا."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description lists these as a plus. Add the ones you really have."
+msgstr "يذكرها وصف الوظيفة كميزة إضافية. أضف منها ما تمتلكه فعلًا."
+
 #: src/features/resume/ats/ats-prompts.ts
 msgid "The line, from my \"{entry}\" entry: \"{text}\""
 msgstr "السطر من بند \"{entry}\": \"{text}\""
@@ -5095,6 +5119,10 @@ msgstr "استخدم فقط الحقائق الموجودة في سيرتي أو
 msgid "Use the exact credential and issuer, with a verification link when available."
 msgstr "استخدم الاسم الدقيق للشهادة والجهة المصدِرة، مع رابط تحقق إن وُجد."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use the job description's exact words"
+msgstr "استخدم كلمات وصف الوظيفة نفسها"
+
 #. Label for username input on registration form
 #: src/features/auth/pages/register.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -5320,6 +5348,10 @@ msgstr "لديك تغييرات غير محفوظة ستُفقد."
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "You kept these changes."
 msgstr "لقد احتفظت بهذه التغييرات."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "You use another name for these skills. Some recruiter searches only find the job description's word."
+msgstr "تستخدم اسمًا آخر لهذه المهارات. بعض عمليات البحث لدى مسؤولي التوظيف لا تجد إلا كلمة وصف الوظيفة."
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx

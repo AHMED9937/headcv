@@ -1,5 +1,5 @@
 import type { AtsLine } from "@headcv/resume/ats";
-import type { AtsAnalysis, AtsLineProblem, ResumeAnalysis } from "@headcv/schema/resume/analysis";
+import type { AtsAnalysis, AtsLineProblem, AtsRequirement, ResumeAnalysis } from "@headcv/schema/resume/analysis";
 import type { ResumeData } from "@headcv/schema/resume/data";
 import type { LanguageModel } from "ai";
 import { generateText, Output } from "ai";
@@ -8,9 +8,9 @@ import { analyzeResumeSystemPrompt } from "@headcv/ai/prompts";
 import {
 	ATS_CATEGORIES,
 	getKeywordSource,
-	includesTerm,
 	listLines,
 	listUncheckedLines,
+	matchTerm,
 	normalizeText,
 	scoreResume,
 } from "@headcv/resume/ats";
@@ -20,7 +20,7 @@ import { ATS_ANALYSIS_VERSION, atsLineProblemSchema } from "@headcv/schema/resum
 // The answer is only yes/no verdicts and keywords, so it stays small even for 60 lines.
 export const ATS_AI_LIMITS = { lines: 60, lineLength: 600, timeoutMs: 45_000, outputTokens: 2000 };
 
-const KEYWORDS = { fromJob: 20, forRole: 12, maxLength: 40 };
+const KEYWORDS = { fromJob: 20, forRole: 12, maxLength: 40, aliases: 3, titleLength: 80 };
 
 /** Problems that make sense for this kind of line; anything else the AI says is ignored. */
 const allowedProblems = (line: AtsLine): readonly AtsLineProblem[] =>
@@ -49,7 +49,9 @@ export function planAnalysis(data: ResumeData, saved: AtsAnalysis | undefined, j
 
 	const hasRole = jobDescription.trim() !== "" || data.basics.headline.trim() !== "";
 	const source = getKeywordSource(data, jobDescription);
-	const keywordSource = hasRole && saved?.keywords?.source !== source ? source : null;
+	// Keywords saved before they carried requirements are asked again once, so they gain other names and weights.
+	const isSaved = saved?.keywords?.source === source && saved.keywords.requirements !== undefined;
+	const keywordSource = hasRole && !isSaved ? source : null;
 
 	return { known, lines, jobDescription, keywordSource };
 }
@@ -64,19 +66,51 @@ const analysisOutputSchema = z.object({
 			problems: z.array(z.string()).describe(`Any of: ${atsLineProblemSchema.options.join(", ")}`),
 		}),
 	),
-	keywords: z.array(z.string()),
+	keywords: z.array(
+		z.object({
+			term: z.string(),
+			aliases: z.array(z.string()).optional(),
+			required: z.boolean().optional(),
+		}),
+	),
+	title: z.string().nullable().optional(),
 });
 
-const cleanKeywords = (terms: string[], jobDescription: string) => {
+const isKeywordLength = (text: string) => text.length >= 2 && text.length <= KEYWORDS.maxLength;
+
+/**
+ * Keeps only what can be trusted: terms from the post written as the post writes them, and other names that are
+ * not themselves another term (if the post asks for both Java and JavaScript, "Java" is no other name for either).
+ */
+export function cleanRequirements(
+	raw: z.infer<typeof analysisOutputSchema>["keywords"],
+	jobDescription: string,
+): AtsRequirement[] {
 	const fromJob = jobDescription.trim() !== "";
-	const unique = new Map<string, string>();
-	for (const term of terms.map(normalizeText)) {
-		if (term.length < 2 || term.length > KEYWORDS.maxLength) continue;
-		// A keyword "from the job post" that is not in the job post was made up.
-		if (fromJob && !includesTerm(jobDescription, term)) continue;
-		if (!unique.has(term.toLowerCase())) unique.set(term.toLowerCase(), term);
+	const unique = new Map<string, AtsRequirement>();
+	for (const { term: rawTerm, aliases = [], required = true } of raw) {
+		// From a post, the term as the post writes it; one the post does not contain was made up.
+		const term = fromJob ? matchTerm(jobDescription, rawTerm) : normalizeText(rawTerm);
+		if (!term || !isKeywordLength(term)) continue;
+		const key = term.toLowerCase();
+		if (!unique.has(key)) unique.set(key, { term, aliases, required: fromJob ? required : true });
 	}
-	return [...unique.values()].slice(0, fromJob ? KEYWORDS.fromJob : KEYWORDS.forRole);
+
+	const terms = new Set(unique.keys());
+	return [...unique.values()].slice(0, fromJob ? KEYWORDS.fromJob : KEYWORDS.forRole).map((requirement) => {
+		const aliases = new Map<string, string>();
+		for (const alias of requirement.aliases.map(normalizeText)) {
+			const key = alias.toLowerCase();
+			if (isKeywordLength(alias) && !terms.has(key) && !aliases.has(key)) aliases.set(key, alias);
+		}
+		return { ...requirement, aliases: [...aliases.values()].slice(0, KEYWORDS.aliases) };
+	});
+}
+
+/** The job title the post hires for, as the post writes it, only when the post really says it. */
+const cleanTitle = (title: string | null | undefined, jobDescription: string) => {
+	const posted = matchTerm(jobDescription, title ?? "");
+	return posted && posted.length <= KEYWORDS.titleLength ? posted : null;
 };
 
 /** The single AI call behind an analysis: verdicts for new lines, plus keywords when needed. */
@@ -125,14 +159,20 @@ export async function analyzeWithAi(model: LanguageModel, data: ResumeData, plan
 		version: ATS_ANALYSIS_VERSION,
 		lines,
 		jobDescription: plan.jobDescription,
-		keywords:
-			plan.keywordSource === null
-				? null
-				: {
-						source: plan.keywordSource,
-						fromJob: plan.jobDescription.trim() !== "",
-						terms: cleanKeywords(output.keywords, plan.jobDescription),
-					},
+		keywords: plan.keywordSource === null ? null : keywordsFrom(output, plan),
+	};
+}
+
+function keywordsFrom(output: z.infer<typeof analysisOutputSchema>, plan: AtsPlan): AtsAnalysis["keywords"] {
+	const requirements = cleanRequirements(output.keywords, plan.jobDescription);
+	const fromJob = plan.jobDescription.trim() !== "";
+	return {
+		source: plan.keywordSource ?? "",
+		fromJob,
+		// Kept for analyses read by older code; requirements carry the same terms.
+		terms: requirements.map(({ term }) => term),
+		requirements,
+		title: fromJob ? cleanTitle(output.title, plan.jobDescription) : null,
 	};
 }
 

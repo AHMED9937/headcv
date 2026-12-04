@@ -137,6 +137,22 @@ export function getCheckText(check: AtsCheck): CheckText {
 			title: t`Add the missing keywords`,
 			why: t`These terms were not found in your resume. Add the ones that are true for you.`,
 		}))
+		.with("required-keywords", () => ({
+			title: t`Add the missing required skills`,
+			why: t`The job description asks for these and they are not in your resume. Add the ones you really have.`,
+		}))
+		.with("preferred-keywords", () => ({
+			title: t`Add the missing nice-to-have skills`,
+			why: t`The job description lists these as a plus. Add the ones you really have.`,
+		}))
+		.with("exact-wording", () => ({
+			title: t`Use the job description's exact words`,
+			why: t`You use another name for these skills. Some recruiter searches only find the job description's word.`,
+		}))
+		.with("job-title", () => ({
+			title: t`Match the job title`,
+			why: t`Recruiters search by job title first. Your headline and job titles do not show this one.`,
+		}))
 		.with("skills", () => ({
 			title: t`List at least 5 skills`,
 			why: t`Keyword searches look for skills by name.`,

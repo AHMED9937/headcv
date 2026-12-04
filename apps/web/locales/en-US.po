@@ -400,6 +400,14 @@ msgid "Add the missing keywords"
 msgstr "Add the missing keywords"
 
 #: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing nice-to-have skills"
+msgstr "Add the missing nice-to-have skills"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing required skills"
+msgstr "Add the missing required skills"
+
+#: src/features/resume/ats/ats-labels.ts
 msgid "Add work experience or education"
 msgstr "Add work experience or education"
 
@@ -2942,6 +2950,10 @@ msgstr "Margin (Vertical)"
 msgid "Match a job description"
 msgstr "Match a job description"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Match the job title"
+msgstr "Match the job title"
+
 #: src/features/resume/ats/ats-ai-panel.tsx
 msgid "Match to this job"
 msgstr "Match to this job"
@@ -3539,6 +3551,10 @@ msgstr "Recruiters often filter candidates by city or country."
 #: src/features/resume/ats/ats-labels.ts
 msgid "Recruiters read your current or latest job first, so it belongs at the top."
 msgstr "Recruiters read your current or latest job first, so it belongs at the top."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters search by job title first. Your headline and job titles do not show this one."
+msgstr "Recruiters search by job title first. Your headline and job titles do not show this one."
 
 #: src/components/level/combobox.tsx
 msgid "Rectangle"
@@ -4516,6 +4532,14 @@ msgstr "The HeadCV ATS Score flags this line"
 msgid "The imported file could not be parsed into a valid resume."
 msgstr "The imported file could not be parsed into a valid resume."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description asks for these and they are not in your resume. Add the ones you really have."
+msgstr "The job description asks for these and they are not in your resume. Add the ones you really have."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description lists these as a plus. Add the ones you really have."
+msgstr "The job description lists these as a plus. Add the ones you really have."
+
 #: src/features/resume/ats/ats-prompts.ts
 msgid "The line, from my \"{entry}\" entry: \"{text}\""
 msgstr "The line, from my \"{entry}\" entry: \"{text}\""
@@ -5090,6 +5114,10 @@ msgstr "Use only facts from my resume or that I give you. Ask me for anything yo
 msgid "Use the exact credential and issuer, with a verification link when available."
 msgstr "Use the exact credential and issuer, with a verification link when available."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use the job description's exact words"
+msgstr "Use the job description's exact words"
+
 #. Label for username input on registration form
 #: src/features/auth/pages/register.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -5315,6 +5343,10 @@ msgstr "You have unsaved changes that will be lost."
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "You kept these changes."
 msgstr "You kept these changes."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "You use another name for these skills. Some recruiter searches only find the job description's word."
+msgstr "You use another name for these skills. Some recruiter searches only find the job description's word."
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
