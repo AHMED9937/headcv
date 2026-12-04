@@ -1681,6 +1681,10 @@ msgstr "تعديل النبذة مباشرة"
 msgid "Edit with AI"
 msgstr "تعديل بالذكاء الاصطناعي"
 
+#: src/features/resume/ats/ats-markers.tsx
+msgid "Edit with AI: {title}"
+msgstr "تعديل بالذكاء الاصطناعي: {title}"
+
 #: src/components/input/chip-input.tsx
 msgid "Editing keyword..."
 msgstr "تحرير الكلمة الرئيسية..."

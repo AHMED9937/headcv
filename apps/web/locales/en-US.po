@@ -1676,6 +1676,10 @@ msgstr "Edit summary directly"
 msgid "Edit with AI"
 msgstr "Edit with AI"
 
+#: src/features/resume/ats/ats-markers.tsx
+msgid "Edit with AI: {title}"
+msgstr "Edit with AI: {title}"
+
 #: src/components/input/chip-input.tsx
 msgid "Editing keyword..."
 msgstr "Editing keyword..."

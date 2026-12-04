@@ -4,6 +4,7 @@ import { plural, t } from "@lingui/core/macro";
 import { Plural } from "@lingui/react/macro";
 import { CheckCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { cn } from "@headcv/utils/style";
+import { EditWithAiButton } from "@/features/resume/builder/edit-actions";
 import { useAtsHighlights } from "./ats-highlights";
 import { getTargetSection } from "./ats-navigation";
 
@@ -30,7 +31,7 @@ export function AtsSectionMarker({ section }: { section: LeftSidebarSection }) {
 	}
 
 	return (
-		<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 font-medium font-sans text-warning-dark text-xs rtl:font-arabic">
+		<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-2 py-0.5 font-medium font-sans text-danger-dark text-xs rtl:font-arabic">
 			<WarningIcon weight="fill" className="size-3.5" aria-hidden="true" />
 			<Plural value={count} one="# issue" other="# issues" />
 		</span>
@@ -46,30 +47,44 @@ export function useAtsEntryIssues(itemId: string) {
 	return {
 		issues,
 		className: cn(
-			issues.length > 0 && "border-s-4 border-s-warning",
-			isSelected && "bg-warning/10 ring-2 ring-warning ring-inset",
+			issues.length > 0 && "border-s-4 border-s-danger",
+			isSelected && "bg-danger/10 ring-2 ring-danger ring-inset",
 		),
 	};
 }
 
-/** Opens the first issue of an entry in the score panel. */
+/**
+ * Opens the first issue of an entry in the score panel. While the entry is hovered or focused, "Edit with AI"
+ * shows beside it for that same issue.
+ */
 export function AtsEntryMarker({ issues, title }: { issues: AtsIssue[]; title: string }) {
 	const highlights = useAtsHighlights();
 	const [first] = issues;
 	if (!highlights || !first) return null;
+	const { askAI } = highlights;
 
 	return (
-		<button
-			type="button"
-			className="my-auto me-1 inline-flex h-8 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full bg-warning/15 px-2 font-semibold text-warning-dark text-xs transition-colors hover:bg-warning/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:h-11"
-			aria-label={plural(issues.length, { one: `Show # issue of ${title}`, other: `Show # issues of ${title}` })}
-			onClick={() => {
-				highlights.selectIssue(first.id);
-				highlights.setView("preview");
-			}}
-		>
-			<WarningIcon weight="fill" className="size-3.5" aria-hidden="true" />
-			{issues.length}
-		</button>
+		<>
+			{askAI && (
+				<EditWithAiButton
+					// The entry row is the `group`. Hidden until then, so the row stays quiet and the title keeps its room.
+					className="my-auto me-1 hidden group-focus-within:inline-flex group-hover:inline-flex"
+					aria-label={t`Edit with AI: ${title}`}
+					onClick={() => askAI(first)}
+				/>
+			)}
+			<button
+				type="button"
+				className="my-auto me-1 inline-flex h-8 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full bg-danger/15 px-2 font-semibold text-danger-dark text-xs transition-colors hover:bg-danger/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:h-11"
+				aria-label={plural(issues.length, { one: `Show # issue of ${title}`, other: `Show # issues of ${title}` })}
+				onClick={() => {
+					highlights.selectIssue(first.id);
+					highlights.setView("preview");
+				}}
+			>
+				<WarningIcon weight="fill" className="size-3.5" aria-hidden="true" />
+				{issues.length}
+			</button>
+		</>
 	);
 }
