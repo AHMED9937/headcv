@@ -52,7 +52,7 @@ export function AtsIssueCard({ issue }: { issue: AtsIssue }) {
 
 			<AccordionContent className="space-y-3 border-t px-4 pt-3 pb-4">
 				{line && (
-					<blockquote className="break-words rounded-e-lg border-warning border-s-4 bg-warning/10 px-3 py-2" dir="auto">
+					<blockquote className="break-words rounded-e-lg border-danger border-s-4 bg-danger/10 px-3 py-2" dir="auto">
 						{line.text}
 					</blockquote>
 				)}

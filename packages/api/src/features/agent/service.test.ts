@@ -93,6 +93,7 @@ vi.mock("drizzle-orm", () => ({
 	inArray: (left: unknown, values: unknown[]) => ({ type: "inArray", left, values }),
 	isNull: (value: unknown) => ({ type: "isNull", value }),
 	max: (value: unknown) => ({ type: "max", value }),
+	notExists: (query: unknown) => ({ type: "notExists", query }),
 	sql: () => ({ type: "sql" }),
 }));
 
@@ -1280,6 +1281,84 @@ describe("agentService.threads.delete", () => {
 
 		await expect(agentService.threads.delete({ id: "thread-own", userId: "user-own" })).resolves.toBeUndefined();
 		expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ status: "deleted" }));
+	});
+});
+
+describe("agentService.threads.discard", () => {
+	const ownedThread = () =>
+		buildArchivedThread({
+			id: "thread-own",
+			userId: "user-own",
+			status: "active",
+			activeRunId: null,
+			activeStreamId: null,
+			archivedAt: null,
+		});
+
+	/** The lookup finds `thread`; the conditional delete matches `deletedRows`. */
+	const setUp = (thread: unknown, deletedRows: { id: string }[]) => {
+		dbMock.select.mockImplementation(() => {
+			const limit = vi.fn(async () => (thread ? [thread] : []));
+			const where = vi.fn(() => ({ limit }));
+			const from = vi.fn(() => ({ where }));
+			return { from };
+		});
+		const returning = vi.fn(async () => deletedRows);
+		const updateWhere = vi.fn(() => ({ returning }));
+		const updateSet = vi.fn(() => ({ where: updateWhere }));
+		dbMock.update.mockReturnValue({ set: updateSet });
+		const deleteWhere = vi.fn(async () => undefined);
+		dbMock.delete.mockReturnValue({ where: deleteWhere });
+		storageServiceMock.delete.mockResolvedValue(undefined);
+		return { updateSet, updateWhere };
+	};
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("does not reveal or touch another user's chat", async () => {
+		setUp(null, []);
+		const { agentService } = await import("./service");
+
+		await expect(agentService.threads.discard({ id: "thread-x", userId: "user-y" })).rejects.toMatchObject({
+			code: "NOT_FOUND",
+		});
+		expect(dbMock.update).not.toHaveBeenCalled();
+		expect(storageServiceMock.delete).not.toHaveBeenCalled();
+	});
+
+	it("deletes a chat nobody wrote in, with its unsent files", async () => {
+		const { updateSet, updateWhere } = setUp(ownedThread(), [{ id: "thread-own" }]);
+		const { agentService } = await import("./service");
+
+		await expect(agentService.threads.discard({ id: "thread-own", userId: "user-own" })).resolves.toEqual({
+			discarded: true,
+		});
+		expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ status: "deleted" }));
+		// Emptiness is part of the delete itself, not a separate read that a new message could slip past.
+		expect(updateWhere).toHaveBeenCalledWith(
+			expect.objectContaining({
+				conditions: expect.arrayContaining([
+					{ type: "eq", left: "agent_threads.user_id", right: "user-own" },
+					{ type: "isNull", value: "agent_threads.active_run_id" },
+					expect.objectContaining({ type: "notExists" }),
+				]),
+			}),
+		);
+		expect(dbMock.delete).toHaveBeenCalled();
+		expect(storageServiceMock.delete).toHaveBeenCalledWith("uploads/user-own/agent/thread-own");
+	});
+
+	it("keeps a chat that has messages or a run in progress", async () => {
+		setUp(ownedThread(), []);
+		const { agentService } = await import("./service");
+
+		await expect(agentService.threads.discard({ id: "thread-own", userId: "user-own" })).resolves.toEqual({
+			discarded: false,
+		});
+		expect(dbMock.delete).not.toHaveBeenCalled();
+		expect(storageServiceMock.delete).not.toHaveBeenCalled();
 	});
 });
 

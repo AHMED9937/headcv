@@ -147,10 +147,11 @@ export function AtsProvider({ resumeId, children }: { resumeId: string; children
 
 /** Turns the markers on for the content editor inside it. Everywhere else the editor looks as it always did. */
 export function AtsHighlightsProvider({ active, children }: { active: boolean; children: ReactNode }) {
-	const { report, selectedIssueId, selectIssue, setView } = useAts();
+	const { report, selectedIssueId, selectIssue, setView, ai } = useAts();
+	const askAI = ai.available ? ai.askAI : null;
 	const value = useMemo(
-		() => (active && report ? { issues: report.issues, selectedIssueId, selectIssue, setView } : null),
-		[active, report, selectedIssueId, selectIssue, setView],
+		() => (active && report ? { issues: report.issues, selectedIssueId, selectIssue, setView, askAI } : null),
+		[active, report, selectedIssueId, selectIssue, setView, askAI],
 	);
 
 	return <AtsHighlightsContext.Provider value={value}>{children}</AtsHighlightsContext.Provider>;

@@ -8,6 +8,8 @@ export type AtsHighlights = {
 	selectedIssueId: string | null;
 	selectIssue: (id: string | null) => void;
 	setView: (view: MobileBuilderView) => void;
+	/** Opens the AI Assistant about an issue, the same as the issue's "Edit with AI". Null when AI is unavailable. */
+	askAI: ((issue: AtsIssue) => void) | null;
 };
 
 export const AtsHighlightsContext = createContext<AtsHighlights | null>(null);

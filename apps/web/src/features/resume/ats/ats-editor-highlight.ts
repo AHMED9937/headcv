@@ -8,16 +8,20 @@ import { Extension } from "@tiptap/react";
 import { useEffect, useMemo } from "react";
 import { useAtsHighlights } from "./ats-highlights";
 
-const key = new PluginKey<ReadonlySet<string>>("atsLineHighlight");
+/** Each flagged line's words, and the issue to open for it. */
+type FlaggedLines = ReadonlyMap<string, string>;
+
+const key = new PluginKey<FlaggedLines>("atsLineHighlight");
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** Where the flagged lines are in a document: every paragraph or list item whose words match one. */
-export function findFlaggedBlocks(doc: ProseMirrorNode, lines: ReadonlySet<string>) {
-	const blocks: { from: number; to: number }[] = [];
+export function findFlaggedBlocks(doc: ProseMirrorNode, lines: FlaggedLines) {
+	const blocks: { from: number; to: number; issueId: string }[] = [];
 	if (lines.size === 0) return blocks;
 	doc.descendants((node, pos) => {
 		if (!node.isTextblock) return true;
-		if (lines.has(normalize(node.textContent))) blocks.push({ from: pos, to: pos + node.nodeSize });
+		const issueId = lines.get(normalize(node.textContent));
+		if (issueId !== undefined) blocks.push({ from: pos, to: pos + node.nodeSize, issueId });
 		return false;
 	});
 	return blocks;
@@ -25,16 +29,17 @@ export function findFlaggedBlocks(doc: ProseMirrorNode, lines: ReadonlySet<strin
 
 /** The underlines for an editor state. Decorations only change how the editor looks, never what it saves. */
 export function getAtsDecorations(state: EditorState) {
-	const blocks = findFlaggedBlocks(state.doc, key.getState(state) ?? new Set());
+	const blocks = findFlaggedBlocks(state.doc, key.getState(state) ?? new Map());
 	if (blocks.length === 0) return null;
 
 	const title = t`The HeadCV ATS Score flags this line`;
 	return DecorationSet.create(
 		state.doc,
-		blocks.map(({ from, to }) =>
+		blocks.map(({ from, to, issueId }) =>
 			Decoration.node(from, to, {
-				class: "underline decoration-2 decoration-warning decoration-wavy underline-offset-4",
+				class: "underline decoration-2 decoration-danger decoration-wavy underline-offset-4",
 				"data-ats-flagged": "",
+				"data-ats-issue": issueId,
 				title,
 			}),
 		),
@@ -47,11 +52,11 @@ export const AtsLineHighlight = Extension.create({
 
 	addProseMirrorPlugins() {
 		return [
-			new Plugin<ReadonlySet<string>>({
+			new Plugin<FlaggedLines>({
 				key,
 				state: {
-					init: () => new Set(),
-					apply: (tr, lines) => (tr.getMeta(key) as ReadonlySet<string> | undefined) ?? lines,
+					init: () => new Map(),
+					apply: (tr, lines) => (tr.getMeta(key) as FlaggedLines | undefined) ?? lines,
 				},
 				props: { decorations: getAtsDecorations },
 			}),
@@ -60,12 +65,17 @@ export const AtsLineHighlight = Extension.create({
 });
 
 /** The flagged lines an editor should underline: none outside the Review page. */
-export function useAtsFlaggedLines(): ReadonlySet<string> {
+export function useAtsFlaggedLines(): FlaggedLines {
 	const highlights = useAtsHighlights();
-	return useMemo(
-		() => new Set(highlights?.issues.flatMap(({ line }) => (line ? [normalize(line.text)] : [])) ?? []),
-		[highlights],
-	);
+	return useMemo(() => {
+		const lines = new Map<string, string>();
+		// Issues come most important first, so a line with several opens its most important one.
+		for (const { id, line } of highlights?.issues ?? []) {
+			const text = line && normalize(line.text);
+			if (text !== undefined && !lines.has(text)) lines.set(text, id);
+		}
+		return lines;
+	}, [highlights]);
 }
 
 /** Keeps an editor's underlines in step with the issues of the Review page. */
