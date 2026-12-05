@@ -852,11 +852,6 @@ msgstr "Build a Professional CV in Minutes"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.valueLine"
-msgstr "Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS Score."
-
-#. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
 msgid "home.pricing.title"
 msgstr "Build your resume for free."
 
@@ -3471,6 +3466,11 @@ msgstr "Primary Color"
 #: src/components/section-tips.tsx
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
+
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/pricing.tsx
+msgid "home.pricing.valueLine"
+msgstr "Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS Score."
 
 #: src/features/billing/pro-crown.tsx
 #: src/features/resume/builder/ai-assistant-fab.tsx

@@ -857,11 +857,6 @@ msgstr "أنشئ سيرة ذاتية احترافية في دقائق"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.valueLine"
-msgstr "أنشئ سيرتك الذاتية الأولى مجانًا. رقِّ إلى Pro لسير ذاتية بلا حدود، وذكاء اصطناعي يعدّل لك، وتقييم ATS."
-
-#. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
 msgid "home.pricing.title"
 msgstr "أنشئ سيرتك الذاتية مجانًا."
 
@@ -3476,6 +3471,11 @@ msgstr "اللون الأساسي"
 #: src/components/section-tips.tsx
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة والتميّز الذي يدعم الوظيفة المستهدفة."
+
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/pricing.tsx
+msgid "home.pricing.valueLine"
+msgstr "يضيف Pro سيرًا ذاتية بلا حدود، وذكاءً اصطناعيًا يعدّل لك، وتقييم ATS."
 
 #: src/features/billing/pro-crown.tsx
 #: src/features/resume/builder/ai-assistant-fab.tsx

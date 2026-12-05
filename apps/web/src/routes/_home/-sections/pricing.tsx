@@ -74,8 +74,7 @@ export function Pricing() {
 				</h2>
 				<p className="mx-auto mt-5 max-w-2xl text-center text-muted-foreground leading-relaxed">
 					<Trans id="home.pricing.valueLine">
-						Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS
-						Score.
+						Pro adds unlimited resumes, AI that edits for you, and the ATS Score.
 					</Trans>
 				</p>
 				<div className="mt-10 grid items-stretch gap-6 md:grid-cols-2">
