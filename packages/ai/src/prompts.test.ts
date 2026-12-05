@@ -6,6 +6,7 @@ import {
 	docxParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	rewriteFieldSystemPrompt,
 } from "./prompts";
 
 describe("prompts", () => {
@@ -16,5 +17,6 @@ describe("prompts", () => {
 		expect(docxParserUserPrompt).toContain("Microsoft Word");
 		expect(pdfParserSystemPrompt).toContain("PDF");
 		expect(pdfParserUserPrompt).toContain("PDF");
+		expect(rewriteFieldSystemPrompt).toContain("resume");
 	});
 });
