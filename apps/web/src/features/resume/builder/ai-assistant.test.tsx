@@ -15,6 +15,13 @@ const mocks = vi.hoisted(() => ({
 	search: {} as { mode?: string },
 	action: null as unknown,
 	discard: vi.fn(),
+	openDialog: vi.fn(),
+	plan: { sub: {} as object | undefined, isPaid: true },
+}));
+vi.mock("@/features/billing/use-subscription", () => ({ useSubscription: () => mocks.plan }));
+vi.mock("@/dialogs/store", () => ({
+	useDialogStore: (select: (state: { openDialog: typeof mocks.openDialog }) => unknown) =>
+		select({ openDialog: mocks.openDialog }),
 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate, useSearch: () => mocks.search }));
@@ -88,6 +95,7 @@ beforeAll(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.search = {};
+	mocks.plan = { sub: {}, isPaid: true };
 	mocks.refresh.mockResolvedValue(undefined);
 	mocks.keep.mockResolvedValue({ status: "accepted" });
 	mocks.discard.mockResolvedValue({ discarded: true });
@@ -238,6 +246,37 @@ describe("AI review provider", () => {
 		await screen.findByText("Chat open");
 		expect(mocks.confirm).not.toHaveBeenCalled();
 		expect(screen.getByText("Fix this line")).toBeInTheDocument();
+	});
+});
+
+describe("on the free plan", () => {
+	beforeEach(() => {
+		mocks.plan = { sub: {}, isPaid: false };
+	});
+
+	it.each([
+		"Open chat x",
+		"Edit with AI",
+		"Regenerate",
+		"Ask AI",
+	])("%s opens the upgrade prompt and never the chat", async (button) => {
+		await renderProvider();
+		await userEvent.click(screen.getByText(button));
+
+		expect(mocks.openDialog).toHaveBeenCalledWith("billing.upgrade", { reason: "ai-pro" });
+		expect(screen.getByText("Chat closed")).toBeInTheDocument();
+		// Nothing is kept on the way: a pending update stays for the user to review.
+		expect(mocks.confirm).not.toHaveBeenCalled();
+		expect(mocks.keep).not.toHaveBeenCalled();
+	});
+
+	it("does not lock the chat while the plan is still loading", async () => {
+		mocks.plan = { sub: undefined, isPaid: false };
+		await renderProvider();
+		await userEvent.click(screen.getByText("Open chat x"));
+
+		await screen.findByText("Chat open");
+		expect(mocks.openDialog).not.toHaveBeenCalled();
 	});
 });
 

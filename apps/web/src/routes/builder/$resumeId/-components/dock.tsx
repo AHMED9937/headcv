@@ -3,6 +3,7 @@ import { t } from "@lingui/core/macro";
 import {
 	ChatCircleDotsIcon,
 	CircleNotchIcon,
+	CrownSimpleIcon,
 	CubeFocusIcon,
 	FileDocIcon,
 	FilePdfIcon,
@@ -35,7 +36,7 @@ type BuilderDockProps = {
 export function BuilderDock({ pageScale, onZoomIn, onZoomOut, onFit }: BuilderDockProps) {
 	const { data: session } = authClient.useSession();
 	const resume = useCurrentResume();
-	const { openThreads } = useAiAssistant();
+	const { openThreads, aiLocked } = useAiAssistant();
 
 	const [_, copyToClipboard] = useCopyToClipboard();
 	const [isPrinting, setIsPrinting] = useState(false);
@@ -97,8 +98,10 @@ export function BuilderDock({ pageScale, onZoomIn, onZoomOut, onFit }: BuilderDo
 				<DockIcon icon={MagnifyingGlassPlusIcon} title={t`Zoom in`} onClick={onZoomIn} />
 				<DockIcon icon={CubeFocusIcon} title={t`Fit width`} onClick={onFit} />
 				<DockIcon
-					icon={ChatCircleDotsIcon}
-					title={t`Open AI assistant`}
+					icon={aiLocked ? CrownSimpleIcon : ChatCircleDotsIcon}
+					title={
+						aiLocked ? t({ id: "billing.upgrade.aiPro.title", message: "AI is a Pro feature" }) : t`Open AI assistant`
+					}
 					onClick={() => {
 						if (!resume) return;
 						openThreads();

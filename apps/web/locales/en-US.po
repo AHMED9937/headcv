@@ -55,13 +55,6 @@ msgstr "{0, plural, one {# role} other {# roles}}"
 msgid "{0, plural, one {Show # issue of {title}} other {Show # issues of {title}}}"
 msgstr "{0, plural, one {Show # issue of {title}} other {Show # issues of {title}}}"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.aiChatsUsed
-#. placeholder {1}: sub.usage.aiChatsLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.description"
-msgstr "{0} of {1} AI chats used. Keep your momentum — Pro gives you unlimited AI help on every draft."
-
 #. placeholder {0}: keywords.found.length
 #. placeholder {1}: keywords.found.length + keywords.missing.length
 #: src/features/resume/ats/ats-ai-panel.tsx
@@ -480,9 +473,20 @@ msgstr "AI Chat"
 msgid "billing.usage.chats"
 msgstr "AI Chats"
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.aiPro.description"
+msgstr "AI edits your resume for you — keep or undo every change. Upgrade to Pro to use it."
+
 #: src/features/billing/plan-picker.tsx
 msgid "AI features"
 msgstr "AI features"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+#: src/routes/builder/$resumeId/-components/dock.tsx
+msgid "billing.upgrade.aiPro.title"
+msgstr "AI is a Pro feature"
 
 #: src/features/resume/ats/ats-ai-panel.tsx
 msgid "AI is checking your resume…"
@@ -3452,7 +3456,8 @@ msgstr "Primary Color"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
 
-#: src/features/billing/use-resume-slot.tsx
+#: src/features/billing/pro-crown.tsx
+#: src/features/resume/builder/ai-assistant-fab.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
 #: src/routes/dashboard/resumes/-components/cards/create-card.tsx
 msgid "Pro feature"
@@ -5365,11 +5370,6 @@ msgstr "You've already used your 7-day trial. Choose monthly or yearly to keep g
 #: src/features/auth/pages/forgot-password.tsx
 msgid "You've got mail!"
 msgstr "You've got mail!"
-
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.title"
-msgstr "You've used all your free AI chats"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: planLabel(plan)

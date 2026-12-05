@@ -1,5 +1,6 @@
 import z from "zod";
 import { protectedProcedure } from "../../context";
+import { aiProcedure } from "../billing/ai-procedure";
 import { isAgentEnvironmentUnavailable, throwUnavailable } from "./routing";
 import { agentService } from "./service";
 
@@ -21,7 +22,7 @@ export const threadsRouter = {
 			}
 		}),
 
-	create: protectedProcedure
+	create: aiProcedure
 		.route({
 			method: "POST",
 			path: "/agent/threads",
