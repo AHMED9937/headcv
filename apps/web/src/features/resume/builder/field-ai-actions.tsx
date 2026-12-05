@@ -122,7 +122,7 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 	return (
 		<div className="mt-2 space-y-1.5">
 			{/* min-w-0: a fieldset is otherwise as wide as its content, which would widen narrow screens. */}
-			<fieldset aria-label={t`Write with AI`} className="flex min-w-0 flex-wrap items-center gap-1.5">
+			<fieldset aria-label={t`Edit with AI`} className="flex min-w-0 flex-wrap items-center gap-1.5">
 				<SparkleIcon aria-hidden className="size-4 shrink-0 text-green-700 dark:text-green-300" weight="fill" />
 				{ACTIONS.map((action) => (
 					<AiButton
@@ -141,7 +141,7 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 				{needsUpgrade && (
 					<>
 						<span>
-							<Trans>Upgrade to Pro to write with AI.</Trans>
+							<Trans>Upgrade to Pro to let AI edit your resume.</Trans>
 						</span>
 						<Button size="xs" variant="outline" onClick={() => void upgrade()}>
 							<Trans id="billing.badge.upgrade">Upgrade</Trans>

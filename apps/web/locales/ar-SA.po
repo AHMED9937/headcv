@@ -1690,6 +1690,7 @@ msgid "Edit summary directly"
 msgstr "تعديل النبذة مباشرة"
 
 #: src/features/resume/builder/edit-actions.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "Edit with AI"
 msgstr "تعديل بالذكاء الاصطناعي"
 
@@ -5100,8 +5101,8 @@ msgid "billing.upgrade.title"
 msgstr "الترقية إلى Pro"
 
 #: src/features/resume/builder/field-ai-actions.tsx
-msgid "Upgrade to Pro to write with AI."
-msgstr "رقِّ حسابك إلى Pro للكتابة بالذكاء الاصطناعي."
+msgid "Upgrade to Pro to let AI edit your resume."
+msgstr "رقِّ حسابك إلى Pro ليعدّل الذكاء الاصطناعي سيرتك الذاتية."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"
@@ -5326,10 +5327,6 @@ msgstr "جارٍ العمل على طلبك…"
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Working…"
 msgstr "جارٍ العمل…"
-
-#: src/features/resume/builder/field-ai-actions.tsx
-msgid "Write with AI"
-msgstr "الكتابة بالذكاء الاصطناعي"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx

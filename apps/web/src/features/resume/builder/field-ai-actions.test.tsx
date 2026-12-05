@@ -188,7 +188,7 @@ describe("AI buttons under a resume field", () => {
 		renderField();
 		await userEvent.click(await button("Improve writing"));
 
-		await waitFor(() => expect(status()).toHaveTextContent("Upgrade to Pro to write with AI."));
+		await waitFor(() => expect(status()).toHaveTextContent("Upgrade to Pro to let AI edit your resume."));
 		expect(mocks.toastError).not.toHaveBeenCalled();
 		expect(editor.getHTML()).toBe(BEFORE);
 		expect(useDialogStore.getState().activeDialog?.type).toBe("resume.sections.experience.update");
@@ -201,12 +201,12 @@ describe("AI buttons under a resume field", () => {
 
 	it("shows in an entry of the content editor when AI is set up", () => {
 		renderField();
-		expect(screen.getByRole("group", { name: "Write with AI" })).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Edit with AI" })).toBeInTheDocument();
 	});
 
 	it("shows nothing outside the content editor's entries", () => {
 		renderField({ form: null });
-		expect(screen.queryByRole("group", { name: "Write with AI" })).toBeNull();
+		expect(screen.queryByRole("group", { name: "Edit with AI" })).toBeNull();
 	});
 
 	it("needs no data outside an entry, so text fields elsewhere render as before", () => {
@@ -221,6 +221,6 @@ describe("AI buttons under a resume field", () => {
 	it("shows nothing when no AI is set up", () => {
 		mocks.providers = [];
 		renderField();
-		expect(screen.queryByRole("group", { name: "Write with AI" })).toBeNull();
+		expect(screen.queryByRole("group", { name: "Edit with AI" })).toBeNull();
 	});
 });

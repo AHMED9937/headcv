@@ -1685,6 +1685,7 @@ msgid "Edit summary directly"
 msgstr "Edit summary directly"
 
 #: src/features/resume/builder/edit-actions.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "Edit with AI"
 msgstr "Edit with AI"
 
@@ -5095,8 +5096,8 @@ msgid "billing.upgrade.title"
 msgstr "Upgrade to Pro"
 
 #: src/features/resume/builder/field-ai-actions.tsx
-msgid "Upgrade to Pro to write with AI."
-msgstr "Upgrade to Pro to write with AI."
+msgid "Upgrade to Pro to let AI edit your resume."
+msgstr "Upgrade to Pro to let AI edit your resume."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"
@@ -5321,10 +5322,6 @@ msgstr "Working on your request…"
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Working…"
 msgstr "Working…"
-
-#: src/features/resume/builder/field-ai-actions.tsx
-msgid "Write with AI"
-msgstr "Write with AI"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
