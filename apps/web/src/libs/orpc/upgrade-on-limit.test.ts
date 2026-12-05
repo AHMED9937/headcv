@@ -49,6 +49,12 @@ describe("openUpgradeOnLimit", () => {
 		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ats-score" } });
 	});
 
+	it("leaves the upgrade to a request that offers it in place, so an open entry editor is not replaced", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "AI limit reached." }), ["ai", "rewriteField"]);
+
+		expect(useDialogStore.getState().activeDialog).toBeNull();
+	});
+
 	it("ignores unrelated errors", () => {
 		openUpgradeOnLimit(new ORPCError("FORBIDDEN"));
 		openUpgradeOnLimit(new Error("UPGRADE_REQUIRED"));

@@ -6,9 +6,16 @@ import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { useDialogStore } from "@/dialogs/store";
 
+/**
+ * Requests made from inside an open entry editor. Only one dialog shows at a time, so the upgrade dialog would replace
+ * the editor and lose its unsaved text: their callers offer the upgrade in place instead.
+ */
+const UPGRADE_OFFERED_IN_PLACE = new Set(["ai.rewriteField"]);
+
 /** Quota errors open the upgrade dialog at the moment of need instead of a dead-end error. */
-export const openUpgradeOnLimit = (error: unknown) => {
+export const openUpgradeOnLimit = (error: unknown, path: readonly string[] = []) => {
 	if (typeof window === "undefined" || !(error instanceof ORPCError) || error.code !== "UPGRADE_REQUIRED") return;
+	if (UPGRADE_OFFERED_IN_PLACE.has(path.join("."))) return;
 	// Prefer the structured reason the server sends; fall back to the message for older throwers.
 	const dataReason = (error.data as { reason?: string } | undefined)?.reason;
 	const reason =
@@ -36,9 +43,9 @@ const createRpcClient = (): RouterClient<typeof router> => {
 			}),
 		],
 		interceptors: [
-			onError((error) => {
+			onError((error, { path }) => {
 				if (error instanceof DOMException && error.name === "AbortError") return;
-				openUpgradeOnLimit(error);
+				openUpgradeOnLimit(error, path);
 				console.warn("[oRPC client]", error);
 			}),
 		],

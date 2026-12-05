@@ -5085,6 +5085,7 @@ msgstr "Updating your resume..."
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-badge.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "billing.badge.upgrade"
 msgstr "Upgrade"
 
@@ -5092,6 +5093,10 @@ msgstr "Upgrade"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.upgrade.title"
 msgstr "Upgrade to Pro"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Upgrade to Pro to write with AI."
+msgstr "Upgrade to Pro to write with AI."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"

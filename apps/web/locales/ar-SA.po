@@ -5090,6 +5090,7 @@ msgstr "جاري تحديث سيرتك الذاتية..."
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-badge.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "billing.badge.upgrade"
 msgstr "ترقية"
 
@@ -5097,6 +5098,10 @@ msgstr "ترقية"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.upgrade.title"
 msgstr "الترقية إلى Pro"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Upgrade to Pro to write with AI."
+msgstr "رقِّ حسابك إلى Pro للكتابة بالذكاء الاصطناعي."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"

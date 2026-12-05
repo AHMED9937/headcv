@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@headcv/ui/components/button";
 import { sanitizeHtml } from "@headcv/utils/sanitize";
+import { useDialogStore } from "@/dialogs/store";
+import { leaveOpenEditor } from "@/features/resume/ats/ats-navigation";
 import { getAiErrorMessage } from "@/libs/error-message";
 import { useInlineEditPreviewOverrideStore } from "@/libs/inline-edit-preview-override";
 import { useInlineResumeFormContext } from "@/libs/inline-resume-form-context";
@@ -60,6 +62,7 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 	const isEmpty = useEditorState({ editor, selector: ({ editor }) => editor.isEmpty });
 	const [pending, setPending] = useState<FieldAiAction | null>(null);
 	const [change, setChange] = useState<Change | null>(null);
+	const [needsUpgrade, setNeedsUpgrade] = useState(false);
 	const { mutateAsync } = useMutation({ ...orpc.ai.rewriteField.mutationOptions(), meta: { noInvalidate: true } });
 
 	// Undo would throw away anything typed after the AI's change, so the offer ends with the first edit.
@@ -77,6 +80,7 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 	const run = async (action: FieldAiAction, before: string) => {
 		const item = getOpenItem();
 		setPending(action);
+		setNeedsUpgrade(false);
 		// Typing while the AI works would be overwritten by its answer.
 		editor.setEditable(false, false);
 		try {
@@ -92,8 +96,11 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 			editor.commands.setContent(sanitizeHtml(text));
 			setChange({ action, before, after: editor.getHTML() });
 		} catch (error) {
-			// The upgrade dialog has already opened for a user without AI credits.
-			if (error instanceof ORPCError && error.code === "UPGRADE_REQUIRED") return;
+			// Offered here rather than in the upgrade dialog, which would replace this entry and lose its unsaved text.
+			if (error instanceof ORPCError && error.code === "UPGRADE_REQUIRED") {
+				setNeedsUpgrade(true);
+				return;
+			}
 			toast.error(t`The AI could not change this text.`, { description: getAiErrorMessage(error) });
 		} finally {
 			if (!editor.isDestroyed) editor.setEditable(true, false);
@@ -105,6 +112,11 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 		if (!change) return;
 		editor.commands.setContent(change.before);
 		setChange(null);
+	};
+
+	// The upgrade dialog takes the entry editor's place, so unsaved changes are asked about first, as on any leave.
+	const upgrade = async () => {
+		if (await leaveOpenEditor()) useDialogStore.getState().openDialog("billing.upgrade", { reason: "ai-limit" });
 	};
 
 	return (
@@ -126,6 +138,16 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 			</fieldset>
 
 			<div role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-xs">
+				{needsUpgrade && (
+					<>
+						<span>
+							<Trans>Upgrade to Pro to write with AI.</Trans>
+						</span>
+						<Button size="xs" variant="outline" onClick={() => void upgrade()}>
+							<Trans id="billing.badge.upgrade">Upgrade</Trans>
+						</Button>
+					</>
+				)}
 				{change && (
 					<>
 						<span>

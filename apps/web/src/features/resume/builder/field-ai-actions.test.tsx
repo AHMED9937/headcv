@@ -10,6 +10,7 @@ import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { useDialogStore } from "@/dialogs/store";
 import { useInlineEditPreviewOverrideStore } from "@/libs/inline-edit-preview-override";
 import { InlineResumeFormContext } from "@/libs/inline-resume-form-context";
 
@@ -176,14 +177,26 @@ describe("AI buttons under a resume field", () => {
 		expect(editor.isEditable).toBe(true);
 	});
 
-	it("leaves a user without AI credits to the upgrade dialog", async () => {
+	it("offers the upgrade in place to a user without AI credits, keeping the entry open", async () => {
 		mocks.rewrite.mockRejectedValue(new ORPCError("UPGRADE_REQUIRED"));
+		const guard = vi.fn(async () => true);
+		useDialogStore.setState({
+			presentation: "inline",
+			activeDialog: { type: "resume.sections.experience.update", data: { item: {} } } as never,
+			onBeforeClose: guard,
+		});
 		renderField();
 		await userEvent.click(await button("Improve writing"));
 
-		await waitFor(() => expect(editor.isEditable).toBe(true));
+		await waitFor(() => expect(status()).toHaveTextContent("Upgrade to Pro to write with AI."));
 		expect(mocks.toastError).not.toHaveBeenCalled();
 		expect(editor.getHTML()).toBe(BEFORE);
+		expect(useDialogStore.getState().activeDialog?.type).toBe("resume.sections.experience.update");
+
+		// Leaving the entry for the upgrade asks about its unsaved changes first.
+		await userEvent.click(await button("Upgrade"));
+		expect(guard).toHaveBeenCalled();
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-limit" } });
 	});
 
 	it("shows in an entry of the content editor when AI is set up", () => {
