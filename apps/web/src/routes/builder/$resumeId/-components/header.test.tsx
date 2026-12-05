@@ -15,6 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/dialogs/store", () => ({ useDialogStore: () => ({ openDialog: vi.fn() }) }));
 vi.mock("@/features/billing/plan-badge", () => ({ PlanBadge: () => null }));
+vi.mock("@/features/billing/use-subscription", () => ({ useSubscription: () => ({ sub: undefined }) }));
 vi.mock("@/features/builder/steps", () => ({
 	BUILDER_STEPS: [{ id: "work-experience", required: true }],
 	getStepLabel: () => "Work Experience",

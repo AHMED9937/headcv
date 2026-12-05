@@ -83,7 +83,7 @@ describe("Landing pricing", () => {
 		renderPricing();
 		expect(screen.getByText("Everything you need for a professional resume:")).toBeInTheDocument();
 		expect(screen.getByText("Includes all Free features, plus:")).toBeInTheDocument();
-		expect(screen.getByText("3 resumes")).toBeInTheDocument();
+		expect(screen.getByText("1 resume")).toBeInTheDocument();
 		expect(screen.getByText("Full design customization")).toBeInTheDocument();
 		expect(screen.queryByText(/cover letter/i)).not.toBeInTheDocument();
 	});

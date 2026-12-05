@@ -1,20 +1,39 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const dbState = vi.hoisted(() => ({ subscription: {} as Record<string, unknown>, resumeCount: 0 }));
+const dbState = vi.hoisted(() => ({
+	subscription: {} as Record<string, unknown>,
+	resumeCount: 0,
+	// What ran, in order, and on which connection: "db" outside a transaction, "tx" inside one.
+	calls: [] as string[],
+}));
 
 // Minimal chainable stand-in: subscription reads end in `.limit()`, the resume count in `.where()`.
-vi.mock("@headcv/db/client", () => ({
-	db: {
+vi.mock("@headcv/db/client", () => {
+	const connection = (name: "db" | "tx") => ({
 		select: (fields?: Record<string, unknown>) => ({
 			from: () => ({
-				where: () =>
-					fields && "count" in fields
-						? Promise.resolve([{ count: dbState.resumeCount }])
-						: { limit: () => Promise.resolve([dbState.subscription]) },
+				where: () => {
+					if (!(fields && "count" in fields)) return { limit: () => Promise.resolve([dbState.subscription]) };
+					dbState.calls.push(`${name}:count`);
+					return Promise.resolve([{ count: dbState.resumeCount }]);
+				},
 			}),
 		}),
-	},
-}));
+		insert: () => ({ values: () => Promise.resolve() }),
+		execute: (query: { queryChunks: unknown[] }) => {
+			dbState.calls.push(
+				`${name}:${JSON.stringify(query.queryChunks).includes("pg_advisory_xact_lock") ? "lock" : "sql"}`,
+			);
+			return Promise.resolve();
+		},
+	});
+	return {
+		db: {
+			...connection("db"),
+			transaction: (run: (tx: unknown) => Promise<unknown>) => run(connection("tx")),
+		},
+	};
+});
 
 const { billingService, entitlementService, getEffectiveAccess, getPlanLimits, getTrialEnd, hasUsedTrial } =
 	await import("./service");
@@ -104,13 +123,13 @@ describe("billingService.startTrialPass", () => {
 });
 
 describe("getPlanLimits", () => {
-	it("gives free users 3 resumes and every paid plan unlimited", () => {
-		expect(getPlanLimits("free").resumes).toBe(3);
+	it("gives free users 1 resume and every paid plan unlimited", () => {
+		expect(getPlanLimits("free").resumes).toBe(1);
 		expect(getPlanLimits("trial").resumes).toBe(-1);
 		expect(getPlanLimits("trial_pass").resumes).toBe(-1);
 		expect(getPlanLimits("monthly").resumes).toBe(-1);
 		expect(getPlanLimits("yearly").resumes).toBe(-1);
-		expect(getPlanLimits("unknown").resumes).toBe(3);
+		expect(getPlanLimits("unknown").resumes).toBe(1);
 	});
 });
 
@@ -120,16 +139,20 @@ describe("entitlementService.getResumeAllowance", () => {
 		dbState.resumeCount = 0;
 	});
 
-	it("lets a free user create up to 3 resumes", async () => {
-		dbState.resumeCount = 2;
+	it("lets a free user create their first resume", async () => {
 		await expect(entitlementService.getResumeAllowance("user-1")).resolves.toEqual({
-			used: 2,
-			limit: 3,
+			used: 0,
+			limit: 1,
 			canCreate: true,
 		});
 	});
 
-	it("blocks a free user's 4th resume", async () => {
+	it("blocks a free user's 2nd resume", async () => {
+		dbState.resumeCount = 1;
+		await expect(entitlementService.getResumeAllowance("user-1")).resolves.toMatchObject({ canCreate: false });
+	});
+
+	it("keeps blocking a free user who owned several resumes before the limit dropped", async () => {
 		dbState.resumeCount = 3;
 		await expect(entitlementService.getResumeAllowance("user-1")).resolves.toMatchObject({ canCreate: false });
 	});
@@ -148,9 +171,52 @@ describe("entitlementService.getResumeAllowance", () => {
 		dbState.subscription = { ...activeSubscription("monthly"), status: "on_hold" };
 		dbState.resumeCount = 5;
 		await expect(entitlementService.getResumeAllowance("user-1")).resolves.toMatchObject({
-			limit: 3,
+			limit: 1,
 			canCreate: false,
 		});
+	});
+});
+
+describe("entitlementService.createWithinResumeLimit", () => {
+	beforeEach(() => {
+		dbState.subscription = activeSubscription("free");
+		dbState.resumeCount = 0;
+		dbState.calls = [];
+	});
+
+	it("takes the per-user lock, then counts and creates inside the same transaction", async () => {
+		const create = vi.fn(async () => dbState.calls.push("tx:insert"));
+
+		await expect(entitlementService.createWithinResumeLimit("user-1", create)).resolves.toBe(true);
+		// The lock must come before the count: two requests at the same moment would otherwise both count 0.
+		expect(dbState.calls).toEqual(["tx:lock", "tx:count", "tx:insert"]);
+	});
+
+	it("does not create a free user's 2nd resume", async () => {
+		dbState.resumeCount = 1;
+		const create = vi.fn();
+
+		await expect(entitlementService.createWithinResumeLimit("user-1", create)).resolves.toBe(false);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("does not create for a lapsed Pro user who already owns resumes", async () => {
+		dbState.subscription = { ...activeSubscription("monthly"), status: "on_hold" };
+		dbState.resumeCount = 5;
+		const create = vi.fn();
+
+		await expect(entitlementService.createWithinResumeLimit("user-1", create)).resolves.toBe(false);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("creates for paid users without counting or locking", async () => {
+		dbState.subscription = activeSubscription("yearly");
+		dbState.resumeCount = 40;
+		const create = vi.fn();
+
+		await expect(entitlementService.createWithinResumeLimit("user-1", create)).resolves.toBe(true);
+		expect(create).toHaveBeenCalledOnce();
+		expect(dbState.calls).toEqual([]);
 	});
 });
 
