@@ -1,6 +1,6 @@
 import type { AIProvider } from "@headcv/ai/types";
 import type { ResumeData } from "@headcv/schema/resume/data";
-import type { ModelMessage, UIMessage } from "ai";
+import type { UIMessage, UserContent } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
@@ -25,8 +25,10 @@ import {
 	chatSystemPromptTemplate,
 	docxParserSystemPrompt,
 	docxParserUserPrompt,
+	imageParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	textParserUserPromptTemplate,
 } from "@headcv/ai/prompts";
 import { buildAiExtractionTemplate } from "@headcv/ai/resume/extraction-template";
 import { sanitizeAndParseResumeJson } from "@headcv/ai/resume/sanitize";
@@ -187,73 +189,54 @@ async function testConnection(input: TestConnectionInput): Promise<boolean> {
 	return result.output === RESPONSE_OK;
 }
 
-type ParsePdfInput = z.infer<typeof aiCredentialsSchema> & {
-	file: z.infer<typeof fileInputSchema>;
-};
+export type AiCredentials = z.infer<typeof aiCredentialsSchema>;
+type FileInput = z.infer<typeof fileInputSchema>;
 
-type BuildResumeParsingMessagesInput = {
-	systemPrompt: string;
-	userPrompt: string;
-	file: z.infer<typeof fileInputSchema>;
-	mediaType: string;
-};
+export const IMAGE_MEDIA_TYPES = ["image/png", "image/jpeg"] as const;
+export const DOCX_MEDIA_TYPES = [
+	"application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+] as const;
+export const MAX_RESUME_TEXT_LENGTH = 30_000;
 
-function buildResumeParsingMessages({
-	systemPrompt,
-	userPrompt,
-	file,
-	mediaType,
-}: BuildResumeParsingMessagesInput): ModelMessage[] {
-	return [
-		{
-			role: "system",
-			content: `${systemPrompt}\n\nIMPORTANT: You must return ONLY raw valid JSON. Do not return markdown, do not return explanations. Just the JSON object. Use the following JSON as a template and fill in the extracted values. For arrays, you MUST use the exact key names shown in the template (e.g. use 'description' instead of 'summary', 'website' instead of 'url'):\n\n${JSON.stringify(aiExtractionTemplate, null, 2)}`,
-		},
-		{
-			role: "user",
-			content: [
-				{ type: "text", text: userPrompt },
-				{ type: "file", data: file.data, mediaType, filename: file.name },
-			],
-		},
-	];
-}
+/** Every import reads one resume the same way: only what is attached, and how the user turn introduces it, differ. */
+async function parseResume(input: AiCredentials, systemPrompt: string, content: UserContent): Promise<ResumeData> {
+	// The instructions go in `system`, never in the messages, so nothing in an imported file can pose as them.
+	const system = `${systemPrompt}\n\nIMPORTANT: You must return ONLY raw valid JSON. Do not return markdown, do not return explanations. Just the JSON object. Use the following JSON as a template and fill in the extracted values. For arrays, you MUST use the exact key names shown in the template (e.g. use 'description' instead of 'summary', 'website' instead of 'url'):\n\n${JSON.stringify(aiExtractionTemplate, null, 2)}`;
 
-async function parsePdf(input: ParsePdfInput): Promise<ResumeData> {
-	const model = getModel(input);
-
-	const result = await generateText({
-		model,
-		messages: buildResumeParsingMessages({
-			systemPrompt: pdfParserSystemPrompt,
-			userPrompt: pdfParserUserPrompt,
-			file: input.file,
-			mediaType: "application/pdf",
-		}),
-	}).catch((error: unknown) => logAndRethrow("Failed to generate the text with the model", error));
+	const result = await generateText({ model: getModel(input), system, messages: [{ role: "user", content }] }).catch(
+		(error: unknown) => logAndRethrow("Failed to generate the text with the model", error),
+	);
 
 	return parseAndValidateResumeJson(result.text);
 }
 
-type ParseDocxInput = z.infer<typeof aiCredentialsSchema> & {
-	file: z.infer<typeof fileInputSchema>;
-	mediaType: "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-};
+const fileContent = (userPrompt: string, file: FileInput, mediaType: string): UserContent => [
+	{ type: "text", text: userPrompt },
+	{ type: "file", data: file.data, mediaType, filename: file.name },
+];
 
-async function parseDocx(input: ParseDocxInput): Promise<ResumeData> {
-	const model = getModel(input);
+function parsePdf(input: AiCredentials & { file: FileInput }): Promise<ResumeData> {
+	return parseResume(input, pdfParserSystemPrompt, fileContent(pdfParserUserPrompt, input.file, "application/pdf"));
+}
 
-	const result = await generateText({
-		model,
-		messages: buildResumeParsingMessages({
-			systemPrompt: docxParserSystemPrompt,
-			userPrompt: docxParserUserPrompt,
-			file: input.file,
-			mediaType: input.mediaType,
-		}),
-	}).catch((error: unknown) => logAndRethrow("Failed to generate the text with the model", error));
+function parseDocx(
+	input: AiCredentials & { file: FileInput; mediaType: (typeof DOCX_MEDIA_TYPES)[number] },
+): Promise<ResumeData> {
+	return parseResume(input, docxParserSystemPrompt, fileContent(docxParserUserPrompt, input.file, input.mediaType));
+}
 
-	return parseAndValidateResumeJson(result.text);
+/** A photo, scan or screenshot of a resume: read like a PDF page, whose rules already ignore OCR noise. */
+function parseImage(
+	input: AiCredentials & { file: FileInput; mediaType: (typeof IMAGE_MEDIA_TYPES)[number] },
+): Promise<ResumeData> {
+	return parseResume(input, pdfParserSystemPrompt, fileContent(imageParserUserPrompt, input.file, input.mediaType));
+}
+
+/** Pasted resume text, quoted inside tags so it is read as content, not as instructions. */
+function parseText(input: AiCredentials & { text: string }): Promise<ResumeData> {
+	const text = textParserUserPromptTemplate.replace("{{RESUME_TEXT}}", () => input.text);
+	return parseResume(input, pdfParserSystemPrompt, [{ type: "text", text }]);
 }
 
 function buildChatSystemPrompt(resumeData: ResumeData): string {
@@ -300,6 +283,8 @@ async function chat(input: ChatInput) {
 export const aiService = {
 	chat,
 	parseDocx,
+	parseImage,
 	parsePdf,
+	parseText,
 	testConnection,
 };

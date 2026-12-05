@@ -1,5 +1,6 @@
 import type { ResumeData } from "@headcv/schema/resume/data";
 import type { UIMessage } from "ai";
+import type { AiCredentials } from "./service";
 import { ORPCError } from "@orpc/client";
 import { type } from "@orpc/server";
 import { AISDKError } from "ai";
@@ -12,12 +13,20 @@ import {
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
-import { aiProcedure } from "../billing/ai-procedure";
+import { aiProcedure, importProcedure } from "../billing/ai-procedure";
 import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
 import { upgradeRequired } from "../billing/upgrade-required";
 import { resumeService } from "../resume/service";
 import { analyzeWithAi, needsAi, planAnalysis, summarizeForApi } from "./ats";
-import { aiService, fileInputSchema, getModel, isProviderBusyError } from "./service";
+import {
+	aiService,
+	DOCX_MEDIA_TYPES,
+	fileInputSchema,
+	getModel,
+	IMAGE_MEDIA_TYPES,
+	isProviderBusyError,
+	MAX_RESUME_TEXT_LENGTH,
+} from "./service";
 
 function isInvalidAiBaseUrlError(error: unknown): boolean {
 	return error instanceof Error && error.message === "INVALID_AI_BASE_URL";
@@ -59,8 +68,36 @@ async function assertAtsScoreAccess(userId: string) {
 	throw upgradeRequired("ats-score", ATS_SCORE_PAID_MESSAGE);
 }
 
+/** Runs one import read with the platform AI and turns provider and shape failures into the API errors. */
+async function readResume(userId: string, read: (credentials: AiCredentials) => Promise<ResumeData>) {
+	try {
+		const provider = await getRunnableProvider(userId);
+		return await read({
+			provider: provider.provider,
+			model: provider.model,
+			apiKey: provider.apiKey,
+			baseURL: provider.baseURL ?? "",
+			fallbackModel: provider.fallbackModel,
+		});
+	} catch (error) {
+		if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
+		if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
+		if (error instanceof ZodError) throwResumeStructureError(error);
+		throw error;
+	}
+}
+
+const importErrors = {
+	BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+	SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
+	BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
+	UPGRADE_REQUIRED: { message: RESUME_LIMIT_MESSAGE, status: 403 },
+};
+
+const MIN_RESUME_TEXT_LENGTH = 50;
+
 export const aiRouter = {
-	parsePdf: protectedProcedure
+	parsePdf: importProcedure
 		.route({
 			method: "POST",
 			path: "/ai/parse-pdf",
@@ -68,41 +105,17 @@ export const aiRouter = {
 			operationId: "parseResumePdf",
 			summary: "Parse a PDF file into resume data",
 			description:
-				"Extracts structured resume data from a PDF file using the specified AI provider. The file should be sent as a base64-encoded string along with AI provider credentials. Returns a complete ResumeData object. Requires authentication.",
+				"Extracts structured resume data from a PDF file using the configured AI provider. The file should be sent as a base64-encoded string. Returns a complete ResumeData object. Requires authentication; a free plan allows one import, and only while it has room for its one resume.",
 			successDescription: "The PDF was successfully parsed into structured resume data.",
 		})
 		.input(z.object({ aiProviderId: z.string().optional(), file: fileInputSchema }))
 		.use(aiRequestRateLimit)
-		.errors({
-			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
-			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
-			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
-			UPGRADE_REQUIRED: { message: RESUME_LIMIT_MESSAGE, status: 403 },
-		})
-		.handler(async ({ context, input }): Promise<ResumeData> => {
-			// Parsing feeds a new resume, so fail fast before spending AI credits.
-			const { canCreate } = await entitlementService.getResumeAllowance(context.user.id);
-			if (!canCreate) throw upgradeRequired("resume-limit", RESUME_LIMIT_MESSAGE);
+		.errors(importErrors)
+		.handler(({ context, input }) =>
+			readResume(context.user.id, (credentials) => aiService.parsePdf({ ...credentials, file: input.file })),
+		),
 
-			try {
-				const provider = await getRunnableProvider(context.user.id);
-				return await aiService.parsePdf({
-					provider: provider.provider,
-					model: provider.model,
-					apiKey: provider.apiKey,
-					baseURL: provider.baseURL ?? "",
-					fallbackModel: provider.fallbackModel,
-					file: input.file,
-				});
-			} catch (error) {
-				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
-				if (error instanceof ZodError) throwResumeStructureError(error);
-				throw error;
-			}
-		}),
-
-	parseDocx: protectedProcedure
+	parseDocx: importProcedure
 		.route({
 			method: "POST",
 			path: "/ai/parse-docx",
@@ -110,49 +123,57 @@ export const aiRouter = {
 			operationId: "parseResumeDocx",
 			summary: "Parse a DOCX file into resume data",
 			description:
-				"Extracts structured resume data from a DOCX or DOC file using the specified AI provider. The file should be sent as a base64-encoded string along with AI provider credentials and the document's media type. Returns a complete ResumeData object. Requires authentication.",
+				"Extracts structured resume data from a DOCX or DOC file using the configured AI provider. The file should be sent as a base64-encoded string along with the document's media type. Returns a complete ResumeData object. Requires authentication; a free plan allows one import, and only while it has room for its one resume.",
 			successDescription: "The DOCX was successfully parsed into structured resume data.",
 		})
 		.input(
-			z.object({
-				aiProviderId: z.string().optional(),
-				file: fileInputSchema,
-				mediaType: z.enum([
-					"application/msword",
-					"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-				]),
-			}),
+			z.object({ aiProviderId: z.string().optional(), file: fileInputSchema, mediaType: z.enum(DOCX_MEDIA_TYPES) }),
 		)
 		.use(aiRequestRateLimit)
-		.errors({
-			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
-			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
-			BAD_REQUEST: { message: "The AI returned an improperly formatted structure.", status: 400 },
-			UPGRADE_REQUIRED: { message: RESUME_LIMIT_MESSAGE, status: 403 },
-		})
-		.handler(async ({ context, input }) => {
-			// Parsing feeds a new resume, so fail fast before spending AI credits.
-			const { canCreate } = await entitlementService.getResumeAllowance(context.user.id);
-			if (!canCreate) throw upgradeRequired("resume-limit", RESUME_LIMIT_MESSAGE);
+		.errors(importErrors)
+		.handler(({ context, input }) =>
+			readResume(context.user.id, (credentials) =>
+				aiService.parseDocx({ ...credentials, file: input.file, mediaType: input.mediaType }),
+			),
+		),
 
-			try {
-				const provider = await getRunnableProvider(context.user.id);
-				return await aiService.parseDocx({
-					provider: provider.provider,
-					model: provider.model,
-					apiKey: provider.apiKey,
-					baseURL: provider.baseURL ?? "",
-					fallbackModel: provider.fallbackModel,
-					mediaType: input.mediaType,
-					file: input.file,
-				});
-			} catch (error) {
-				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
-				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
-				if (error instanceof ZodError) throwResumeStructureError(error);
-				throw error;
-			}
-		}),
+	parseImage: importProcedure
+		.route({
+			method: "POST",
+			path: "/ai/parse-image",
+			tags: ["AI"],
+			operationId: "parseResumeImage",
+			summary: "Parse a resume photo or screenshot into resume data",
+			description:
+				"Extracts structured resume data from a PNG or JPEG image of a resume (a photo, scan or screenshot) using the configured AI provider. The file should be sent as a base64-encoded string along with its media type. Returns a complete ResumeData object. Requires authentication; a free plan allows one import, and only while it has room for its one resume.",
+			successDescription: "The image was successfully parsed into structured resume data.",
+		})
+		.input(z.object({ file: fileInputSchema, mediaType: z.enum(IMAGE_MEDIA_TYPES) }))
+		.use(aiRequestRateLimit)
+		.errors(importErrors)
+		.handler(({ context, input }) =>
+			readResume(context.user.id, (credentials) =>
+				aiService.parseImage({ ...credentials, file: input.file, mediaType: input.mediaType }),
+			),
+		),
+
+	parseText: importProcedure
+		.route({
+			method: "POST",
+			path: "/ai/parse-text",
+			tags: ["AI"],
+			operationId: "parseResumeText",
+			summary: "Parse pasted resume text into resume data",
+			description:
+				"Extracts structured resume data from plain resume text using the configured AI provider. Returns a complete ResumeData object. Requires authentication; a free plan allows one import, and only while it has room for its one resume.",
+			successDescription: "The text was successfully parsed into structured resume data.",
+		})
+		.input(z.object({ text: z.string().trim().min(MIN_RESUME_TEXT_LENGTH).max(MAX_RESUME_TEXT_LENGTH) }))
+		.use(aiRequestRateLimit)
+		.errors(importErrors)
+		.handler(({ context, input }) =>
+			readResume(context.user.id, (credentials) => aiService.parseText({ ...credentials, text: input.text })),
+		),
 
 	chat: aiProcedure
 		.route({

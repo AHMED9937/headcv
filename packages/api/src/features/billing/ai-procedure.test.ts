@@ -18,11 +18,25 @@ vi.mock("@headcv/db/client", () => ({ db: {} }));
 const mocks = vi.hoisted(() => ({
 	paid: false,
 	work: vi.fn(async () => ({ id: "ran" })),
+	canCreate: true,
+	importCredit: true,
+	giveBack: vi.fn(async () => {}),
+	read: vi.fn(async () => ({ basics: { name: "Ada" } })),
 }));
 vi.mock("./service", () => ({
-	entitlementService: { hasPaidAccess: async () => mocks.paid, reserveAiChat: async () => true },
+	entitlementService: {
+		hasPaidAccess: async () => mocks.paid,
+		reserveAiChat: async () => true,
+		getResumeAllowance: async () => ({ canCreate: mocks.canCreate }),
+		reserveImport: async () => (mocks.importCredit ? mocks.giveBack : null),
+	},
 	ATS_SCORE_PAID_MESSAGE: "ats",
+	IMPORT_LIMIT_MESSAGE: "import limit",
 	RESUME_LIMIT_MESSAGE: "limit",
+}));
+vi.mock("../ai/service", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../ai/service")>()),
+	aiService: { parsePdf: mocks.read, parseDocx: mocks.read, parseImage: mocks.read, parseText: mocks.read },
 }));
 vi.mock("../agent/service", () => ({
 	agentService: {
@@ -31,7 +45,9 @@ vi.mock("../agent/service", () => ({
 		attachments: { create: mocks.work },
 	},
 }));
-vi.mock("../ai-providers/service", () => ({ aiProvidersService: { getDefaultRunnable: mocks.work } }));
+vi.mock("../ai-providers/service", () => ({
+	aiProvidersService: { getDefaultRunnable: async () => ({ provider: "gemini", model: "m", apiKey: "k" }) },
+}));
 vi.mock("../resume/service", () => ({ resumeService: { getById: mocks.work } }));
 
 const { aiRouter } = await import("../ai/router");
@@ -66,6 +82,68 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	session.user = { id: "user-1", email: "owner@example.com", name: "Owner" };
 	mocks.paid = false;
+	mocks.canCreate = true;
+	mocks.importCredit = true;
+	mocks.read.mockResolvedValue({ basics: { name: "Ada" } });
+});
+
+const file = { name: "cv", data: "ZmFrZQ==" };
+const importProcedures = [
+	["ai.parsePdf", () => call(aiRouter.parsePdf, { file }, { context })],
+	[
+		"ai.parseDocx",
+		() =>
+			call(
+				aiRouter.parseDocx,
+				{ file, mediaType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" },
+				{ context },
+			),
+	],
+	["ai.parseImage", () => call(aiRouter.parseImage, { file, mediaType: "image/png" }, { context })],
+	["ai.parseText", () => call(aiRouter.parseText, { text: "Ada Lovelace, analyst. ".repeat(4) }, { context })],
+] as const;
+
+// Reading an existing resume is the one AI a free user gets: it is how they make their one resume.
+describe.each(importProcedures)("%s on the free plan", (_name, run) => {
+	it("reads the resume while the free user has room and their import", async () => {
+		await expect(run()).resolves.toEqual({ basics: { name: "Ada" } });
+		expect(mocks.giveBack).not.toHaveBeenCalled();
+	});
+
+	it("refuses once the free resume exists, before taking the import or calling the AI", async () => {
+		mocks.canCreate = false;
+		await expect(run()).rejects.toMatchObject({ status: 403, data: { reason: "resume-limit" } });
+		expect(mocks.read).not.toHaveBeenCalled();
+	});
+
+	it("refuses once the free import is used, before calling the AI", async () => {
+		mocks.importCredit = false;
+		await expect(run()).rejects.toMatchObject({ status: 403, data: { reason: "import-limit" } });
+		expect(mocks.read).not.toHaveBeenCalled();
+	});
+
+	it("gives the import back when reading fails", async () => {
+		mocks.read.mockRejectedValue(new Error("model down"));
+		await expect(run()).rejects.toThrow();
+		expect(mocks.giveBack).toHaveBeenCalledOnce();
+	});
+});
+
+describe("import input checks", () => {
+	it("refuses an image type it does not read", async () => {
+		await expect(
+			call(aiRouter.parseImage, { file, mediaType: "image/gif" } as never, { context }),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+		});
+		expect(mocks.read).not.toHaveBeenCalled();
+		expect(mocks.giveBack).toHaveBeenCalledOnce();
+	});
+
+	it("refuses pasted text too short to be a resume", async () => {
+		await expect(call(aiRouter.parseText, { text: "hi" }, { context })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+		expect(mocks.read).not.toHaveBeenCalled();
+	});
 });
 
 describe.each(aiProcedures)("%s on the free plan", (_name, run) => {
