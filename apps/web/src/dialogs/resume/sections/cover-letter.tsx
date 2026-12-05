@@ -154,7 +154,11 @@ const CoverLetterForm = withForm({
 							<FormLabel>
 								<Trans>Recipient</Trans>
 							</FormLabel>
-							<FormControl render={<RichInput value={field.state.value} onChange={(v) => field.handleChange(v)} />} />
+							<FormControl
+								render={
+									<RichInput aiActions={false} value={field.state.value} onChange={(v) => field.handleChange(v)} />
+								}
+							/>
 							<FormMessage errors={field.state.meta.errors} />
 						</FormItem>
 					)}

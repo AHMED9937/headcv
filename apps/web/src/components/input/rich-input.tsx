@@ -62,6 +62,7 @@ import { Toggle } from "@headcv/ui/components/toggle";
 import { cn } from "@headcv/utils/style";
 import { AtsLineHighlight, useAtsEditorHighlight } from "@/features/resume/ats/ats-editor-highlight";
 import { AtsLineAction } from "@/features/resume/ats/ats-line-action";
+import { FieldAiActions } from "@/features/resume/builder/field-ai-actions";
 import { usePrompt } from "@/hooks/use-prompt";
 import { isRTL } from "@/libs/locale";
 import { ColorPicker } from "./color-picker";
@@ -97,9 +98,14 @@ type Props = UseEditorOptions & {
 	style?: React.CSSProperties;
 	className?: string;
 	editorClassName?: string;
+	/**
+	 * The AI writing buttons under the field (Improve writing, Suggest content, ...). They only ever show inside an
+	 * entry of the content editor; set false for a field there that is not resume text, such as an address.
+	 */
+	aiActions?: boolean;
 };
 
-export function RichInput({ value, onChange, style, className, editorClassName, ...options }: Props) {
+export function RichInput({ value, onChange, style, className, editorClassName, aiActions = true, ...options }: Props) {
 	const { i18n } = useLingui();
 	const textDirection = isRTL(i18n.locale) ? "rtl" : undefined;
 
@@ -144,6 +150,7 @@ export function RichInput({ value, onChange, style, className, editorClassName, 
 				<EditorToolbar editor={editor} isFullscreen={false} />
 				<EditorContent editor={editor} />
 				<AtsLineAction editor={editor} />
+				{aiActions && <FieldAiActions editor={editor} />}
 			</div>
 		</EditorContext>
 	);

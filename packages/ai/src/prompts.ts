@@ -10,6 +10,7 @@ const docxParserSystemPrompt = readPrompt("docx-parser-system.md");
 const docxParserUserPrompt = readPrompt("docx-parser-user.md");
 const pdfParserSystemPrompt = readPrompt("pdf-parser-system.md");
 const pdfParserUserPrompt = readPrompt("pdf-parser-user.md");
+const rewriteFieldSystemPrompt = readPrompt("rewrite-field-system.md");
 
 export {
 	analyzeResumeSystemPrompt,
@@ -18,4 +19,5 @@ export {
 	docxParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	rewriteFieldSystemPrompt,
 };

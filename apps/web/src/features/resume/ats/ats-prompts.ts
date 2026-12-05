@@ -1,19 +1,11 @@
 import type { AtsEntry, AtsIssue, AtsTarget } from "@headcv/resume/ats";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
+import { describeItem } from "@/libs/resume/describe-item";
 import { getCheckText } from "./ats-labels";
 
 /** "A, B, C" in English, "A، وB، وC" in Arabic: the list style of the language the prompt is written in. */
 const formatList = (items: string[]) => new Intl.ListFormat(i18n.locale, { type: "unit" }).format(items);
-
-const firstText = (value: object, keys: string[]) =>
-	keys
-		.map((key) => (value as Record<string, unknown>)[key])
-		.find((field): field is string => typeof field === "string" && field.trim() !== "")
-		?.trim();
-
-const WHAT = ["position", "degree", "title", "name", "language"];
-const WHERE = ["company", "school", "organization", "awarder", "issuer", "publisher"];
 
 /** Names an entry the way its owner would: "Flutter Developer, ASD SmartCare". */
 export function describeEntry(entries: AtsEntry[], target: AtsTarget): string | undefined {
@@ -23,8 +15,7 @@ export function describeEntry(entries: AtsEntry[], target: AtsTarget): string | 
 	if (!entry) return undefined;
 	const roles = "roles" in entry.item ? (entry.item.roles ?? []) : [];
 	const role = target.roleId ? roles.find(({ id }) => id === target.roleId) : undefined;
-	const what = (role && firstText(role, WHAT)) ?? firstText(entry.item, WHAT);
-	return [what, firstText(entry.item, WHERE)].filter(Boolean).join(", ") || undefined;
+	return describeItem(entry.item, role);
 }
 
 /**

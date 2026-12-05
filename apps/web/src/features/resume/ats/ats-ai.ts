@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { ATS_ANALYSIS_VERSION } from "@headcv/schema/resume/analysis";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { saveResumeNow } from "@/features/resume/builder/draft";
-import { getOrpcErrorMessage } from "@/libs/error-message";
+import { getAiErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 import { closeOpenEditor, leaveOpenEditor } from "./ats-navigation";
 import { describeEntry, getChatPrompt } from "./ats-prompts";
@@ -45,17 +45,6 @@ export const inertAtsAi: AtsAi = {
 	askAI: noop,
 };
 
-const aiErrorMessage = (error: unknown) =>
-	getOrpcErrorMessage(error, {
-		byCode: {
-			BAD_GATEWAY: t`Could not reach the AI provider. Please try again.`,
-			SERVICE_UNAVAILABLE: t`The AI is very busy right now. Please try again in a minute.`,
-			BAD_REQUEST: t`The AI returned an invalid answer. Please try again.`,
-			TOO_MANY_REQUESTS: t`Too many requests. Please wait a moment and try again.`,
-		},
-		fallback: t`Something went wrong. Please try again.`,
-	});
-
 /** The AI side of the HeadCV ATS Score: checking lines, and handing issues to the AI Assistant. */
 export function useAtsAi({
 	resumeId,
@@ -82,7 +71,7 @@ export function useAtsAi({
 		...orpc.ai.analyzeResume.mutationOptions(),
 		meta: { noInvalidate: true },
 		onSuccess: (saved) => queryClient.setQueryData(analysisOptions.queryKey, saved),
-		onError: (error) => toast.error(t`Your resume could not be checked.`, { description: aiErrorMessage(error) }),
+		onError: (error) => toast.error(t`Your resume could not be checked.`, { description: getAiErrorMessage(error) }),
 	});
 
 	const outdated = ats !== null && ats.version !== ATS_ANALYSIS_VERSION;

@@ -466,6 +466,10 @@ msgstr "AI agent setup is not available yet."
 msgid "AI Assistant"
 msgstr "AI Assistant"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "AI changed this text."
+msgstr "AI changed this text."
+
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "AI changes kept."
 msgstr "AI changes kept."
@@ -1179,7 +1183,7 @@ msgstr "Copy URL"
 #. Error description when AI provider cannot be reached during resume analysis
 #. Error shown when AI provider is unreachable during PDF/DOCX resume import
 #: src/dialogs/resume/import.tsx
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Could not reach the AI provider. Please try again."
 msgstr "Could not reach the AI provider. Please try again."
@@ -1681,6 +1685,7 @@ msgid "Edit summary directly"
 msgstr "Edit summary directly"
 
 #: src/features/resume/builder/edit-actions.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "Edit with AI"
 msgstr "Edit with AI"
 
@@ -2264,6 +2269,10 @@ msgstr "Google"
 msgid "Grade"
 msgstr "Grade"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Grammar check"
+msgstr "Grammar check"
+
 #: src/routes/__root.tsx
 msgid "HeadCV"
 msgstr "HeadCV"
@@ -2497,6 +2506,10 @@ msgstr "Importing your resume..."
 #: src/dialogs/resume/import.tsx
 msgid "Importing…"
 msgstr "Importing…"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Improve writing"
+msgstr "Improve writing"
 
 #: src/features/billing/plan-picker.tsx
 #: src/routes/_home/-sections/pricing.tsx
@@ -3644,6 +3657,10 @@ msgstr "Replace leftover template text"
 msgid "Replace Photo"
 msgstr "Replace Photo"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Replace the [brackets] with your own details."
+msgstr "Replace the [brackets] with your own details."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/information.tsx
 msgid "Report a Bug"
 msgstr "Report a Bug"
@@ -4025,6 +4042,10 @@ msgstr "Sharing"
 msgid "Short bullet points are easier to scan than one long paragraph."
 msgstr "Short bullet points are easier to scan than one long paragraph."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Shorter"
+msgstr "Shorter"
+
 #: src/routes/builder/$resumeId/-components/inline-section-editor.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-menu.tsx
@@ -4229,7 +4250,6 @@ msgstr "Something went wrong while analyzing your resume."
 msgid "Something went wrong while signing you in. Please try again."
 msgstr "Something went wrong while signing you in. Please try again."
 
-#: src/features/resume/ats/ats-ai.ts
 #: src/libs/error-message.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "Something went wrong. Please try again."
@@ -4384,6 +4404,10 @@ msgstr "Strong lines follow the XYZ formula: accomplished X, as measured by Y, b
 msgid "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
 msgstr "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Suggest content"
+msgstr "Suggest content"
+
 #: src/components/skill-suggestions.tsx
 msgid "Suggested skills for this role"
 msgstr "Suggested skills for this role"
@@ -4473,6 +4497,10 @@ msgstr "The agent needs your input."
 msgid "The AI checks have improved. Check again to see what they find."
 msgstr "The AI checks have improved. Check again to see what they find."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "The AI could not change this text."
+msgstr "The AI could not change this text."
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "The AI couldn't apply the changes."
 msgstr "The AI couldn't apply the changes."
@@ -4483,7 +4511,7 @@ msgstr "The AI is updating your resume…"
 
 #. Error shown when every AI model is too busy to answer (resume import, ATS Score check)
 #: src/dialogs/resume/import.tsx
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "The AI is very busy right now. Please try again in a minute."
 msgstr "The AI is very busy right now. Please try again in a minute."
 
@@ -4492,7 +4520,7 @@ msgstr "The AI is very busy right now. Please try again in a minute."
 msgid "The AI returned an invalid analysis format. Please try again."
 msgstr "The AI returned an invalid analysis format. Please try again."
 
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "The AI returned an invalid answer. Please try again."
 msgstr "The AI returned an invalid answer. Please try again."
 
@@ -4778,7 +4806,7 @@ msgstr "Toggle right sidebar"
 msgid "Toggle threads"
 msgstr "Toggle threads"
 
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Too many requests. Please wait a moment and try again."
 
@@ -4801,6 +4829,7 @@ msgid "billing.badge.trialDays"
 msgstr "Trial · {trialDaysLeft}d left"
 
 #: src/features/resume/ats/ats-panel.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -4905,6 +4934,10 @@ msgstr "Typography"
 #: src/components/input/rich-input.tsx
 msgid "Underline"
 msgstr "Underline"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Undo"
+msgstr "Undo"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -5053,6 +5086,7 @@ msgstr "Updating your resume..."
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-badge.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "billing.badge.upgrade"
 msgstr "Upgrade"
 
@@ -5060,6 +5094,10 @@ msgstr "Upgrade"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.upgrade.title"
 msgstr "Upgrade to Pro"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Upgrade to Pro to let AI edit your resume."
+msgstr "Upgrade to Pro to let AI edit your resume."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"

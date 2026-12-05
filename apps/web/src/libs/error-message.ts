@@ -40,6 +40,19 @@ export function getAgentErrorMessage(error: unknown, fallback: string, byCode?: 
 	});
 }
 
+/** What went wrong with a request that asked the AI, in words the user can act on. */
+export function getAiErrorMessage(error: unknown): string {
+	return getOrpcErrorMessage(error, {
+		byCode: {
+			BAD_GATEWAY: t`Could not reach the AI provider. Please try again.`,
+			SERVICE_UNAVAILABLE: t`The AI is very busy right now. Please try again in a minute.`,
+			BAD_REQUEST: t`The AI returned an invalid answer. Please try again.`,
+			TOO_MANY_REQUESTS: t`Too many requests. Please wait a moment and try again.`,
+		},
+		fallback: t`Something went wrong. Please try again.`,
+	});
+}
+
 export function getResumeErrorMessage(error: unknown): string {
 	return getOrpcErrorMessage(error, {
 		byCode: {
