@@ -49,10 +49,16 @@ export function PlanBadge({ compact = false, className }: PlanBadgeProps) {
 				<Button
 					size="sm"
 					onClick={() => openDialog("billing.upgrade", { reason: "badge" })}
-					className="gap-1.5 bg-linear-to-r from-primary to-primary/80 font-semibold shadow-sm transition-transform hover:scale-[1.03]"
+					className={cn(
+						"gap-1.5 bg-linear-to-r from-primary to-primary/80 font-semibold shadow-sm transition-transform hover:scale-[1.03]",
+						// Crowded phone headers keep the icon; the name stays for screen readers.
+						compact && "max-sm:px-2",
+					)}
 				>
 					<SparkleIcon weight="fill" aria-hidden="true" className="size-4 text-accent" />
-					<Trans id="billing.badge.upgrade">Upgrade</Trans>
+					<span className={cn(compact && "max-sm:sr-only")}>
+						<Trans id="billing.badge.upgrade">Upgrade</Trans>
+					</span>
 				</Button>
 			)}
 		</div>

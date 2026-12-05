@@ -45,12 +45,13 @@ export function DownloadPdfButton({ resume, className }: DownloadPdfButtonProps)
 			disabled={!resume || isDownloading}
 			onClick={() => void download(resume)}
 			aria-label={t`Download PDF`}
-			className={cn("h-11 shrink-0 gap-2.5 rounded-xl ps-4 pe-2 font-semibold shadow-sm", className)}
+			className={cn("h-11 shrink-0 gap-2.5 rounded-xl px-4 font-semibold shadow-sm sm:pe-2", className)}
 		>
 			<Trans comment="Button that saves the resume as a PDF file">Download</Trans>
 			<span
 				aria-hidden="true"
-				className="flex size-7 items-center justify-center rounded-lg border border-primary-foreground/35 bg-primary-foreground/10"
+				// On phones the label carries the button, so the resume name beside it keeps its room.
+				className="hidden size-7 items-center justify-center rounded-lg border border-primary-foreground/35 bg-primary-foreground/10 sm:flex"
 			>
 				{isDownloading ? (
 					<CircleNotchIcon className="size-4 animate-spin" />
