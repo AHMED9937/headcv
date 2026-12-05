@@ -46,7 +46,8 @@ async function readFile(file: File): Promise<ResumeData> {
 }
 
 const tabClassName =
-	"h-11 flex-1 rounded-xl border-border px-4 font-medium text-foreground sm:flex-none sm:px-8 data-active:border-primary data-active:bg-primary/10 data-active:text-primary";
+	// The base line style draws an underline and clears the fill; the agreed design is a tinted, outlined pill instead.
+	"h-11 flex-1 rounded-xl border-border px-4 font-medium text-foreground after:hidden sm:flex-none sm:px-8 data-active:border-primary! data-active:bg-primary/10! data-active:text-primary";
 
 export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 	const navigate = useNavigate();
