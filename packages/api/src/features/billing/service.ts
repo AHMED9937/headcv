@@ -25,19 +25,24 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 interface PlanLimits {
 	resumes: number; // resumes owned at once; -1 = unlimited
 	aiChats: number; // -1 = unlimited
+	imports: number; // files or text read by AI into a resume; -1 = unlimited
 }
 
 // Free users cannot delete resumes, so "owned at once" is also "ever created" for them: one resume, for good.
+// Their one import is the only AI they get: reading their existing resume is how they start.
 const PLAN_LIMITS: Record<PlanSlug, PlanLimits> = {
-	free: { resumes: 1, aiChats: 0 },
-	trial: { resumes: -1, aiChats: -1 },
-	trial_pass: { resumes: -1, aiChats: -1 },
-	monthly: { resumes: -1, aiChats: -1 },
-	yearly: { resumes: -1, aiChats: -1 },
+	free: { resumes: 1, aiChats: 0, imports: 1 },
+	trial: { resumes: -1, aiChats: -1, imports: -1 },
+	trial_pass: { resumes: -1, aiChats: -1, imports: -1 },
+	monthly: { resumes: -1, aiChats: -1, imports: -1 },
+	yearly: { resumes: -1, aiChats: -1, imports: -1 },
 };
 
 /** Shared by every resume-creating path; the web client maps "resume limit" to its upgrade prompt. */
 export const RESUME_LIMIT_MESSAGE = "Free plan resume limit reached. Upgrade your plan for unlimited resumes.";
+
+/** The free import is used; the web client maps the reason to its upgrade prompt. */
+export const IMPORT_LIMIT_MESSAGE = "Free plan import limit reached. Upgrade your plan for unlimited imports.";
 
 /** The HeadCV ATS Score is a Pro feature; the web client maps the reason to its upgrade prompt. */
 export const ATS_SCORE_PAID_MESSAGE = "The HeadCV ATS Score is a Pro feature. Upgrade your plan to use it.";
@@ -50,6 +55,13 @@ export type ResumeWriter = Pick<typeof db, "select" | "insert">;
 
 export function getPlanLimits(plan: string): PlanLimits {
 	return PLAN_LIMITS[plan as PlanSlug] ?? PLAN_LIMITS.free;
+}
+
+/** Imports the user can still start (-1 = unlimited). None once the resume slot is taken: an import makes a resume. */
+export function getImportsLeft(limits: PlanLimits, importsUsed: number, resumesUsed: number): number {
+	if (limits.resumes !== -1 && resumesUsed >= limits.resumes) return 0;
+	if (limits.imports === -1) return -1;
+	return Math.max(0, limits.imports - importsUsed);
 }
 
 /**
@@ -363,6 +375,31 @@ export const entitlementService = {
 			.where(sql`${userUsage.userId} = ${userId} AND ${userUsage.aiChatsUsed} < ${limits.aiChats}`);
 
 		return (result.rowCount ?? 0) > 0;
+	},
+
+	/**
+	 * Takes one import credit before the AI reads a file or pasted text. A SQL guard keeps two requests sent at the same
+	 * moment from both getting the last one. Returns null when none is left, otherwise a function that gives the credit
+	 * back, so a failed read never costs the user their import (a no-op on unlimited plans, which take nothing).
+	 */
+	async reserveImport(userId: string): Promise<(() => Promise<void>) | null> {
+		const sub = await billingService.getSubscription(userId);
+		const { imports } = getEffectiveAccess(sub) === "paid" ? getPlanLimits(sub.plan) : PLAN_LIMITS.free;
+		if (imports === -1) return async () => {};
+
+		await this.ensureUsage(userId);
+		const result = await db
+			.update(userUsage)
+			.set({ resumeUploadsUsed: sql`${userUsage.resumeUploadsUsed} + 1` })
+			.where(sql`${userUsage.userId} = ${userId} AND ${userUsage.resumeUploadsUsed} < ${imports}`);
+		if ((result.rowCount ?? 0) === 0) return null;
+
+		return async () => {
+			await db
+				.update(userUsage)
+				.set({ resumeUploadsUsed: sql`greatest(${userUsage.resumeUploadsUsed} - 1, 0)` })
+				.where(eq(userUsage.userId, userId));
+		};
 	},
 
 	/** Reset usage counters (called on subscription renewal). */

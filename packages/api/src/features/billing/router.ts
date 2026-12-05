@@ -10,6 +10,7 @@ import {
 	billingService,
 	entitlementService,
 	getEffectiveAccess,
+	getImportsLeft,
 	getPlanLimits,
 	getTrialEnd,
 	hasUsedTrial,
@@ -173,6 +174,7 @@ export const billingRouter = {
 					resumesLimit: resumes.limit,
 					aiChatsUsed: usage.aiChatsUsed,
 					aiChatsLimit: limits.aiChats,
+					importsLeft: getImportsLeft(limits, usage.resumeUploadsUsed, resumes.used),
 				},
 			};
 		}),

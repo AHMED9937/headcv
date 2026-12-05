@@ -8,7 +8,7 @@ import { I18nProvider } from "@lingui/react";
 
 const navigate = vi.hoisted(() => vi.fn());
 const openDialog = vi.hoisted(() => vi.fn());
-const plan = vi.hoisted(() => ({ usage: { resumesUsed: 0, resumesLimit: 1 } }));
+const plan = vi.hoisted(() => ({ usage: { resumesUsed: 0, resumesLimit: 1, importsLeft: 1 } }));
 
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => navigate,
@@ -31,7 +31,7 @@ beforeAll(() => {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	plan.usage = { resumesUsed: 0, resumesLimit: 1 };
+	plan.usage = { resumesUsed: 0, resumesLimit: 1, importsLeft: 1 };
 });
 
 const render = (ui: ReactElement) => rtlRender(<I18nProvider i18n={i18n}>{ui}</I18nProvider>);
@@ -55,7 +55,7 @@ describe("CreateResumeCard", () => {
 	});
 
 	it("opens the upgrade prompt instead once the free resume is used", () => {
-		plan.usage = { resumesUsed: 1, resumesLimit: 1 };
+		plan.usage = { resumesUsed: 1, resumesLimit: 1, importsLeft: 0 };
 		render(<CreateResumeCard />);
 
 		expect(
@@ -68,7 +68,7 @@ describe("CreateResumeCard", () => {
 	});
 
 	it("never blocks an unlimited plan", () => {
-		plan.usage = { resumesUsed: 40, resumesLimit: -1 };
+		plan.usage = { resumesUsed: 40, resumesLimit: -1, importsLeft: -1 };
 		render(<CreateResumeCard />);
 
 		fireEvent.click(cardOf("Create a new resume"));
@@ -92,14 +92,13 @@ describe("ImportResumeCard", () => {
 		expect(openDialog).toHaveBeenCalledWith("resume.import", undefined);
 	});
 
-	it("opens the upgrade prompt instead once the free resume is used", () => {
-		plan.usage = { resumesUsed: 1, resumesLimit: 1 };
+	it("still opens the import dialog, marked Pro, once the free import is used: the dialog explains it", () => {
+		plan.usage = { resumesUsed: 1, resumesLimit: 1, importsLeft: 0 };
 		render(<ImportResumeCard />);
 
 		expect(screen.getByText("Pro feature")).toBeInTheDocument();
 		fireEvent.click(cardOf("Import an existing resume"));
 
-		expect(openDialog).toHaveBeenCalledWith("billing.upgrade", { reason: "resume-limit" });
-		expect(openDialog).not.toHaveBeenCalledWith("resume.import", undefined);
+		expect(openDialog).toHaveBeenCalledWith("resume.import", undefined);
 	});
 });

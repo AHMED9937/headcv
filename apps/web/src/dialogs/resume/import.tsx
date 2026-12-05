@@ -1,316 +1,261 @@
 import type { ResumeData } from "@headcv/schema/resume/data";
 import type { DialogProps } from "../store";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { DownloadSimpleIcon, FileIcon, UploadSimpleIcon } from "@phosphor-icons/react";
-import { useStore } from "@tanstack/react-form";
+import { Plural, Trans } from "@lingui/react/macro";
+import { ORPCError } from "@orpc/client";
+import { FolderOpenIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import z from "zod";
-import { Badge } from "@headcv/ui/components/badge";
 import { Button } from "@headcv/ui/components/button";
-import {
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@headcv/ui/components/dialog";
-import { FormControl, FormItem, FormLabel, FormMessage } from "@headcv/ui/components/form";
-import { Input } from "@headcv/ui/components/input";
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@headcv/ui/components/dialog";
 import { Spinner } from "@headcv/ui/components/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@headcv/ui/components/tabs";
+import { Textarea } from "@headcv/ui/components/textarea";
 import { cn } from "@headcv/utils/style";
-import { Combobox } from "@/components/ui/combobox";
-import { useFormBlocker } from "@/hooks/use-form-blocker";
+import { useSubscription } from "@/features/billing/use-subscription";
 import { getOrpcErrorMessage } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
-import { useAppForm } from "@/libs/tanstack-form";
 import { useDialogStore } from "../store";
+import { getImportFileKind, IMPORT_ACCEPT, IMPORT_EXTENSIONS, MAX_IMPORT_FILE_BYTES } from "./import-file";
 
-const formSchema = z.discriminatedUnion("type", [
-	z.object({
-		type: z.literal(""),
-		file: z.undefined(),
-	}),
-	z.object({
-		type: z.literal("pdf"),
-		file: z.instanceof(File).refine((file) => file.type === "application/pdf", { message: "File must be a PDF" }),
-	}),
-	z.object({
-		type: z.literal("docx"),
-		file: z
-			.instanceof(File)
-			.refine(
-				(file) =>
-					file.type === "application/msword" ||
-					file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-				{ message: "File must be a Microsoft Word document" },
-			),
-	}),
-]);
-
-type FormValues = z.infer<typeof formSchema>;
-type ImportType = FormValues["type"];
-
-// Only PDF and Microsoft Word are offered; the picker filters to the chosen type.
-const ACCEPTED_FILES: Record<ImportType, string | undefined> = {
-	"": undefined,
-	pdf: ".pdf,application/pdf",
-	docx: ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
+// The server reads pasted text between these lengths; the button stays off until the text is long enough.
+const MIN_TEXT_LENGTH = 50;
+const MAX_TEXT_LENGTH = 30_000;
 
 function fileToBase64(file: File): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
-		reader.onload = () => {
-			const result = reader.result as string;
-			// remove data URL prefix (e.g., "data:application/pdf;base64," or "data:application/vnd...;base64,")
-			resolve(result.split(",")[1]);
-		};
+		// Drop the data URL prefix, e.g. "data:application/pdf;base64,".
+		reader.onload = () => resolve((reader.result as string).split(",")[1]);
 		reader.onerror = reject;
 		reader.readAsDataURL(file);
 	});
 }
 
+async function readFile(file: File): Promise<ResumeData> {
+	const kind = getImportFileKind(file);
+	if (!kind) throw new Error(t`Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg).`);
+	if (file.size > MAX_IMPORT_FILE_BYTES) throw new Error(t`File is too large. Maximum size is 10MB.`);
+
+	const input = { name: file.name, data: await fileToBase64(file) };
+	if (kind.kind === "pdf") return client.ai.parsePdf({ file: input });
+	if (kind.kind === "docx") return client.ai.parseDocx({ file: input, mediaType: kind.mediaType });
+	return client.ai.parseImage({ file: input, mediaType: kind.mediaType });
+}
+
+const tabClassName =
+	// The base line style draws an underline and clears the fill; the agreed design is a tinted, outlined pill instead.
+	"h-11 flex-1 rounded-xl border-border px-4 font-medium text-foreground after:hidden sm:flex-none sm:px-8 data-active:border-primary! data-active:bg-primary/10! data-active:text-primary";
+
 export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 	const navigate = useNavigate();
-	const closeDialog = useDialogStore((state) => state.closeDialog);
-
-	const prevTypeRef = useRef<string>("");
+	const { openDialog, closeDialog } = useDialogStore();
+	const { sub } = useSubscription();
 	const inputRef = useRef<HTMLInputElement>(null);
-	const [isImporting, setIsImporting] = useState<boolean>(false);
+	const [text, setText] = useState("");
+	const [isDragging, setIsDragging] = useState(false);
+	const [isImporting, setIsImporting] = useState(false);
 
 	const { mutateAsync: importResume } = useMutation(orpc.resume.import.mutationOptions());
 	const { data: aiProviders, isLoading: isLoadingAiProviders } = useQuery(orpc.aiProviders.list.queryOptions());
 	const hasAIProvider = aiProviders?.some((provider) => provider.enabled && provider.testStatus === "success") ?? false;
 
-	const form = useAppForm({
-		defaultValues: {
-			type: "" as ImportType,
-			file: undefined as File | undefined,
-		},
-		validators: { onSubmit: formSchema },
-		onSubmit: async ({ value }) => {
-			if (value.type === "" || !value.file) return;
+	// -1 is unlimited (Pro); the free plan shows what is left of its one import.
+	const importsLeft = sub?.usage.importsLeft;
+	const isLimited = importsLeft !== undefined && importsLeft !== -1;
+	const isBlocked = importsLeft === 0;
+	const isDisabled = isBlocked || isImporting;
 
-			setIsImporting(true);
+	const runImport = async (read: () => Promise<ResumeData>) => {
+		if (isDisabled) return;
+		setIsImporting(true);
+		const toastId = toast.loading(t`Importing your resume...`);
 
-			const toastId = toast.loading(t`Importing your resume...`, {
-				description: t`loading....`,
-			});
+		try {
+			if (isLoadingAiProviders) throw new Error(t`Loading AI providers. Please try again in a moment.`);
+			if (!hasAIProvider)
+				throw new Error(t`This feature requires a tested AI provider. Please add one in the settings.`);
 
-			try {
-				let data: ResumeData | undefined;
-
-				if (value.type === "pdf") {
-					if (isLoadingAiProviders) throw new Error(t`Loading AI providers. Please try again in a moment.`);
-					if (!hasAIProvider)
-						throw new Error(t`This feature requires a tested AI provider. Please add one in the settings.`);
-
-					const base64 = await fileToBase64(value.file);
-
-					data = await client.ai.parsePdf({
-						file: { name: value.file.name, data: base64 },
-					});
-				}
-
-				if (value.type === "docx") {
-					if (isLoadingAiProviders) throw new Error(t`Loading AI providers. Please try again in a moment.`);
-					if (!hasAIProvider)
-						throw new Error(t`This feature requires a tested AI provider. Please add one in the settings.`);
-
-					const base64 = await fileToBase64(value.file);
-
-					const mediaType =
-						value.file.type === "application/msword"
-							? ("application/msword" as const)
-							: ("application/vnd.openxmlformats-officedocument.wordprocessingml.document" as const);
-
-					data = await client.ai.parseDocx({
-						mediaType,
-						file: { name: value.file.name, data: base64 },
-					});
-				}
-
-				if (!data) {
-					throw new Error(
-						t({
-							comment: "Error shown when AI import endpoint returns no parsed resume data",
-							message: "No data was returned from the AI provider.",
-						}),
-					);
-				}
-
-				const id = await importResume({ data });
-				toast.success(t`Your resume has been imported successfully.`, { id: toastId, description: null });
-				closeDialog();
-				void navigate({ to: "/builder/$resumeId", params: { resumeId: id } });
-			} catch (error: unknown) {
-				toast.error(
-					getOrpcErrorMessage(error, {
-						byCode: {
-							BAD_REQUEST: t({
-								comment: "Error shown when AI parsing returns invalid resume structure during import",
-								message: "The imported file could not be parsed into a valid resume.",
-							}),
-							BAD_GATEWAY: t({
-								comment: "Error shown when AI provider is unreachable during PDF/DOCX resume import",
-								message: "Could not reach the AI provider. Please try again.",
-							}),
-							SERVICE_UNAVAILABLE: t({
-								comment: "Error shown when every AI model is too busy to answer (resume import, ATS Score check)",
-								message: "The AI is very busy right now. Please try again in a minute.",
-							}),
-						},
-						fallback: t({
-							comment: "Fallback toast when importing a resume fails for an unknown reason",
-							message: "An unknown error occurred while importing your resume.",
-						}),
-					}),
-					{ id: toastId, description: null },
-				);
-			} finally {
-				setIsImporting(false);
+			const id = await importResume({ data: await read() });
+			toast.success(t`Your resume has been imported successfully.`, { id: toastId });
+			closeDialog();
+			void navigate({ to: "/builder/$resumeId", params: { resumeId: id } });
+		} catch (error: unknown) {
+			// The upgrade prompt opens on its own for plan limits, so there is nothing more to say here.
+			if (error instanceof ORPCError && error.code === "UPGRADE_REQUIRED") {
+				toast.dismiss(toastId);
+				return;
 			}
-		},
-	});
-
-	const type = useStore(form.store, (s) => s.values.type);
-
-	useEffect(() => {
-		if (prevTypeRef.current === type) return;
-		prevTypeRef.current = type;
-		form.setFieldValue("file", undefined);
-	}, [form, type]);
-
-	const onSelectFile = () => {
-		if (!inputRef.current) return;
-		inputRef.current.click();
+			toast.error(
+				getOrpcErrorMessage(error, {
+					byCode: {
+						BAD_REQUEST: t({
+							comment: "Error shown when AI parsing returns invalid resume structure during import",
+							message: "The imported file could not be parsed into a valid resume.",
+						}),
+						BAD_GATEWAY: t({
+							comment: "Error shown when AI provider is unreachable during PDF/DOCX resume import",
+							message: "Could not reach the AI provider. Please try again.",
+						}),
+						SERVICE_UNAVAILABLE: t({
+							comment: "Error shown when every AI model is too busy to answer (resume import, ATS Score check)",
+							message: "The AI is very busy right now. Please try again in a minute.",
+						}),
+					},
+					fallback: t({
+						comment: "Fallback toast when importing a resume fails for an unknown reason",
+						message: "An unknown error occurred while importing your resume.",
+					}),
+				}),
+				{ id: toastId },
+			);
+		} finally {
+			setIsImporting(false);
+		}
 	};
 
-	const onUploadFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-		form.setFieldValue("file", file);
+	const importFile = (file: File | undefined) => {
+		if (file) void runImport(() => readFile(file));
 	};
 
-	useFormBlocker(form);
+	const textLength = text.trim().length;
 
 	return (
-		<DialogContent>
+		<DialogContent className="sm:max-w-xl">
 			<DialogHeader>
-				<DialogTitle className="flex items-center gap-x-2">
-					<DownloadSimpleIcon />
+				<DialogTitle className="font-display text-2xl">
 					<Trans>Import an existing resume</Trans>
 				</DialogTitle>
-				<DialogDescription>
-					<Trans>Continue where you left off by importing an existing resume from a PDF or Microsoft Word file.</Trans>
+				<DialogDescription className="sr-only">
+					<Trans>Import a PDF, Word or image file of your resume, or paste its text.</Trans>
 				</DialogDescription>
 			</DialogHeader>
 
-			<form
-				className="space-y-4"
-				onSubmit={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					void form.handleSubmit();
-				}}
-			>
-				<form.Field name="type">
-					{(field) => (
-						<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
-							<FormLabel>
-								<Trans>Type</Trans>
-							</FormLabel>
-							<FormControl
-								render={
-									<Combobox
-										showClear={false}
-										value={field.state.value}
-										onValueChange={(value) => {
-											field.handleChange(value as ImportType);
-										}}
-										options={[
-											{
-												value: "pdf",
-												label: (
-													<div className="flex items-center gap-x-2">
-														{t({
-															comment: "File format label in import source selector",
-															message: "PDF",
-														})}{" "}
-														<Badge>{t`AI`}</Badge>
-													</div>
-												),
-											},
-											{
-												value: "docx",
-												label: (
-													<div className="flex items-center gap-x-2">
-														{t({
-															comment: "File format label in import source selector",
-															message: "Microsoft Word",
-														})}{" "}
-														<Badge>{t`AI`}</Badge>
-													</div>
-												),
-											},
-										]}
-									/>
-								}
+			<Tabs defaultValue="file" className="gap-4">
+				<TabsList variant="line" className="h-auto w-full gap-3 p-0 sm:w-fit">
+					<TabsTrigger value="file" className={tabClassName}>
+						<Trans>Resume File</Trans>
+					</TabsTrigger>
+					<TabsTrigger value="text" className={tabClassName}>
+						<Trans>Paste Text</Trans>
+					</TabsTrigger>
+				</TabsList>
+
+				{isLimited && (
+					<p
+						className={cn(
+							"rounded-xl border px-4 py-3 text-sm",
+							isBlocked
+								? "border-destructive/20 bg-destructive/5 text-destructive"
+								: "border-primary/15 bg-primary/5 text-foreground",
+						)}
+					>
+						<span className="font-semibold">
+							<Plural
+								value={importsLeft}
+								one="# import left on the free plan."
+								other="# imports left on the free plan."
 							/>
-							<FormMessage errors={field.state.meta.errors} />
-						</FormItem>
-					)}
-				</form.Field>
-
-				<form.Field key={type} name="file">
-					{(field) => (
-						<FormItem
-							className={cn(!type && "hidden")}
-							hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}
+						</span>{" "}
+						<button
+							type="button"
+							className="font-semibold underline underline-offset-4"
+							onClick={() => openDialog("billing.upgrade", { reason: "import-limit" })}
 						>
-							<FormControl>
-								<Input
-									type="file"
-									accept={ACCEPTED_FILES[type]}
-									className="hidden"
-									ref={inputRef}
-									onChange={onUploadFile}
-								/>
+							<Trans>Upgrade for unlimited imports</Trans>
+						</button>
+					</p>
+				)}
 
+				<TabsContent value="file">
+					{/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target only; the button inside is the accessible way in */}
+					<div
+						data-dragging={isDragging || undefined}
+						aria-disabled={isDisabled || undefined}
+						className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-2xl border-2 border-border border-dashed px-6 py-8 text-center transition-colors aria-disabled:opacity-60 data-dragging:border-primary data-dragging:bg-primary/5"
+						onDragOver={(event) => {
+							event.preventDefault();
+							if (!isDisabled) setIsDragging(true);
+						}}
+						onDragLeave={() => setIsDragging(false)}
+						onDrop={(event) => {
+							event.preventDefault();
+							setIsDragging(false);
+							importFile(event.dataTransfer.files[0]);
+						}}
+					>
+						{isImporting ? (
+							<p className="flex items-center gap-2 text-muted-foreground" aria-live="polite">
+								<Spinner />
+								<Trans>Reading your resume…</Trans>
+							</p>
+						) : (
+							<>
+								<p className="text-muted-foreground">
+									<Trans>Choose a file or drag and drop it here</Trans>
+								</p>
 								<Button
-									variant="outline"
-									className="h-auto w-full flex-col border-dashed py-8 font-normal"
-									onClick={onSelectFile}
+									size="lg"
+									className="h-12 gap-2 px-8"
+									disabled={isDisabled}
+									onClick={() => inputRef.current?.click()}
 								>
-									{field.state.value ? (
-										<>
-											<FileIcon weight="thin" size={32} />
-											<p>{field.state.value.name}</p>
-										</>
-									) : (
-										<>
-											<UploadSimpleIcon weight="thin" size={32} />
-											<Trans>Click here to select a file to import</Trans>
-										</>
-									)}
+									<FolderOpenIcon weight="fill" className="size-5" />
+									<Trans>Select Resume</Trans>
 								</Button>
-							</FormControl>
-							<FormMessage errors={field.state.meta.errors} />
-						</FormItem>
-					)}
-				</form.Field>
+								<p className="text-muted-foreground text-sm" dir="ltr">
+									{IMPORT_EXTENSIONS.join(", ")}
+								</p>
+							</>
+						)}
+						<input
+							ref={inputRef}
+							type="file"
+							className="hidden"
+							accept={IMPORT_ACCEPT}
+							aria-label={t`Select Resume`}
+							onChange={(event) => {
+								importFile(event.target.files?.[0]);
+								event.target.value = "";
+							}}
+						/>
+					</div>
+				</TabsContent>
 
-				<DialogFooter>
-					<Button type="submit" disabled={!type || isImporting}>
-						{isImporting ? <Spinner /> : null}
-						{isImporting ? t`Importing…` : t`Import`}
-					</Button>
-				</DialogFooter>
-			</form>
+				<TabsContent value="text" className="space-y-3">
+					<Textarea
+						value={text}
+						onChange={(event) => setText(event.target.value)}
+						maxLength={MAX_TEXT_LENGTH}
+						disabled={isDisabled}
+						aria-label={t`Resume text`}
+						placeholder={t`Paste the full text of your resume here`}
+						className="min-h-56 resize-y"
+					/>
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<p className="text-muted-foreground text-xs">
+							{textLength < MIN_TEXT_LENGTH ? (
+								<Trans>Paste at least {MIN_TEXT_LENGTH} characters.</Trans>
+							) : (
+								<span dir="ltr">
+									{textLength} / {MAX_TEXT_LENGTH}
+								</span>
+							)}
+						</p>
+						<Button
+							size="lg"
+							className="h-12 px-8"
+							disabled={isDisabled || textLength < MIN_TEXT_LENGTH}
+							onClick={() => void runImport(() => client.ai.parseText({ text }))}
+						>
+							{isImporting ? <Spinner /> : null}
+							{isImporting ? t`Importing…` : t`Import`}
+						</Button>
+					</div>
+				</TabsContent>
+			</Tabs>
 		</DialogContent>
 	);
 }
