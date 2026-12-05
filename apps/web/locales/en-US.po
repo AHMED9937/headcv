@@ -130,6 +130,10 @@ msgstr "<0>{0}</0> billed yearly"
 msgid "<0>Thank you for using HeadCV! This app is a labor of love, created mostly in my spare time, with wonderful support from open-source contributors around the world.</0><1>If HeadCV has been helpful to you, and you'd like to help keep it free and open for everyone, please consider making a donation. Every little bit is appreciated!</1>"
 msgstr "<0>Thank you for using HeadCV! This app is a labor of love, created mostly in my spare time, with wonderful support from open-source contributors around the world.</0><1>If HeadCV has been helpful to you, and you'd like to help keep it free and open for everyone, please consider making a donation. Every little bit is appreciated!</1>"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 import"
+msgstr "1 import"
+
 #: src/dialogs/api-key/create.tsx
 msgid "1 month"
 msgstr "1 month"
@@ -476,14 +480,14 @@ msgstr "AI Chat"
 msgid "billing.usage.chats"
 msgstr "AI Chats"
 
+#: src/features/billing/plan-picker.tsx
+msgid "AI edits your resume for you — keep or undo every change"
+msgstr "AI edits your resume for you — keep or undo every change"
+
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.aiPro.description"
 msgstr "AI edits your resume for you — keep or undo every change. Upgrade to Pro to use it."
-
-#: src/features/billing/plan-picker.tsx
-msgid "AI features"
-msgstr "AI features"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
@@ -517,13 +521,13 @@ msgstr "Aim for 20 to 110 words: enough to show your fit, short enough to be rea
 msgid "home.demo.person"
 msgstr "Alex Morgan"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "All {templateCount} templates"
+msgstr "All {templateCount} templates"
+
 #: src/features/resume/builder/ai-changes.ts
 msgid "All fields"
 msgstr "All fields"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "All resume templates"
-msgstr "All resume templates"
 
 #: src/routes/templates/index.tsx
 msgid "All templates"
@@ -696,6 +700,10 @@ msgstr "Aspect Ratio"
 msgid "ATS Score"
 msgstr "ATS Score"
 
+#: src/features/billing/plan-picker.tsx
+msgid "ATS Score — see what holds your resume back, fix it with AI"
+msgstr "ATS Score — see what holds your resume back, fix it with AI"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
 msgid "home.pdf"
@@ -841,6 +849,11 @@ msgstr "Build a job-winning resume for free"
 #: src/routes/__root.tsx
 msgid "Build a Professional CV in Minutes"
 msgstr "Build a Professional CV in Minutes"
+
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/pricing.tsx
+msgid "home.pricing.valueLine"
+msgstr "Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS Score."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -2141,8 +2154,8 @@ msgstr "Free Resume Builder | Create ATS-Friendly CVs Online | HeadCV"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.deletePro.description"
-msgstr "Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no longer need — plus unlimited resumes, cover letters, imports and AI assistance."
+msgid "billing.upgrade.deletePro.body"
+msgstr "Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no longer need — plus unlimited resumes, imports and AI that edits for you."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
@@ -2162,10 +2175,6 @@ msgstr "Frequently asked questions"
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.steps.intro"
 msgstr "From a blank page to your next application, in four simple steps."
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "Full design customization"
-msgstr "Full design customization"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
@@ -2276,7 +2285,6 @@ msgstr "HeadCV — Build a professional ATS-friendly CV in minutes with AI assis
 msgid "home.seo.ogImageAlt"
 msgstr "HeadCV — Build a professional ATS-friendly CV in minutes with AI assistance and live preview."
 
-#: src/features/billing/plan-picker.tsx
 #: src/features/resume/ats/ats-report.tsx
 msgid "HeadCV ATS Score"
 msgstr "HeadCV ATS Score"
@@ -2489,6 +2497,10 @@ msgstr "Import an existing resume"
 msgid "home.free.importText"
 msgstr "Import an existing resume or build a new one, section by section."
 
+#: src/features/billing/plan-picker.tsx
+msgid "Import any resume — PDF, Word, a photo or pasted text"
+msgstr "Import any resume — PDF, Word, a photo or pasted text"
+
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Imported"
 msgstr "Imported"
@@ -2571,17 +2583,21 @@ msgstr "Item {0}"
 msgid "Items"
 msgstr "Items"
 
-#: src/features/billing/plan-picker.tsx
-msgid "Job Application Tracker"
-msgstr "Job Application Tracker"
-
 #: src/features/resume/job-description-field.tsx
 msgid "Job description"
 msgstr "Job description"
 
+#: src/features/billing/plan-picker.tsx
+msgid "Job match — paste a job post, see the skills you are missing"
+msgstr "Job match — paste a job post, see the skills you are missing"
+
 #: src/components/tip-popover.tsx
 msgid "Job-specific guidance"
 msgstr "Job-specific guidance"
+
+#: src/features/billing/plan-picker.tsx
+msgid "Jobscan analysis of 2.5 million job applications, 2025."
+msgstr "Jobscan analysis of 2.5 million job applications, 2025."
 
 #. Example full name placeholder on profile settings form
 #. Example full name placeholder on registration form
@@ -2987,6 +3003,10 @@ msgstr "More"
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-item.tsx
 msgid "More entry actions"
 msgstr "More entry actions"
+
+#: src/features/billing/plan-picker.tsx
+msgid "more interviews when your resume's job title matches the job"
+msgstr "more interviews when your resume's job title matches the job"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -3527,6 +3547,10 @@ msgstr "Publications"
 msgid "Publisher"
 msgstr "Publisher"
 
+#: src/features/billing/plan-picker.tsx
+msgid "Read the study"
+msgstr "Read the study"
+
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading attachment…"
 msgstr "Reading attachment…"
@@ -3947,8 +3971,8 @@ msgstr "Secure checkout · Cancel anytime · Your resumes stay yours"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.atsScore.description"
-msgstr "See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes, cover letters and imports."
+msgid "billing.upgrade.atsScore.body"
+msgstr "See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes and imports."
 
 #. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
@@ -4533,11 +4557,6 @@ msgid "The command you're looking for doesn't exist."
 msgstr "The command you're looking for doesn't exist."
 
 #. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.disclosure"
-msgstr "The free builder is available now. Upgrade to Pro for unlimited imports and AI assistance."
-
-#. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.oneResume.title"
 msgstr "The free plan includes 1 resume"
@@ -4927,22 +4946,18 @@ msgstr "Underline"
 msgid "billing.usage.unlimited"
 msgstr "Unlimited"
 
-#: src/features/billing/plan-picker.tsx
-msgid "Unlimited imports"
-msgstr "Unlimited imports"
-
 #: src/routes/_home/-sections/pricing.tsx
 msgid "Unlimited PDF downloads"
 msgstr "Unlimited PDF downloads"
 
 #: src/features/billing/plan-picker.tsx
-msgid "Unlimited resumes"
-msgstr "Unlimited resumes"
+msgid "Unlimited resumes — one for every job you apply to"
+msgstr "Unlimited resumes — one for every job you apply to"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.badge.description"
-msgstr "Unlimited resumes, cover letters, imports and AI assistance — tailored to every application."
+msgid "billing.upgrade.badge.body"
+msgstr "Unlimited resumes and imports, and AI that edits your resume for you — tailored to every application."
 
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Unlinking your {providerName} account..."

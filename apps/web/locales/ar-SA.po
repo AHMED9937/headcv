@@ -135,6 +135,10 @@ msgstr "<0>{0}</0> تُدفع سنويًا"
 msgid "<0>Thank you for using HeadCV! This app is a labor of love, created mostly in my spare time, with wonderful support from open-source contributors around the world.</0><1>If HeadCV has been helpful to you, and you'd like to help keep it free and open for everyone, please consider making a donation. Every little bit is appreciated!</1>"
 msgstr "<0>شكرًا لاستخدامك HeadCV! هذا التطبيق ثمرة شغف، صُنع في معظمه خلال وقت فراغي، بدعم رائع من المساهمين في المصادر المفتوحة حول العالم.</0><1>إذا كان HeadCV مفيدًا لك وترغب في المساعدة على إبقائه مجانيًا ومفتوحًا للجميع، ففكّر في التبرع. كل مساهمة مهما كانت صغيرة موضع تقدير!</1>"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 import"
+msgstr "استيراد واحد"
+
 #: src/dialogs/api-key/create.tsx
 msgid "1 month"
 msgstr "شهر واحد"
@@ -481,14 +485,14 @@ msgstr "محادثة الذكاء الاصطناعي"
 msgid "billing.usage.chats"
 msgstr "محادثات الذكاء الاصطناعي"
 
+#: src/features/billing/plan-picker.tsx
+msgid "AI edits your resume for you — keep or undo every change"
+msgstr "الذكاء الاصطناعي يعدّل سيرتك الذاتية نيابةً عنك — احتفظ بأي تغيير أو تراجع عنه"
+
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.aiPro.description"
 msgstr "يعدّل الذكاء الاصطناعي سيرتك الذاتية نيابةً عنك — احتفظ بأي تغيير أو تراجع عنه. رقِّ خطتك إلى Pro لاستخدامه."
-
-#: src/features/billing/plan-picker.tsx
-msgid "AI features"
-msgstr "ميزات الذكاء الاصطناعي"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
@@ -522,13 +526,13 @@ msgstr "اجعله بين 20 و110 كلمات: ما يكفي لإظهار ملا
 msgid "home.demo.person"
 msgstr "أليكس مورغان"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "All {templateCount} templates"
+msgstr "كل القوالب ({templateCount})"
+
 #: src/features/resume/builder/ai-changes.ts
 msgid "All fields"
 msgstr "كل الحقول"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "All resume templates"
-msgstr "جميع قوالب السيرة الذاتية"
 
 #: src/routes/templates/index.tsx
 msgid "All templates"
@@ -701,6 +705,10 @@ msgstr "نسبة الأبعاد"
 msgid "ATS Score"
 msgstr "تقييم ATS"
 
+#: src/features/billing/plan-picker.tsx
+msgid "ATS Score — see what holds your resume back, fix it with AI"
+msgstr "تقييم ATS — اعرف ما يعيق سيرتك الذاتية وأصلحه بالذكاء الاصطناعي"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
 msgid "home.pdf"
@@ -846,6 +854,11 @@ msgstr "أنشئ سيرة ذاتية احترافية مجانًا"
 #: src/routes/__root.tsx
 msgid "Build a Professional CV in Minutes"
 msgstr "أنشئ سيرة ذاتية احترافية في دقائق"
+
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/pricing.tsx
+msgid "home.pricing.valueLine"
+msgstr "أنشئ سيرتك الذاتية الأولى مجانًا. رقِّ إلى Pro لسير ذاتية بلا حدود، وذكاء اصطناعي يعدّل لك، وتقييم ATS."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -2146,8 +2159,8 @@ msgstr "منشئ سيرة ذاتية مجاني | أنشئ سير CV احترا�
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.deletePro.description"
-msgstr "سيرك الذاتية المجانية تبقى ملكك، لكن حذفها ميزة Pro. قم بالترقية لحذف السير الذاتية التي لم تعد بحاجة إليها — بالإضافة إلى سير ذاتية وخطابات تغطية وعمليات استيراد ومساعدة ذكاء اصطناعي بلا حدود."
+msgid "billing.upgrade.deletePro.body"
+msgstr "سيرك الذاتية المجانية تبقى لك، لكن حذفها ميزة في Pro. رقِّ خطتك لحذف السير الذاتية التي لم تعد تحتاجها — مع سير ذاتية وعمليات استيراد بلا حدود، وذكاء اصطناعي يعدّل لك."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
@@ -2167,10 +2180,6 @@ msgstr "الأسئلة الشائعة"
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.steps.intro"
 msgstr "من صفحة فارغة إلى طلبك التالي، في أربع خطوات بسيطة."
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "Full design customization"
-msgstr "تخصيص كامل للتصميم"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
@@ -2281,7 +2290,6 @@ msgstr "HeadCV — أنشئ سيرة ذاتية احترافية متوافقة 
 msgid "home.seo.ogImageAlt"
 msgstr "HeadCV — أنشئ سيرة ذاتية احترافية متوافقة مع أنظمة التوظيف في دقائق بمساعدة الذكاء الاصطناعي ومعاينة مباشرة."
 
-#: src/features/billing/plan-picker.tsx
 #: src/features/resume/ats/ats-report.tsx
 msgid "HeadCV ATS Score"
 msgstr "تقييم HeadCV ATS"
@@ -2494,6 +2502,10 @@ msgstr "استورد سيرة ذاتية موجودة"
 msgid "home.free.importText"
 msgstr "استورد سيرة ذاتية موجودة أو ابنِ واحدة جديدة، قسمًا قسمًا."
 
+#: src/features/billing/plan-picker.tsx
+msgid "Import any resume — PDF, Word, a photo or pasted text"
+msgstr "استورد أي سيرة ذاتية — PDF أو Word أو صورة أو نص ملصوق"
+
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Imported"
 msgstr "تم الاستيراد"
@@ -2576,17 +2588,21 @@ msgstr "العنصر {0}"
 msgid "Items"
 msgstr "العناصر"
 
-#: src/features/billing/plan-picker.tsx
-msgid "Job Application Tracker"
-msgstr "متتبع طلبات التوظيف"
-
 #: src/features/resume/job-description-field.tsx
 msgid "Job description"
 msgstr "وصف الوظيفة"
 
+#: src/features/billing/plan-picker.tsx
+msgid "Job match — paste a job post, see the skills you are missing"
+msgstr "مطابقة الوظيفة — الصق إعلان الوظيفة واعرف المهارات التي تنقصك"
+
 #: src/components/tip-popover.tsx
 msgid "Job-specific guidance"
 msgstr "إرشادات خاصة بالوظيفة"
+
+#: src/features/billing/plan-picker.tsx
+msgid "Jobscan analysis of 2.5 million job applications, 2025."
+msgstr "تحليل Jobscan لـ 2.5 مليون طلب توظيف، 2025."
 
 #. Example full name placeholder on profile settings form
 #. Example full name placeholder on registration form
@@ -2992,6 +3008,10 @@ msgstr "المزيد"
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-item.tsx
 msgid "More entry actions"
 msgstr "إجراءات إضافية للإدخال"
+
+#: src/features/billing/plan-picker.tsx
+msgid "more interviews when your resume's job title matches the job"
+msgstr "مقابلات أكثر عندما يطابق المسمى الوظيفي في سيرتك الذاتية الوظيفة المطلوبة"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -3532,6 +3552,10 @@ msgstr "المنشورات"
 msgid "Publisher"
 msgstr "الناشر"
 
+#: src/features/billing/plan-picker.tsx
+msgid "Read the study"
+msgstr "اقرأ الدراسة"
+
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading attachment…"
 msgstr "جارٍ قراءة المرفق…"
@@ -3952,8 +3976,8 @@ msgstr "دفع آمن · إلغاء في أي وقت · سيرك الذاتية 
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.atsScore.description"
-msgstr "اطّلع على كل مشكلة في سيرتك الذاتية، وأصلحها بالذكاء الاصطناعي، وطابقها مع الوظيفة التي تريدها — بالإضافة إلى سير ذاتية وخطابات تقديم واستيراد بلا حدود."
+msgid "billing.upgrade.atsScore.body"
+msgstr "اطّلع على كل مشكلة في سيرتك الذاتية، وأصلحها بالذكاء الاصطناعي، وطابقها مع الوظيفة التي تريدها — مع سير ذاتية وعمليات استيراد بلا حدود."
 
 #. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
@@ -4538,11 +4562,6 @@ msgid "The command you're looking for doesn't exist."
 msgstr "أمر البحث غير موجود."
 
 #. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.disclosure"
-msgstr "المنشئ المجاني متاح الآن. الخطط المدفوعة قريبة؛ الأسعار أدناه مخططة ولا يُقبض أي مبلغ حاليًا."
-
-#. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.oneResume.title"
 msgstr "تتضمن الخطة المجانية سيرة ذاتية واحدة"
@@ -4932,22 +4951,18 @@ msgstr "تسطير"
 msgid "billing.usage.unlimited"
 msgstr "غير محدود"
 
-#: src/features/billing/plan-picker.tsx
-msgid "Unlimited imports"
-msgstr "استيراد غير محدود"
-
 #: src/routes/_home/-sections/pricing.tsx
 msgid "Unlimited PDF downloads"
 msgstr "تنزيلات PDF غير محدودة"
 
 #: src/features/billing/plan-picker.tsx
-msgid "Unlimited resumes"
-msgstr "سير ذاتية غير محدودة"
+msgid "Unlimited resumes — one for every job you apply to"
+msgstr "سير ذاتية بلا حدود — واحدة لكل وظيفة تتقدّم إليها"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.badge.description"
-msgstr "سير ذاتية وخطابات تغطية وعمليات استيراد ومساعدة ذكاء اصطناعي بلا حدود — مصممة لكل طلب توظيف."
+msgid "billing.upgrade.badge.body"
+msgstr "سير ذاتية وعمليات استيراد بلا حدود، وذكاء اصطناعي يعدّل سيرتك الذاتية نيابةً عنك — مصمّمة لكل طلب توظيف."
 
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Unlinking your {providerName} account..."
