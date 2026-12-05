@@ -2,7 +2,7 @@ import { protectedProcedure } from "../../context";
 import { entitlementService } from "./service";
 import { upgradeRequired } from "./upgrade-required";
 
-export const AI_PAID_MESSAGE = "AI is a Pro feature. Upgrade your plan to use it.";
+const AI_PAID_MESSAGE = "AI is a Pro feature. Upgrade your plan to use it.";
 
 /**
  * Signed in and on a paid plan. Every AI procedure starts here, so the plan check cannot be forgotten on one of them
