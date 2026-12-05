@@ -13,6 +13,7 @@ import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
 import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
+import { upgradeRequired } from "../billing/upgrade-required";
 import { resumeService } from "../resume/service";
 import { analyzeWithAi, needsAi, planAnalysis, summarizeForApi } from "./ats";
 import { aiService, fileInputSchema, getModel, isProviderBusyError } from "./service";
@@ -80,7 +81,7 @@ export const aiRouter = {
 		.handler(async ({ context, input }): Promise<ResumeData> => {
 			// Parsing feeds a new resume, so fail fast before spending AI credits.
 			const { canCreate } = await entitlementService.getResumeAllowance(context.user.id);
-			if (!canCreate) throw new ORPCError("UPGRADE_REQUIRED", { message: RESUME_LIMIT_MESSAGE });
+			if (!canCreate) throw upgradeRequired("resume-limit", RESUME_LIMIT_MESSAGE);
 
 			try {
 				const provider = await getRunnableProvider(context.user.id);
@@ -131,7 +132,7 @@ export const aiRouter = {
 		.handler(async ({ context, input }) => {
 			// Parsing feeds a new resume, so fail fast before spending AI credits.
 			const { canCreate } = await entitlementService.getResumeAllowance(context.user.id);
-			if (!canCreate) throw new ORPCError("UPGRADE_REQUIRED", { message: RESUME_LIMIT_MESSAGE });
+			if (!canCreate) throw upgradeRequired("resume-limit", RESUME_LIMIT_MESSAGE);
 
 			try {
 				const provider = await getRunnableProvider(context.user.id);

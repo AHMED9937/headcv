@@ -17,7 +17,7 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 					{data.reason === "ai-limit" ? (
 						<Trans id="billing.upgrade.aiLimit.title">You've used all your free AI chats</Trans>
 					) : data.reason === "resume-limit" ? (
-						<Trans id="billing.upgrade.resumeLimit.title">You've created all your free resumes</Trans>
+						<Trans id="billing.upgrade.oneResume.title">The free plan includes 1 resume</Trans>
 					) : data.reason === "delete-pro" ? (
 						<Trans id="billing.upgrade.deletePro.title">Deleting resumes is a Pro feature</Trans>
 					) : data.reason === "ats-score" ? (
@@ -32,10 +32,9 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 							{sub.usage.aiChatsUsed} of {sub.usage.aiChatsLimit} AI chats used. Keep your momentum — Pro gives you
 							unlimited AI help on every draft.
 						</Trans>
-					) : data.reason === "resume-limit" && sub ? (
-						<Trans id="billing.upgrade.resumeLimit.description">
-							{sub.usage.resumesUsed} of {sub.usage.resumesLimit} free resumes used. Tailor a resume to every job you
-							apply for — Pro removes the limit.
+					) : data.reason === "resume-limit" ? (
+						<Trans id="billing.upgrade.oneResume.description">
+							Tailor a resume to every job you apply for — Pro gives you unlimited resumes.
 						</Trans>
 					) : data.reason === "delete-pro" ? (
 						<Trans id="billing.upgrade.deletePro.description">

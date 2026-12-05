@@ -27,8 +27,9 @@ interface PlanLimits {
 	aiChats: number; // -1 = unlimited
 }
 
+// Free users cannot delete resumes, so "owned at once" is also "ever created" for them: one resume, for good.
 const PLAN_LIMITS: Record<PlanSlug, PlanLimits> = {
-	free: { resumes: 3, aiChats: 1 },
+	free: { resumes: 1, aiChats: 1 },
 	trial: { resumes: -1, aiChats: -1 },
 	trial_pass: { resumes: -1, aiChats: -1 },
 	monthly: { resumes: -1, aiChats: -1 },
@@ -43,6 +44,9 @@ export const ATS_SCORE_PAID_MESSAGE = "The HeadCV ATS Score is a Pro feature. Up
 
 /** Deleting a resume is a Pro-only capability; the web client maps this to its upgrade prompt. */
 export const RESUME_DELETE_PAID_MESSAGE = "Deleting resumes is a Pro feature. Upgrade your plan to delete resumes.";
+
+/** The database, or a transaction on it: what resume counting and creation run against. */
+export type ResumeWriter = Pick<typeof db, "select" | "insert">;
 
 export function getPlanLimits(plan: string): PlanLimits {
 	return PLAN_LIMITS[plan as PlanSlug] ?? PLAN_LIMITS.free;
@@ -273,17 +277,46 @@ export const entitlementService = {
 	},
 
 	/** Number of resumes the user currently owns (deleting one frees a slot). */
-	async countResumes(userId: string): Promise<number> {
-		const [row] = await db.select({ count: count() }).from(resume).where(eq(resume.userId, userId));
+	async countResumes(userId: string, executor: ResumeWriter = db): Promise<number> {
+		const [row] = await executor.select({ count: count() }).from(resume).where(eq(resume.userId, userId));
 		return row?.count ?? 0;
+	},
+
+	/** How many resumes the user's plan allows right now (-1 = unlimited). */
+	async getResumeLimit(userId: string): Promise<number> {
+		const sub = await billingService.getSubscription(userId);
+		return (getEffectiveAccess(sub) === "paid" ? getPlanLimits(sub.plan) : PLAN_LIMITS.free).resumes;
 	},
 
 	/** Returns the user's resume limit (-1 = unlimited) and whether another resume fits. */
 	async getResumeAllowance(userId: string) {
-		const sub = await billingService.getSubscription(userId);
-		const limits = getEffectiveAccess(sub) === "paid" ? getPlanLimits(sub.plan) : PLAN_LIMITS.free;
+		const limit = await this.getResumeLimit(userId);
 		const used = await this.countResumes(userId);
-		return { used, limit: limits.resumes, canCreate: limits.resumes === -1 || used < limits.resumes };
+		return { used, limit, canCreate: limit === -1 || used < limit };
+	},
+
+	/**
+	 * Runs `create` only while another resume fits the user's plan, and reports whether it ran. On a limited plan the
+	 * count and the insert share one transaction behind a per-user lock, so two requests sent at the same moment cannot
+	 * both take the last slot.
+	 */
+	async createWithinResumeLimit(
+		userId: string,
+		create: (executor: ResumeWriter) => Promise<unknown>,
+	): Promise<boolean> {
+		const limit = await this.getResumeLimit(userId);
+		if (limit === -1) {
+			await create(db);
+			return true;
+		}
+
+		return db.transaction(async (tx) => {
+			// Held until commit: a second create for this user waits here, then counts the first one's resume.
+			await tx.execute(sql`select pg_advisory_xact_lock(hashtext('resume-slot'), hashtext(${userId}))`);
+			if ((await this.countResumes(userId, tx)) >= limit) return false;
+			await create(tx);
+			return true;
+		});
 	},
 
 	/**
