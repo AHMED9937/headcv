@@ -574,12 +574,7 @@ export const resumeService = {
 			// Ownership/existence first (never reveal a resume to someone who can't act on it),
 			// then the plan gate, then the lock guard.
 			if (!resume) throw new ORPCError("NOT_FOUND");
-			if (!canDelete) {
-				throw new ORPCError("UPGRADE_REQUIRED", {
-					message: RESUME_DELETE_PAID_MESSAGE,
-					data: { reason: "delete-pro" },
-				});
-			}
+			if (!canDelete) throw upgradeRequired("delete-pro", RESUME_DELETE_PAID_MESSAGE);
 			if (resume.isLocked) throw new ORPCError("RESUME_LOCKED");
 
 			await tx.delete(schema.resume).where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));

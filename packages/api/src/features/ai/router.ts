@@ -12,6 +12,7 @@ import {
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
+import { aiProcedure } from "../billing/ai-procedure";
 import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from "../billing/service";
 import { upgradeRequired } from "../billing/upgrade-required";
 import { resumeService } from "../resume/service";
@@ -55,7 +56,7 @@ async function getRunnableProvider(userId: string) {
 /** The HeadCV ATS Score is paid-only. The structured reason lets the web app open the right upgrade prompt. */
 async function assertAtsScoreAccess(userId: string) {
 	if (await entitlementService.hasPaidAccess(userId)) return;
-	throw new ORPCError("UPGRADE_REQUIRED", { message: ATS_SCORE_PAID_MESSAGE, data: { reason: "ats-score" } });
+	throw upgradeRequired("ats-score", ATS_SCORE_PAID_MESSAGE);
 }
 
 export const aiRouter = {
@@ -153,7 +154,7 @@ export const aiRouter = {
 			}
 		}),
 
-	chat: protectedProcedure
+	chat: aiProcedure
 		.route({
 			method: "POST",
 			path: "/ai/chat",

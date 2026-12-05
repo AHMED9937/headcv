@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { ArrowRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
-import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BaseCard } from "./base-card";
 
 export function CreateResumeCard() {

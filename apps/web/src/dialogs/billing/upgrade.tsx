@@ -7,15 +7,15 @@ import { useSubscription } from "@/features/billing/use-subscription";
 import { useDialogStore } from "../store";
 
 export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
-	const { sub, trialEligible } = useSubscription();
+	const { trialEligible } = useSubscription();
 	const closeDialog = useDialogStore((state) => state.closeDialog);
 
 	return (
 		<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
 			<DialogHeader>
 				<DialogTitle className="font-display text-2xl">
-					{data.reason === "ai-limit" ? (
-						<Trans id="billing.upgrade.aiLimit.title">You've used all your free AI chats</Trans>
+					{data.reason === "ai-pro" ? (
+						<Trans id="billing.upgrade.aiPro.title">AI is a Pro feature</Trans>
 					) : data.reason === "resume-limit" ? (
 						<Trans id="billing.upgrade.oneResume.title">The free plan includes 1 resume</Trans>
 					) : data.reason === "delete-pro" ? (
@@ -27,10 +27,9 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 					)}
 				</DialogTitle>
 				<DialogDescription>
-					{data.reason === "ai-limit" && sub ? (
-						<Trans id="billing.upgrade.aiLimit.description">
-							{sub.usage.aiChatsUsed} of {sub.usage.aiChatsLimit} AI chats used. Keep your momentum — Pro gives you
-							unlimited AI help on every draft.
+					{data.reason === "ai-pro" ? (
+						<Trans id="billing.upgrade.aiPro.description">
+							AI edits your resume for you — keep or undo every change. Upgrade to Pro to use it.
 						</Trans>
 					) : data.reason === "resume-limit" ? (
 						<Trans id="billing.upgrade.oneResume.description">

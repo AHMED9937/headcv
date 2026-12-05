@@ -8,7 +8,8 @@ import { AnimatePresence, m } from "motion/react";
 import { useMemo } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { useDialogStore } from "@/dialogs/store";
-import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { ResumeDropdownMenu } from "./menus/dropdown-menu";
 
 type Resume = RouterOutput["resume"]["list"][number];

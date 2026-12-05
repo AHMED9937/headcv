@@ -131,6 +131,14 @@ describe("getPlanLimits", () => {
 		expect(getPlanLimits("yearly").resumes).toBe(-1);
 		expect(getPlanLimits("unknown").resumes).toBe(1);
 	});
+
+	it("gives free users no AI and every paid plan unlimited AI", () => {
+		expect(getPlanLimits("free").aiChats).toBe(0);
+		expect(getPlanLimits("unknown").aiChats).toBe(0);
+		expect(getPlanLimits("trial_pass").aiChats).toBe(-1);
+		expect(getPlanLimits("monthly").aiChats).toBe(-1);
+		expect(getPlanLimits("yearly").aiChats).toBe(-1);
+	});
 });
 
 describe("entitlementService.getResumeAllowance", () => {

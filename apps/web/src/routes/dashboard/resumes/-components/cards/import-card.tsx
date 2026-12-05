@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useDialogStore } from "@/dialogs/store";
-import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BaseCard } from "./base-card";
 
 export function ImportResumeCard() {

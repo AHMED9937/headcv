@@ -35,7 +35,8 @@ import {
 import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
 import { PlanBadge } from "@/features/billing/plan-badge";
-import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/features/builder/steps";
 import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
@@ -69,7 +70,7 @@ const INACTIVE_TAB_TEXT = "text-foreground/70";
 
 export function BuilderHeader({ compact = false, workspace, progress }: BuilderHeaderProps) {
 	const resume = useCurrentResume();
-	const { openThreads, hasReviewableChanges } = useAiAssistant();
+	const { openThreads, hasReviewableChanges, aiLocked } = useAiAssistant();
 	const name = resume.name;
 	const isLocked = resume.isLocked;
 	const toggleSidebar = useBuilderSidebar((state) => state.toggleSidebar);
@@ -241,6 +242,7 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 				>
 					<MagicWandIcon className="size-4" />
 					<Trans>AI</Trans>
+					{aiLocked && <ProCrown />}
 					{hasReviewableChanges ? <span className="ml-1.5 flex size-2 rounded-full bg-white" /> : null}
 				</Button>
 				<BuilderHeaderDropdown />

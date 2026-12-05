@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ChatCircleDotsIcon } from "@phosphor-icons/react";
+import { ChatCircleDotsIcon, CrownSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { useDirection } from "@headcv/ui/components/direction";
@@ -24,7 +24,7 @@ function loadSavedPosition(storageKey: string): Point {
 }
 
 export function AiAssistantFab() {
-	const { hasReviewableChanges, open, openThreads } = useAiAssistant();
+	const { hasReviewableChanges, open, openThreads, aiLocked } = useAiAssistant();
 	// The offset is measured from the corner the button starts in, which differs per direction.
 	const storageKey = `${POSITION_KEY}-${useDirection()}`;
 	const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
@@ -113,12 +113,17 @@ export function AiAssistantFab() {
 				onPointerUp={handlePointerUp}
 				onPointerCancel={handlePointerUp}
 				onClick={handleClick}
-				aria-label={t`Open AI assistant`}
+				aria-label={aiLocked ? `${t`Open AI assistant`}, ${t`Pro feature`}` : t`Open AI assistant`}
 			>
 				<ChatCircleDotsIcon className="size-5" />
 				<span className="hidden font-semibold lg:inline">
 					<Trans>AI Chat</Trans>
 				</span>
+				{aiLocked ? (
+					<span className="absolute -end-1 -top-1 flex size-5 items-center justify-center rounded-full bg-background shadow-sm">
+						<CrownSimpleIcon weight="fill" aria-hidden="true" className="size-3 text-primary" />
+					</span>
+				) : null}
 				{hasReviewableChanges ? (
 					<span className="absolute -top-1 -right-1 size-3 rounded-full bg-red-500 shadow-sm" />
 				) : null}
