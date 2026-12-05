@@ -1574,22 +1574,17 @@ msgid "Done"
 msgstr "Done"
 
 #. Action button to download two-factor backup codes as a text file
+#. Button that saves the resume as a PDF file
 #: src/dialogs/auth/enable-two-factor.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Download"
 msgstr "Download"
-
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Download a copy of your resume as a Word document. Use this file to further customize your resume in Microsoft Word or Google Docs."
-msgstr "Download a copy of your resume as a Word document. Use this file to further customize your resume in Microsoft Word or Google Docs."
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
 msgid "Download a copy of your resume in PDF format. Use this file for printing or to easily share your resume with recruiters."
 msgstr "Download a copy of your resume in PDF format. Use this file for printing or to easily share your resume with recruiters."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-msgid "Download Microsoft Word"
-msgstr "Download Microsoft Word"
-
+#: src/features/resume/export/download-pdf.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/$resumeId/-components/dock.tsx
 msgid "Download PDF"
@@ -2980,10 +2975,6 @@ msgstr "Medium"
 msgid "Medium impact"
 msgstr "Medium impact"
 
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Microsoft Word"
-msgstr "Microsoft Word"
-
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
 msgid "home.pricing.monthly"
@@ -3385,9 +3376,7 @@ msgstr "Please fill in all placeholders before inserting the phrase."
 msgid "checkout.verifying.description"
 msgstr "Please wait while we confirm your payment with our provider."
 
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Please wait while your PDF is being generated..."
 msgstr "Please wait while your PDF is being generated..."
 
@@ -4628,14 +4617,7 @@ msgstr "Theme"
 msgid "Then, enter the 6 digit code that the app provides to continue."
 msgstr "Then, enter the 6 digit code that the app provides to continue."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "There was a problem while generating the DOCX, please try again."
-msgstr "There was a problem while generating the DOCX, please try again."
-
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "There was a problem while generating the PDF, please try again."
 msgstr "There was a problem while generating the PDF, please try again."
 

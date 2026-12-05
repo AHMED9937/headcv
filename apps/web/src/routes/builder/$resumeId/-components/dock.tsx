@@ -5,24 +5,21 @@ import {
 	CircleNotchIcon,
 	CrownSimpleIcon,
 	CubeFocusIcon,
-	FileDocIcon,
 	FilePdfIcon,
 	LinkSimpleIcon,
 	MagnifyingGlassMinusIcon,
 	MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
 import { m } from "motion/react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { useCopyToClipboard } from "usehooks-ts";
-import { buildDocx } from "@headcv/docx";
 import { Button } from "@headcv/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@headcv/ui/components/tooltip";
-import { downloadWithAnchor, generateFilename } from "@headcv/utils/file";
 import { cn } from "@headcv/utils/style";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { useCurrentResume } from "@/features/resume/builder/draft";
-import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
+import { useResumePdfDownload } from "@/features/resume/export/download-pdf";
 import { authClient } from "@/libs/auth/client";
 import { formatPreviewScale } from "./preview-zoom";
 
@@ -39,7 +36,7 @@ export function BuilderDock({ pageScale, onZoomIn, onZoomOut, onFit }: BuilderDo
 	const { openThreads, aiLocked } = useAiAssistant();
 
 	const [_, copyToClipboard] = useCopyToClipboard();
-	const [isPrinting, setIsPrinting] = useState(false);
+	const { download, isDownloading } = useResumePdfDownload();
 
 	const publicUrl = useMemo(() => {
 		if (!session?.user.username || !resume?.slug) return "";
@@ -50,37 +47,6 @@ export function BuilderDock({ pageScale, onZoomIn, onZoomOut, onFit }: BuilderDo
 		await copyToClipboard(publicUrl);
 		toast.success(t`A link to your resume has been copied to clipboard.`);
 	}, [publicUrl, copyToClipboard]);
-
-	const onDownloadDOCX = useCallback(async () => {
-		if (!resume) return;
-		const filename = generateFilename(resume.name, "docx");
-
-		try {
-			const blob = await buildDocx(resume.data);
-			downloadWithAnchor(blob, filename);
-		} catch {
-			toast.error(t`There was a problem while generating the DOCX, please try again.`);
-		}
-	}, [resume]);
-
-	const onDownloadPDF = useCallback(async () => {
-		if (!resume) return;
-
-		const filename = generateFilename(resume.name, "pdf");
-		const toastId = toast.loading(t`Please wait while your PDF is being generated...`);
-
-		setIsPrinting(true);
-
-		try {
-			const blob = await createResumePdfBlob(resume.data);
-			downloadWithAnchor(blob, filename);
-		} catch {
-			toast.error(t`There was a problem while generating the PDF, please try again.`);
-		} finally {
-			setIsPrinting(false);
-			toast.dismiss(toastId);
-		}
-	}, [resume]);
 
 	return (
 		<div data-fab-avoid className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center">
@@ -109,13 +75,12 @@ export function BuilderDock({ pageScale, onZoomIn, onZoomOut, onFit }: BuilderDo
 				/>
 				<div className="mx-1 h-8 w-px bg-border" />
 				<DockIcon icon={LinkSimpleIcon} title={t`Copy URL`} onClick={() => onCopyUrl()} />
-				<DockIcon icon={FileDocIcon} title={t`Download Microsoft Word`} onClick={() => onDownloadDOCX()} />
 				<DockIcon
 					title={t`Download PDF`}
-					disabled={isPrinting}
-					onClick={() => onDownloadPDF()}
-					icon={isPrinting ? CircleNotchIcon : FilePdfIcon}
-					iconClassName={cn(isPrinting && "animate-spin")}
+					disabled={isDownloading}
+					onClick={() => void download(resume)}
+					icon={isDownloading ? CircleNotchIcon : FilePdfIcon}
+					iconClassName={cn(isDownloading && "animate-spin")}
 				/>
 			</m.div>
 		</div>

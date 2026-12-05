@@ -41,6 +41,7 @@ import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/fe
 import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
+import { DownloadPdfButton } from "@/features/resume/export/download-pdf";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
@@ -245,6 +246,7 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 					{aiLocked && <ProCrown />}
 					{hasReviewableChanges ? <span className="ml-1.5 flex size-2 rounded-full bg-white" /> : null}
 				</Button>
+				<DownloadPdfButton resume={resume} className="md:h-9" />
 				<BuilderHeaderDropdown />
 				{!compact ? (
 					<Button size="icon" variant="ghost" onClick={() => toggleSidebar("right")}>

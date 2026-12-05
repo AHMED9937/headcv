@@ -52,7 +52,6 @@ flowchart TD
 | `packages/schema` | Zod schemas and typed resume/page/template models |
 | `packages/resume` | Pure resume-domain helpers, including JSON Patch behavior and network icon mapping |
 | `packages/pdf` | React PDF document, template primitives, templates, font registration, and browser/server generation adapters |
-| `packages/docx` | DOCX export generation |
 | `packages/ui` | Shared Base UI/shadcn-style primitives and hooks |
 | `packages/import` | Resume importers |
 | `packages/fonts` | Font metadata |
@@ -93,7 +92,6 @@ When adding code, choose the owner by behavior:
 | Resume schema or template list shape | `packages/schema` |
 | React PDF template/rendering behavior | `packages/pdf` |
 | PDF.js canvas/viewer UI | `apps/web/src/features/resume` |
-| DOCX export behavior | `packages/docx` |
 | Shared UI primitive/hook | `packages/ui` |
 | Cross-cutting helper | Prefer a domain package first; otherwise add an explicit `packages/utils` export |
 
@@ -129,4 +127,4 @@ Avoid reintroducing technical-layer folders such as `services/` or `helpers/` at
 
 Localized section-title resolution stays in the caller because it depends on web/server locale context. PDF.js preview and viewer code stays in `apps/web/src/features/resume`, not in `packages/pdf`.
 
-DOCX export generation lives in `packages/docx`.
+Resumes export as PDF only, through `useResumePdfDownload` in `apps/web/src/features/resume/export/download-pdf.tsx`.
