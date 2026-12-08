@@ -4,8 +4,10 @@ import {
 	chatSystemPromptTemplate,
 	docxParserSystemPrompt,
 	docxParserUserPrompt,
+	imageParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	textParserUserPromptTemplate,
 } from "./prompts";
 
 describe("prompts", () => {
@@ -16,5 +18,7 @@ describe("prompts", () => {
 		expect(docxParserUserPrompt).toContain("Microsoft Word");
 		expect(pdfParserSystemPrompt).toContain("PDF");
 		expect(pdfParserUserPrompt).toContain("PDF");
+		expect(imageParserUserPrompt).toContain("image");
+		expect(textParserUserPromptTemplate).toContain("{{RESUME_TEXT}}");
 	});
 });

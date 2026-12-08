@@ -4,8 +4,7 @@ import { Button } from "@headcv/ui/components/button";
 import { useBuilderStep } from "./use-builder-step";
 
 export function BuilderStepActions() {
-	const { goBack, goNext, skipStep, previousStep, nextStep, isCurrentStepComplete, isCurrentStepSkipped } =
-		useBuilderStep();
+	const { goBack, goNext, skipStep, previousStep, nextStep, canContinue, isCurrentStepSkipped } = useBuilderStep();
 
 	return (
 		// Wraps on narrow phones instead of clipping Continue; `data-fab-avoid` lifts the AI FAB above it.
@@ -22,7 +21,7 @@ export function BuilderStepActions() {
 					</Button>
 				)}
 
-				<Button disabled={!nextStep || !isCurrentStepComplete} onClick={goNext}>
+				<Button disabled={!nextStep || !canContinue} onClick={goNext}>
 					{t`Continue`}
 					<ArrowRightIcon className="size-4" />
 				</Button>

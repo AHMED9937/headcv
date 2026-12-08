@@ -60,6 +60,8 @@ import {
 import { PopoverHeader, PopoverTitle, PopoverTrigger } from "@headcv/ui/components/popover";
 import { Toggle } from "@headcv/ui/components/toggle";
 import { cn } from "@headcv/utils/style";
+import { AtsLineHighlight, useAtsEditorHighlight } from "@/features/resume/ats/ats-editor-highlight";
+import { AtsLineAction } from "@/features/resume/ats/ats-line-action";
 import { usePrompt } from "@/hooks/use-prompt";
 import { isRTL } from "@/libs/locale";
 import { ColorPicker } from "./color-picker";
@@ -86,6 +88,7 @@ const extensions = [
 	Highlight.configure(),
 	TextAlign.configure({ types: ["heading", "paragraph", "listItem"] }),
 	TableKit.configure(),
+	AtsLineHighlight,
 ];
 
 type Props = UseEditorOptions & {
@@ -126,6 +129,7 @@ export function RichInput({ value, onChange, style, className, editorClassName, 
 	});
 
 	const providerValue = useMemo(() => ({ editor }), [editor]);
+	useAtsEditorHighlight(editor);
 
 	useEffect(() => {
 		if (!editor || editor.getHTML() === value) return;
@@ -139,6 +143,7 @@ export function RichInput({ value, onChange, style, className, editorClassName, 
 			<div className={cn("min-w-0 max-w-full rounded-md", className)} style={style}>
 				<EditorToolbar editor={editor} isFullscreen={false} />
 				<EditorContent editor={editor} />
+				<AtsLineAction editor={editor} />
 			</div>
 		</EditorContext>
 	);

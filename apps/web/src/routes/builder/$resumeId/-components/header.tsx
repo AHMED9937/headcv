@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import type { BuilderStepId } from "@/features/builder/steps";
 import type { WorkspaceTab } from "./workspace-search";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
 	CaretDownIcon,
 	CheckCircleIcon,
 	CopySimpleIcon,
+	CrownSimpleIcon,
 	DotsThreeIcon,
 	DownloadSimpleIcon,
 	FileTextIcon,
@@ -34,9 +35,13 @@ import {
 import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
 import { PlanBadge } from "@/features/billing/plan-badge";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/features/builder/steps";
+import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
+import { DownloadPdfButton } from "@/features/resume/export/download-pdf";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
@@ -61,9 +66,12 @@ const workspaceTabs: { id: WorkspaceTab; label: ReactNode; icon: Icon }[] = [
 	{ id: "export", label: t`Export`, icon: DownloadSimpleIcon },
 ];
 
+// muted-foreground is 4.45:1 on the tab bar's muted background, below the 4.5:1 that WCAG AA asks of text.
+const INACTIVE_TAB_TEXT = "text-foreground/70";
+
 export function BuilderHeader({ compact = false, workspace, progress }: BuilderHeaderProps) {
 	const resume = useCurrentResume();
-	const { openThreads, hasReviewableChanges } = useAiAssistant();
+	const { openThreads, hasReviewableChanges, aiLocked } = useAiAssistant();
 	const name = resume.name;
 	const isLocked = resume.isLocked;
 	const toggleSidebar = useBuilderSidebar((state) => state.toggleSidebar);
@@ -73,8 +81,12 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 	return (
 		<div
 			className={cn(
-				"absolute inset-x-0 top-0 z-50 min-h-16 items-center gap-3 overflow-x-clip border-primary/15 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur md:flex md:gap-5 md:px-5",
-				workspace ? "grid grid-cols-[minmax(0,1fr)_auto]" : "flex",
+				"absolute inset-x-0 top-0 z-50 min-h-16 items-center gap-3 overflow-x-clip border-primary/15 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur",
+				// Until one row fits, the tabs or the step picker get a full-width second row. The guided header needs
+				// lg: with the plan badge, Arabic labels leave no room for the step name even at 768px.
+				workspace && "grid grid-cols-[minmax(0,1fr)_auto] md:flex md:gap-5 md:px-5",
+				progress && "grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:gap-5 lg:px-5",
+				!workspace && !progress && "flex md:gap-5 md:px-5",
 			)}
 		>
 			{!compact ? (
@@ -132,12 +144,13 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 									"relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 font-semibold text-xs transition-colors hover:bg-muted hover:text-primary md:min-h-0 md:whitespace-nowrap md:rounded-xl md:px-4 md:py-2 md:text-sm",
 									workspace.activeTab === tab.id
 										? "bg-primary/10 text-primary after:absolute after:inset-x-3 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-primary md:bg-primary md:text-primary-foreground md:shadow-md md:hover:bg-primary md:hover:text-primary-foreground md:after:hidden"
-										: "text-muted-foreground",
+										: INACTIVE_TAB_TEXT,
 								)}
 								aria-current={workspace.activeTab === tab.id ? "page" : undefined}
 							>
 								<tab.icon className="size-4 shrink-0" aria-hidden="true" />
 								<span className="min-w-0 truncate">{tab.label}</span>
+								{tab.id === "review" && <AtsTabBadge />}
 							</button>
 						))}
 					</div>
@@ -145,18 +158,18 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 			)}
 
 			{progress && (
-				<div className="flex min-w-0 flex-1 justify-center">
+				<div className="order-last col-span-2 flex min-w-0 justify-center border-primary/10 border-t pt-1 lg:order-none lg:col-auto lg:flex-1 lg:border-0 lg:pt-0">
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							render={
 								<button
 									type="button"
-									className="group flex min-w-0 max-w-xs items-center gap-2.5 rounded-full border border-border/70 bg-background/90 px-3.5 py-1.5 text-start transition-all hover:border-primary/40 hover:bg-muted/60 hover:shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
+									className="group flex min-h-11 w-full min-w-0 max-w-md items-center gap-2.5 rounded-full border border-border/70 bg-background/90 px-3.5 py-1.5 text-start transition-all hover:border-primary/40 hover:bg-muted/60 hover:shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0 lg:w-auto lg:max-w-sm"
 								>
 									<span className="flex shrink-0 items-center justify-center rounded-full bg-primary/10 px-2.5 py-0.5 font-bold font-mono text-primary text-xs tracking-tight">
 										{Math.max(progressIndex + 1, 1)} / {guidedSteps.length}
 									</span>
-									<span className="truncate font-semibold text-foreground text-sm transition-colors group-hover:text-primary">
+									<span className="flex-1 truncate font-semibold text-foreground text-sm transition-colors group-hover:text-primary lg:flex-none">
 										{getStepLabel(progress.currentStep)}
 									</span>
 									<CaretDownIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:text-foreground group-data-[state=open]:rotate-180" />
@@ -230,8 +243,10 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 				>
 					<MagicWandIcon className="size-4" />
 					<Trans>AI</Trans>
+					{aiLocked && <ProCrown />}
 					{hasReviewableChanges ? <span className="ml-1.5 flex size-2 rounded-full bg-white" /> : null}
 				</Button>
+				<DownloadPdfButton resume={resume} className="md:h-9" />
 				<BuilderHeaderDropdown />
 				{!compact ? (
 					<Button size="icon" variant="ghost" onClick={() => toggleSidebar("right")}>
@@ -248,10 +263,37 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 	);
 }
 
+/** Beside the Review tab: how many issues are left for Pro, or that it is a Pro feature. */
+function AtsTabBadge() {
+	const { access, report } = useAts();
+
+	if (access === "locked") {
+		return (
+			<span className="shrink-0 max-md:absolute max-md:end-0.5 max-md:-top-1">
+				<CrownSimpleIcon weight="fill" className="size-3.5 text-accent" aria-hidden="true" />
+				<span className="sr-only">
+					<Trans>Pro feature</Trans>
+				</span>
+			</span>
+		);
+	}
+	if (!report || report.issues.length === 0) return null;
+
+	return (
+		<span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1 font-semibold text-[0.6875rem] text-accent-foreground tabular-nums max-md:absolute max-md:end-0 max-md:-top-1 max-md:h-4 max-md:min-w-4">
+			<span aria-hidden="true">{report.issues.length}</span>
+			<span className="sr-only">
+				<Plural value={report.issues.length} one="# issue" other="# issues" />
+			</span>
+		</span>
+	);
+}
+
 function BuilderHeaderDropdown() {
 	const confirm = useConfirm();
 	const navigate = useNavigate();
 	const { openDialog } = useDialogStore();
+	const { isFull, guard } = useResumeSlot();
 
 	const resume = useCurrentResume();
 	const patchResume = usePatchResume();
@@ -268,9 +310,9 @@ function BuilderHeaderDropdown() {
 		openDialog("resume.update", { id, name, slug, tags });
 	};
 
-	const handleDuplicate = () => {
+	const handleDuplicate = guard(() => {
 		openDialog("resume.duplicate", { id, name, slug, tags, shouldRedirect: true });
-	};
+	});
 
 	const handleToggleLock = async () => {
 		if (!isLocked) {
@@ -346,6 +388,7 @@ function BuilderHeaderDropdown() {
 				<DropdownMenuItem onClick={handleDuplicate}>
 					<CopySimpleIcon className="me-2" />
 					<Trans>Duplicate</Trans>
+					{isFull && <ProCrown className="ms-auto" />}
 				</DropdownMenuItem>
 
 				<DropdownMenuItem onClick={handleToggleLock}>

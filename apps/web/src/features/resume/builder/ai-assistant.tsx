@@ -5,15 +5,18 @@ import type { BuilderSearch } from "@/routes/builder/$resumeId/-components/works
 import { t } from "@lingui/core/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { normalizeResumeData } from "@headcv/resume/normalize";
 import { applyResumePatches } from "@headcv/resume/patch";
+import { useDialogStore } from "@/dialogs/store";
+import { useSubscription } from "@/features/billing/use-subscription";
 import { getStepForSection } from "@/features/builder/steps";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getAgentErrorMessage } from "@/libs/error-message";
-import { orpc } from "@/libs/orpc/client";
+import { client, orpc } from "@/libs/orpc/client";
 import { getSectionTitle, leftSidebarSections } from "@/libs/resume/section";
+import { getEditorTab } from "@/routes/builder/$resumeId/-components/workspace-search";
 import { getAffectedPreviewSectionIds, getAffectedSections, getSectionReviewGroups } from "./ai-changes";
 import { refreshResumeFromServer, useCurrentResume } from "./draft";
 
@@ -27,6 +30,8 @@ type AiAssistantContextValue = {
 	view: AiAssistantView;
 	threadId: string | null;
 	hasReviewableChanges: boolean;
+	/** Known to be on the free plan: AI is Pro-only, so every way into the assistant opens the upgrade prompt. */
+	aiLocked: boolean;
 	action: LatestAgentAction | undefined;
 	snapshotData: ResumeData | undefined;
 	reviewData: ResumeData | undefined;
@@ -48,6 +53,8 @@ type AiAssistantContextValue = {
 	keep: () => void;
 	regenerateSection: (sectionId: string) => void;
 	editWithAI: (sectionId: string) => void;
+	/** Opens a chat with this request typed in, after the pending AI update (if any) is kept. */
+	askAI: (prompt: string) => void;
 	editManually: (sectionId: string) => void;
 	revert: () => void;
 	clearDraft: () => void;
@@ -62,6 +69,46 @@ export function useAiAssistant() {
 	return context;
 }
 
+/**
+ * Deletes a chat when the user leaves it without having written anything, so opening the assistant never
+ * leaves empty chats behind. The server deletes it only if it is still empty when the request arrives.
+ */
+function useDiscardEmptyChat(openThreadId: string | null) {
+	const queryClient = useQueryClient();
+	const lastThreadIdRef = useRef<string | null>(null);
+
+	const discardIfEmpty = useCallback(
+		(id: string) => {
+			const chat = queryClient.getQueryData(orpc.agent.threads.get.queryKey({ input: { id } }));
+			if (!chat || chat.isReadOnly || chat.messages.length > 0) return;
+
+			// Out of the list at once, so the next "Edit with AI" cannot pick the chat being deleted.
+			const listKey = orpc.agent.threads.list.queryKey();
+			queryClient.setQueryData(listKey, (threads) => threads?.filter((thread) => thread.id !== id));
+			void client.agent.threads
+				.discard({ id })
+				.catch(() => {})
+				.finally(() => queryClient.invalidateQueries({ queryKey: listKey }));
+		},
+		[queryClient],
+	);
+
+	// Leaving is any change of the open chat: closing, going back to the list, or opening another chat.
+	useEffect(() => {
+		const left = lastThreadIdRef.current;
+		lastThreadIdRef.current = openThreadId;
+		if (left && left !== openThreadId) discardIfEmpty(left);
+	}, [openThreadId, discardIfEmpty]);
+
+	// Leaving the builder with the chat still open.
+	useEffect(
+		() => () => {
+			if (lastThreadIdRef.current) discardIfEmpty(lastThreadIdRef.current);
+		},
+		[discardIfEmpty],
+	);
+}
+
 export function AiAssistantProvider({ children, resumeId }: { children: React.ReactNode; resumeId: string }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate({ from: "/builder/$resumeId" });
@@ -72,6 +119,11 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	const [view, setView] = useState<AiAssistantView>("threads");
 	const [threadId, setThreadId] = useState<string | null>(null);
 	const [draft, setDraft] = useState<string | undefined>();
+	const { sub, isPaid } = useSubscription();
+	const openDialog = useDialogStore((state) => state.openDialog);
+	// Locked only once the plan is known, so a slow plan lookup never blocks a paying user.
+	const aiLocked = !!sub && !isPaid;
+	const openAiUpgrade = useCallback(() => openDialog("billing.upgrade", { reason: "ai-pro" }), [openDialog]);
 
 	const actionQueryKey = orpc.agent.actions.latestByResume.queryKey({ input: { resumeId } });
 	const { data: actionData, isLoading } = useQuery(
@@ -174,20 +226,24 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	}, [action, confirm, queryClient, refreshAction, resumeId, revertMutation]);
 
 	const openThreads = useCallback(() => {
+		if (aiLocked) return openAiUpgrade();
 		setDraft(undefined);
 		setThreadId(null);
 		setView("threads");
 		setOpen(true);
-	}, []);
+	}, [aiLocked, openAiUpgrade]);
 	const openChat = useCallback(
 		(nextDraft?: string, preferredThreadId?: string) => {
-			const nextThreadId = preferredThreadId ?? action?.threadId ?? null;
+			if (aiLocked) return openAiUpgrade();
+			// A chat that is already open gets the request; otherwise the thread list picks the latest chat.
+			const openThreadId = open && view === "chat" ? threadId : null;
+			const nextThreadId = preferredThreadId ?? action?.threadId ?? openThreadId;
 			setDraft(nextDraft);
 			setThreadId(nextThreadId);
 			setView(nextThreadId ? "chat" : "threads");
 			setOpen(true);
 		},
-		[action?.threadId],
+		[action?.threadId, aiLocked, open, openAiUpgrade, view, threadId],
 	);
 	const selectThread = useCallback((nextThreadId: string) => {
 		setThreadId(nextThreadId);
@@ -199,12 +255,13 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 		setView("threads");
 	}, []);
 	const close = useCallback(() => setOpen(false), []);
+	useDiscardEmptyChat(open && view === "chat" ? threadId : null);
 	const focusChanges = useCallback(() => {
 		const firstChangedSection = visibleChangedPreviewSectionIds[0];
 		void navigate({
 			search: (previous: BuilderSearch) => ({
 				...previous,
-				tab: "content",
+				tab: getEditorTab(previous.tab),
 				section: "ai-review",
 				reviewSection: firstChangedSection,
 			}),
@@ -230,9 +287,9 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 		[currentResume.data.customSections],
 	);
 	const continueWithAI = useCallback(
-		async (sectionId: string, regenerate: boolean) => {
+		async (prompt: string) => {
+			if (aiLocked) return openAiUpgrade();
 			if (keepMutation.isPending || revertMutation.isPending) return;
-			const label = resolveSectionLabel(sectionId);
 			if (action) {
 				const confirmed = await confirm(t`Keep this update and continue with AI?`, {
 					description: t`This keeps the entire pending update, including other sections. You can then request another change in chat.`,
@@ -251,27 +308,27 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 					return;
 				}
 			}
-			openChat(
-				regenerate
-					? t`Suggest an alternative version of my ${label} section. Preserve the facts and ask me before applying changes.`
-					: t`Help me edit my ${label} section. Ask what I want to change before applying changes.`,
-				action?.threadId,
-			);
+			openChat(prompt, action?.threadId);
 		},
-		[action, confirm, keepMutation, revertMutation.isPending, resolveSectionLabel, refreshAction, openChat],
+		[action, aiLocked, confirm, keepMutation, revertMutation.isPending, refreshAction, openAiUpgrade, openChat],
 	);
 	const regenerateSection = useCallback(
 		(sectionId: string) => {
-			void continueWithAI(sectionId, true);
+			const label = resolveSectionLabel(sectionId);
+			void continueWithAI(
+				t`Suggest an alternative version of my ${label} section. Preserve the facts and ask me before applying changes.`,
+			);
 		},
-		[continueWithAI],
+		[continueWithAI, resolveSectionLabel],
 	);
 	const editWithAI = useCallback(
 		(sectionId: string) => {
-			void continueWithAI(sectionId, false);
+			const label = resolveSectionLabel(sectionId);
+			void continueWithAI(t`Help me edit my ${label} section. Ask what I want to change before applying changes.`);
 		},
-		[continueWithAI],
+		[continueWithAI, resolveSectionLabel],
 	);
+	const askAI = useCallback((prompt: string) => void continueWithAI(prompt), [continueWithAI]);
 	const editManually = useCallback(
 		(sectionId: string) => {
 			const leftSection = leftSidebarSections.includes(sectionId as LeftSidebarSection)
@@ -288,7 +345,13 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 					}),
 				});
 			} else {
-				void navigate({ search: (previous: BuilderSearch) => ({ ...previous, tab: "content", section: leftSection }) });
+				void navigate({
+					search: (previous: BuilderSearch) => ({
+						...previous,
+						tab: getEditorTab(previous.tab),
+						section: leftSection,
+					}),
+				});
 			}
 			setOpen(false);
 		},
@@ -303,6 +366,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			view,
 			threadId,
 			hasReviewableChanges,
+			aiLocked,
 			action,
 			snapshotData,
 			reviewData,
@@ -324,6 +388,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			keep,
 			regenerateSection,
 			editWithAI,
+			askAI,
 			editManually,
 			revert,
 			clearDraft,
@@ -335,6 +400,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			view,
 			threadId,
 			hasReviewableChanges,
+			aiLocked,
 			action,
 			snapshotData,
 			reviewData,
@@ -356,6 +422,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			keep,
 			regenerateSection,
 			editWithAI,
+			askAI,
 			editManually,
 			revert,
 			clearDraft,

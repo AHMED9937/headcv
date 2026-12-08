@@ -10,12 +10,49 @@ import { useCheckout, useLocalizedPricing } from "./use-subscription";
 
 const PRO_PRICES = { monthly: 20, yearly: 5, yearlyTotal: 60, trial: 3 } as const;
 
+/** What Pro does for the user, outcome first. Only what the product does today: each line names a real feature. */
 export const getProFeatures = () => [
-	t`Unlimited resumes`,
-	t`Unlimited imports`,
-	t`Job Application Tracker`,
-	t`AI features`,
+	t`Unlimited resumes — one for every job you apply to`,
+	t`AI edits your resume for you — keep or undo every change`,
+	t`ATS Score — see what holds your resume back, fix it with AI`,
+	t`Job match — paste a job post, see the skills you are missing`,
+	t`Import any resume — PDF, Word, a photo or pasted text`,
 ];
+
+const INTERVIEW_STUDY_URL = "https://www.jobscan.co/blog/interview-rates-study";
+
+/**
+ * The Pro headline number. Jobscan measured it across 2.5 million applications (2025): resumes whose job title matched
+ * the posting had a 10.6x higher interview rate. It is worded as that finding, never as a promise, and always shown
+ * with its source (InterviewStatSource). The ATS Score checks exactly this match.
+ */
+export function InterviewStat({ className }: { className?: string }) {
+	const { i18n } = useLingui();
+
+	return (
+		<div className={cn("flex items-center gap-3 rounded-xl bg-primary/5 px-4 py-3", className)}>
+			<bdi className="shrink-0 font-bold font-display text-4xl text-primary tabular-nums">
+				{i18n.number(10.6, { maximumFractionDigits: 1 })}×
+			</bdi>
+			<p className="text-sm leading-snug">
+				<Trans>more interviews when your resume's job title matches the job</Trans>
+				<sup aria-hidden="true">1</sup>
+			</p>
+		</div>
+	);
+}
+
+/** The footnote that goes with InterviewStat, linking the study. */
+export function InterviewStatSource({ className }: { className?: string }) {
+	return (
+		<p className={cn("text-muted-foreground text-xs", className)}>
+			<sup aria-hidden="true">1</sup> <Trans>Jobscan analysis of 2.5 million job applications, 2025.</Trans>{" "}
+			<a href={INTERVIEW_STUDY_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+				<Trans>Read the study</Trans>
+			</a>
+		</p>
+	);
+}
 
 type Money = (usd: number) => string;
 
@@ -153,10 +190,12 @@ export function PlanPicker({ hideTrial = false, className }: PlanPickerProps) {
 					)}
 				</div>
 
+				<InterviewStat className="mt-5" />
+
 				<p className="mt-5 text-muted-foreground text-sm">
 					<Trans>Includes all Free features, plus:</Trans>
 				</p>
-				<ul className="mt-3 grid gap-2 sm:grid-cols-2">
+				<ul className="mt-3 grid gap-2">
 					{getProFeatures().map((feature) => (
 						<li key={feature} className="flex items-start gap-2 text-sm">
 							<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -184,6 +223,7 @@ export function PlanPicker({ hideTrial = false, className }: PlanPickerProps) {
 					<LockSimpleIcon aria-hidden="true" className="size-3.5" />
 					<Trans id="billing.picker.reassurance">Secure checkout · Cancel anytime · Your resumes stay yours</Trans>
 				</p>
+				<InterviewStatSource className="mt-4" />
 			</div>
 		</div>
 	);

@@ -21,6 +21,8 @@ import {
 	ContextMenuTrigger,
 } from "@headcv/ui/components/context-menu";
 import { useDialogStore } from "@/dialogs/store";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { useSubscription } from "@/features/billing/use-subscription";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getResumeErrorMessage } from "@/libs/error-message";
@@ -35,6 +37,7 @@ export function ResumeContextMenu({ resume, children }: Props) {
 	const confirm = useConfirm();
 	const { openDialog } = useDialogStore();
 	const { isPaid } = useSubscription();
+	const { isFull, guard } = useResumeSlot();
 
 	const { mutate: deleteResume } = useMutation(orpc.resume.delete.mutationOptions());
 	const { mutate: setLockedResume } = useMutation(orpc.resume.setLocked.mutationOptions());
@@ -43,9 +46,9 @@ export function ResumeContextMenu({ resume, children }: Props) {
 		openDialog("resume.update", resume);
 	};
 
-	const handleDuplicate = () => {
+	const handleDuplicate = guard(() => {
 		openDialog("resume.duplicate", resume);
-	};
+	});
 
 	const handleToggleLock = async () => {
 		if (!resume.isLocked) {
@@ -112,6 +115,7 @@ export function ResumeContextMenu({ resume, children }: Props) {
 				<ContextMenuItem onClick={handleDuplicate}>
 					<CopySimpleIcon />
 					<Trans comment="Resume card context menu action to create a copy">Duplicate</Trans>
+					{isFull && <ProCrown className="ml-auto" />}
 				</ContextMenuItem>
 
 				<ContextMenuItem onClick={handleToggleLock}>

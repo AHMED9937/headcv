@@ -37,6 +37,7 @@ import {
 } from "@headcv/ui/components/dropdown-menu";
 import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
+import { AtsEntryMarker, useAtsEntryIssues } from "@/features/resume/ats/ats-markers";
 import { useCurrentResume, useUpdateResumeData } from "@/features/resume/builder/draft";
 import { useConfirm } from "@/hooks/use-confirm";
 import {
@@ -184,6 +185,7 @@ export function SectionItem<T extends CustomSectionItem | SectionItemType>({
 	const controls = useDragControls();
 	const { openInlineDialog } = useDialogStore();
 	const updateResumeData = useUpdateResumeData();
+	const ats = useAtsEntryIssues(item.id);
 
 	const onToggleVisibility = () => {
 		updateResumeData((draft) => toggleSectionItemHidden(draft, type as SectionType, item.id, customSectionId));
@@ -226,7 +228,11 @@ export function SectionItem<T extends CustomSectionItem | SectionItemType>({
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, y: -8 }}
 			transition={{ duration: 0.16, ease: "easeOut" }}
-			className="group relative flex min-h-16 select-none border-b bg-background will-change-[transform,opacity]"
+			className={cn(
+				"group relative flex min-h-16 select-none border-b bg-background will-change-[transform,opacity]",
+				ats.className,
+			)}
+			data-entry-id={item.id}
 		>
 			<div
 				className="flex w-10 cursor-ns-resize touch-none items-center justify-center text-muted-foreground/60 transition-colors hover:bg-muted/60 hover:text-foreground"
@@ -249,6 +255,8 @@ export function SectionItem<T extends CustomSectionItem | SectionItemType>({
 				<div className="line-clamp-1 font-medium">{title}</div>
 				{subtitle && <div className="line-clamp-1 text-muted-foreground text-xs">{subtitle}</div>}
 			</button>
+
+			<AtsEntryMarker issues={ats.issues} title={title} />
 
 			<Button
 				variant="ghost"

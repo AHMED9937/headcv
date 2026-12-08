@@ -2,11 +2,13 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const assistant = vi.hoisted(() => ({ draft: undefined as string | undefined, threads: [] as unknown[] }));
+const createThread = vi.hoisted(() => vi.fn());
 const close = vi.fn();
 const selectThread = vi.fn();
 const backToThreads = vi.fn();
@@ -25,9 +27,23 @@ vi.mock("./ai-assistant", () => ({
 		selectThread,
 		backToThreads,
 		focusChanges,
-		draft: undefined,
+		draft: assistant.draft,
 		refreshAction: vi.fn(),
 	}),
+}));
+
+vi.mock("@/libs/orpc/client", () => ({
+	orpc: {
+		agent: {
+			threads: {
+				list: {
+					queryKey: () => ["threads"],
+					queryOptions: () => ({ queryKey: ["threads"], queryFn: async () => assistant.threads }),
+				},
+				create: { mutationOptions: () => ({ mutationFn: createThread }) },
+			},
+		},
+	},
 }));
 
 vi.mock("@/routes/agent/-components/thread-sidebar", () => ({
@@ -42,6 +58,13 @@ const { AiAssistantPanel } = await import("./ai-assistant-panel");
 
 beforeAll(() => {
 	i18n.loadAndActivate({ locale: "en", messages: {} });
+});
+
+beforeEach(() => {
+	createThread.mockReset();
+	selectThread.mockReset();
+	assistant.draft = undefined;
+	assistant.threads = [];
 });
 
 const createTestQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -80,6 +103,12 @@ describe("AiAssistantPanel", () => {
 		expect(panel).toHaveClass("fixed", "end-3", "bottom-20", "sm:end-6");
 	});
 
+	it("sits on the same layer as menus and dialogs, so its thread menu and delete confirmation show above it", () => {
+		renderPanel();
+
+		expect(screen.getByRole("dialog")).toHaveClass("z-50");
+	});
+
 	it("calls focusChanges when the View changes button is clicked", async () => {
 		renderPanel();
 
@@ -87,5 +116,40 @@ describe("AiAssistantPanel", () => {
 		await userEvent.click(viewChangesButton);
 
 		expect(focusChanges).toHaveBeenCalledOnce();
+	});
+
+	it("starts a new chat when a request is typed in and this resume has no chat to continue", async () => {
+		assistant.draft = "Help me improve this line";
+		assistant.threads = [
+			{ id: "other-resume", workingResumeId: "resume-2", status: "active" },
+			{ id: "archived", workingResumeId: "resume-1", status: "archived" },
+		];
+		createThread.mockResolvedValue({ id: "thread-9" });
+		renderPanel();
+
+		await vi.waitFor(() => expect(selectThread).toHaveBeenCalledWith("thread-9"));
+		expect(createThread).toHaveBeenCalledOnce();
+	});
+
+	it("puts a typed-in request into the latest chat about this resume instead of starting another", async () => {
+		assistant.draft = "Help me improve this line";
+		// Newest first, as the server lists them.
+		assistant.threads = [
+			{ id: "other-resume", workingResumeId: "resume-2", status: "active" },
+			{ id: "latest", workingResumeId: "resume-1", status: "active" },
+			{ id: "older", workingResumeId: "resume-1", status: "active" },
+		];
+		renderPanel();
+
+		await vi.waitFor(() => expect(selectThread).toHaveBeenCalledWith("latest"));
+		expect(selectThread).toHaveBeenCalledOnce();
+		expect(createThread).not.toHaveBeenCalled();
+	});
+
+	it("waits on the list when nothing is typed in", async () => {
+		renderPanel();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+
+		expect(createThread).not.toHaveBeenCalled();
 	});
 });

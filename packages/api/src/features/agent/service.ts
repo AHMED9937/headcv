@@ -5,7 +5,7 @@ import type { getModel } from "../ai/service";
 import { ORPCError } from "@orpc/client";
 import { streamToEventIterator } from "@orpc/server";
 import { convertToModelMessages, stepCountIs, ToolLoopAgent } from "ai";
-import { and, asc, count, desc, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, max, notExists, sql } from "drizzle-orm";
 import { normalizeResumePatchOperationPaths } from "@headcv/ai/tools/patch-proposal";
 import { db } from "@headcv/db/client";
 import * as schema from "@headcv/db/schema";
@@ -511,6 +511,19 @@ async function createWorkingResume(input: CreateThreadInput) {
 	return { id, source: null, title: name };
 }
 
+/** Removes a deleted thread's uploaded files. A failure is logged, never thrown: the thread is already gone. */
+async function removeThreadStorage(input: { id: string; userId: string }) {
+	try {
+		await getStorageService().delete(`uploads/${input.userId}/agent/${input.id}`);
+	} catch (error) {
+		console.error("[agent] Failed to delete thread storage after soft-delete", {
+			threadId: input.id,
+			userId: input.userId,
+			error,
+		});
+	}
+}
+
 async function getThread(input: { id: string; userId: string }) {
 	const [thread] = await db
 		.select()
@@ -991,15 +1004,43 @@ export const agentService = {
 				.set({ status: "deleted", deletedAt: new Date() })
 				.where(and(eq(schema.agentThread.id, input.id), eq(schema.agentThread.userId, input.userId)));
 
-			try {
-				await getStorageService().delete(`uploads/${input.userId}/agent/${input.id}`);
-			} catch (error) {
-				console.error("[agent] Failed to delete thread storage after soft-delete", {
-					threadId: input.id,
-					userId: input.userId,
-					error,
-				});
-			}
+			await removeThreadStorage(input);
+		},
+
+		/**
+		 * Deletes a chat only while nobody has written in it, so leaving an empty chat leaves nothing behind.
+		 * The check and the delete are one statement: a message sent at the same moment keeps the chat.
+		 */
+		discard: async (input: { id: string; userId: string }) => {
+			assertAgentEnvironment();
+
+			await getThread({ id: input.id, userId: input.userId });
+
+			const [discarded] = await db
+				.update(schema.agentThread)
+				.set({ status: "deleted", deletedAt: new Date() })
+				.where(
+					and(
+						eq(schema.agentThread.id, input.id),
+						eq(schema.agentThread.userId, input.userId),
+						isNull(schema.agentThread.deletedAt),
+						isNull(schema.agentThread.activeRunId),
+						notExists(
+							db
+								.select({ id: schema.agentMessage.id })
+								.from(schema.agentMessage)
+								.where(eq(schema.agentMessage.threadId, input.id)),
+						),
+					),
+				)
+				.returning({ id: schema.agentThread.id });
+
+			if (!discarded) return { discarded: false };
+
+			// Files attached but never sent.
+			await db.delete(schema.agentAttachment).where(eq(schema.agentAttachment.threadId, input.id));
+			await removeThreadStorage(input);
+			return { discarded: true };
 		},
 	},
 
@@ -1109,6 +1150,7 @@ export const agentService = {
 						model: runnableProvider.model,
 						apiKey: runnableProvider.apiKey,
 						baseURL: runnableProvider.baseURL ?? "",
+						fallbackModel: runnableProvider.fallbackModel,
 					}),
 				});
 

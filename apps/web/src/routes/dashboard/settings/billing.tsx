@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { cn } from "@headcv/utils/style";
 import { PlanPicker } from "@/features/billing/plan-picker";
+import { ProCrown } from "@/features/billing/pro-crown";
 import { NEAR_LIMIT_RATIO, usageRatio, useSubscription } from "@/features/billing/use-subscription";
 import { client } from "@/libs/orpc/client";
 
@@ -18,6 +19,19 @@ function UsageMeter({ label, used, limit }: UsageMeterProps) {
 	const unlimited = limit === -1;
 	const ratio = usageRatio(used, limit);
 	const left = Math.max(0, limit - used);
+
+	// Not part of this plan at all (AI on Free): say it is Pro rather than "0 of 0 left".
+	if (limit === 0) {
+		return (
+			<div className="flex items-center justify-between text-sm">
+				<span>{label}</span>
+				<span className="flex items-center gap-1.5 font-medium">
+					<ProCrown />
+					<span aria-hidden="true">Pro</span>
+				</span>
+			</div>
+		);
+	}
 
 	return (
 		<div className="space-y-1.5">

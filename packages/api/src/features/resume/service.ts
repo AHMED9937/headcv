@@ -16,6 +16,7 @@ import { upgradeLegacyResumeTypography } from "@headcv/resume/readability";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 import { generateId } from "@headcv/utils/string";
 import { entitlementService, RESUME_DELETE_PAID_MESSAGE, RESUME_LIMIT_MESSAGE } from "../billing/service";
+import { upgradeRequired } from "../billing/upgrade-required";
 import { getStorageService } from "../storage/service";
 import { grantResumeAccess, hasResumeAccess } from "./access";
 import { assertCanView, isOwner, redactResumeForViewer, shouldCountForStatistics } from "./access-policy";
@@ -336,9 +337,6 @@ export const resumeService = {
 		locale?: Locale;
 		data?: ResumeData;
 	}) => {
-		const { canCreate } = await entitlementService.getResumeAllowance(input.userId);
-		if (!canCreate) throw new ORPCError("UPGRADE_REQUIRED", { message: RESUME_LIMIT_MESSAGE });
-
 		const id = generateId();
 		const baseData = input.data ?? defaultResumeData;
 		const data = normalizeResumeData(
@@ -347,25 +345,20 @@ export const resumeService = {
 				: baseData,
 		);
 
+		// Every way to get a resume (create, import, duplicate, the AI agent, MCP) ends here, so the plan limit is
+		// enforced once, server-side, from the verified user id.
+		let created: boolean;
 		try {
-			await db.insert(schema.resume).values({
-				id,
-				name: input.name,
-				slug: input.slug,
-				tags: input.tags,
-				userId: input.userId,
-				data,
-			});
-
-			await notifyResumeUpdated({
-				type: "resume.updated",
-				resumeId: id,
-				userId: input.userId,
-				updatedAt: new Date().toISOString(),
-				mutation: "create",
-			});
-
-			return id;
+			created = await entitlementService.createWithinResumeLimit(input.userId, (executor) =>
+				executor.insert(schema.resume).values({
+					id,
+					name: input.name,
+					slug: input.slug,
+					tags: input.tags,
+					userId: input.userId,
+					data,
+				}),
+			);
 		} catch (error) {
 			const constraint = get(error, "cause.constraint") as string | undefined;
 
@@ -376,6 +369,18 @@ export const resumeService = {
 			console.error("Failed to create resume:", error);
 			throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "Failed to create resume" });
 		}
+
+		if (!created) throw upgradeRequired("resume-limit", RESUME_LIMIT_MESSAGE);
+
+		await notifyResumeUpdated({
+			type: "resume.updated",
+			resumeId: id,
+			userId: input.userId,
+			updatedAt: new Date().toISOString(),
+			mutation: "create",
+		});
+
+		return id;
 	},
 
 	update: async (input: {
@@ -569,12 +574,7 @@ export const resumeService = {
 			// Ownership/existence first (never reveal a resume to someone who can't act on it),
 			// then the plan gate, then the lock guard.
 			if (!resume) throw new ORPCError("NOT_FOUND");
-			if (!canDelete) {
-				throw new ORPCError("UPGRADE_REQUIRED", {
-					message: RESUME_DELETE_PAID_MESSAGE,
-					data: { reason: "delete-pro" },
-				});
-			}
+			if (!canDelete) throw upgradeRequired("delete-pro", RESUME_DELETE_PAID_MESSAGE);
 			if (resume.isLocked) throw new ORPCError("RESUME_LOCKED");
 
 			await tx.delete(schema.resume).where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));

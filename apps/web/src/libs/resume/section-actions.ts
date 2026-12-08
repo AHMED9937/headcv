@@ -1,4 +1,4 @@
-import type { CustomSection, ResumeData, SectionType } from "@headcv/schema/resume/data";
+import type { CustomSection, ResumeData, SectionType, Summary } from "@headcv/schema/resume/data";
 import type { WritableDraft } from "immer";
 
 /**
@@ -155,3 +155,9 @@ export function deleteCustomSection(draft: WritableDraft<ResumeData>, sectionId:
 		page.sidebar = page.sidebar.filter((id) => id !== sectionId);
 	}
 }
+
+const SUMMARY_ITEM_ID = "built-in-summary";
+
+/** The built-in summary as an editable entry, or undefined while it is empty. */
+export const getSummaryItem = ({ hidden, content }: Summary) =>
+	content.trim() ? { id: SUMMARY_ITEM_ID, hidden, content } : undefined;

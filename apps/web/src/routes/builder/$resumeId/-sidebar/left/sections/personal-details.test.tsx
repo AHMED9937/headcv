@@ -1,14 +1,18 @@
 // @vitest-environment happy-dom
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import { useDialogStore } from "@/dialogs/store";
 import { useResumePreviewNavigationStore } from "@/features/resume/preview/preview-navigation";
 import { useInlineEditPreviewOverrideStore } from "@/libs/inline-edit-preview-override";
 import { BuilderSectionNavigationProvider } from "../../../-components/section-navigation-context";
 
+const askToSave = vi.fn();
+const onBasicsOpened = vi.fn();
+const ats = vi.hoisted(() => ({ isEditingBasics: false }));
 const navigateToSection = vi.fn();
 const updateResumeData = vi.fn();
 const resume = {
@@ -57,6 +61,10 @@ vi.mock("./picture", () => ({
 		<p>{onChange ? "Picture form in draft" : "Picture form saves directly"}</p>
 	),
 }));
+vi.mock("@/hooks/use-form-blocker", () => ({ useSavePrompt: () => askToSave }));
+vi.mock("@/features/resume/ats/ats-context", () => ({
+	useAts: () => ({ isEditingBasics: ats.isEditingBasics, onBasicsOpened }),
+}));
 vi.mock("@/components/section-tips", () => ({ SectionTips: () => <div>Personal details tips</div> }));
 
 const { PersonalDetailsSectionBuilder } = await import("./personal-details");
@@ -65,6 +73,8 @@ beforeAll(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	ats.isEditingBasics = false;
+	useDialogStore.setState({ onBeforeClose: null });
 	useResumePreviewNavigationStore.setState({ request: null });
 	useInlineEditPreviewOverrideStore.setState({ override: null });
 });
@@ -132,5 +142,61 @@ describe("PersonalDetailsSectionBuilder", () => {
 		expect(updateResumeData).not.toHaveBeenCalled();
 		expect(useInlineEditPreviewOverrideStore.getState().override).toBeNull();
 		expect(screen.getByText("John Doe")).toBeInTheDocument();
+	});
+
+	it("opens its editor when an ATS score issue asks for it", () => {
+		ats.isEditingBasics = true;
+		renderPersonalDetails();
+
+		expect(screen.getByRole("heading", { name: "Edit Personal Details" })).toBeInTheDocument();
+		expect(onBasicsOpened).toHaveBeenCalledOnce();
+	});
+
+	describe("leaving an open draft", () => {
+		const openDraft = async ({ changed }: { changed: boolean }) => {
+			renderPersonalDetails();
+			await userEvent.click(screen.getByRole("button", { name: "Edit Personal Details" }));
+			if (changed) await userEvent.click(screen.getByRole("button", { name: "Change name" }));
+		};
+		const leave = () => act(async () => useDialogStore.getState().onBeforeClose?.());
+
+		it("asks nothing while nothing changed", async () => {
+			await openDraft({ changed: false });
+
+			expect(await leave()).toBe(true);
+			expect(askToSave).not.toHaveBeenCalled();
+			expect(screen.queryByText("Edit Personal Details")).not.toBeInTheDocument();
+		});
+
+		it.each([
+			["confirm", true, 1],
+			["alternative", true, 0],
+			["cancel", false, 0],
+		] as const)("with changes, %s leaves: %s", async (choice, leaves, saves) => {
+			askToSave.mockResolvedValue(choice);
+			await openDraft({ changed: true });
+
+			expect(await leave()).toBe(leaves);
+			expect(updateResumeData).toHaveBeenCalledTimes(saves);
+			expect(screen.queryAllByText("Edit Personal Details")).toHaveLength(leaves ? 0 : 1);
+			if (leaves) expect(useInlineEditPreviewOverrideStore.getState().override).toBeNull();
+		});
+
+		it("saves what was typed", async () => {
+			askToSave.mockResolvedValue("confirm");
+			await openDraft({ changed: true });
+			await leave();
+
+			const saved = structuredClone(resume.data);
+			updateResumeData.mock.calls[0]?.[0](saved);
+			expect(saved.basics.name).toBe("Jane Doe");
+		});
+
+		it("guards nothing once the editor is closed", async () => {
+			await openDraft({ changed: true });
+			await userEvent.click(screen.getByRole("button", { name: "Back" }));
+
+			expect(useDialogStore.getState().onBeforeClose).toBeNull();
+		});
 	});
 });

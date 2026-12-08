@@ -8,6 +8,9 @@ export type WorkspaceTab = (typeof workspaceTabs)[number];
 export const DEFAULT_CONTENT_SECTION = "basics" as const;
 export const DEFAULT_DESIGN_SECTION = "template" as const;
 
+/** The tab that shows the content editor. Review edits in place, so it keeps the user there. */
+export const getEditorTab = (tab: WorkspaceTab | undefined): WorkspaceTab => (tab === "review" ? "review" : "content");
+
 export const builderSearchSchema = z.object({
 	step: z.string().optional(),
 	mode: z.enum(["create", "import", "edit"]).optional(),

@@ -27,7 +27,6 @@ Internal packages are source-consumed through `package.json` export maps that po
 - `packages/schema` contains Zod schemas and typed resume/page/template models.
 - `packages/pdf` contains the React PDF document, font registration, shared template primitives, template implementations, and browser/server PDF generation adapters. PDF.js viewer UI stays in `apps/web`.
 - `packages/resume` contains pure resume-domain behavior such as JSON Patch helpers and social-network icon mapping.
-- `packages/docx` contains DOCX export generation.
 - `packages/ui` contains shared Base UI/shadcn-style components and hooks.
 - `packages/fonts`, `packages/email`, `packages/import`, `packages/utils`, and `packages/config` provide focused support surfaces. Prefer their existing exports over adding cross-package shortcuts.
 - Development-only scripts live in `tooling/`, not under `packages/`, so packages only contain code bundled by the app/runtime.
@@ -58,7 +57,7 @@ Internal packages are source-consumed through `package.json` export maps that po
 - Add or change resume data shape in `packages/schema/src/resume/*` first, then update API DTOs, importers, PDF rendering, and web forms that consume that shape.
 - Add or rename templates in all relevant places: `packages/schema/src/templates.ts`, `packages/pdf/src/templates/index.ts`, template source under `packages/pdf/src/templates/<name>/`, and static previews under `apps/web/public/templates/{jpg,pdf}`.
 - Resume JSON Patch behavior belongs in `@headcv/resume/patch`; do not put resume-domain helpers in `@headcv/utils`.
-- DOCX export behavior belongs in `@headcv/docx`; do not put DOCX builders in `@headcv/utils`.
+- Resumes export as PDF only: the builder's Download button, its toolbar and the public resume page all use `useResumePdfDownload` from `apps/web/src/features/resume/export/download-pdf.tsx`.
 - Shared PDF section filtering lives in `packages/pdf/src/templates/shared/filtering.ts`. Keep template-specific visual exceptions in the owning template directory unless multiple templates need the same behavior.
 - `packages/pdf/src/hooks/use-register-fonts.ts` owns React PDF font registration, standard PDF font handling, CJK fallback stacks, and global hyphenation behavior.
 - PDF generation helpers live behind `@headcv/pdf/browser` and `@headcv/pdf/server`; locale-specific section-title resolution stays in the caller.
@@ -71,9 +70,8 @@ Placement decision tree:
 3. If it is authenticated API behavior, put the contract and implementation in the owning `packages/api/src/features/*` module.
 4. If it is pure resume data behavior with no DB, HTTP, DOM, or PDF renderer dependency, put it in `packages/resume`.
 5. If it renders resume PDFs, put shared React PDF/template code in `packages/pdf`; put PDF.js viewer/canvas UI in `apps/web/src/features/resume`.
-6. If it creates DOCX exports, put it in `packages/docx`.
-7. If it is a generic UI primitive or hook, put it in `packages/ui`; if it is workflow-specific UI, keep it in the owning web feature.
-8. If it is a narrow cross-cutting helper, add an explicit `packages/utils` export only after checking that no domain package is a better owner.
+6. If it is a generic UI primitive or hook, put it in `packages/ui`; if it is workflow-specific UI, keep it in the owning web feature.
+7. If it is a narrow cross-cutting helper, add an explicit `packages/utils` export only after checking that no domain package is a better owner.
 
 ### Database
 
@@ -124,6 +122,7 @@ When running dev servers or migration commands, prefix the command with `dotenvx
 | Tests | `pnpm test` (Vitest) |
 | Build | `pnpm build` |
 | Typecheck | `pnpm typecheck` |
+| Everything GitHub CI checks, before pushing | `pnpm ci:local` (add `--docker` to also build the Docker image) |
 
 For focused validation, prefer package filters before repo-wide commands, for example:
 

@@ -57,7 +57,9 @@ type Runtime = {
 	baselineData?: ResumeData;
 	hasPendingLocalChanges: boolean;
 	syncErrorToastId?: string | number;
-	syncResume: ReturnType<typeof debounce<(resume: Resume) => Promise<void>>>;
+	syncResume: ReturnType<typeof debounce<(resume: Resume) => void>>;
+	/** The save in flight, so callers can wait until the server has the latest changes. */
+	saving?: Promise<void>;
 	beforeUnloadHandler?: () => void;
 };
 
@@ -87,53 +89,59 @@ function setRuntimeBaseline(resume: Resume) {
 function createRuntime(): Runtime {
 	const abortController = new AbortController();
 
-	const syncResume = debounce(
-		async (resume: Resume) => {
-			const runtime = runtimes.get(resume.id);
-			if (!runtime) return;
+	const save = async (resume: Resume) => {
+		const runtime = runtimes.get(resume.id);
+		if (!runtime) return;
 
-			const baselineData = runtime.baselineData ?? cloneResumeData(resume.data);
-			const operations = createResumePatches(baselineData, resume.data);
+		const baselineData = runtime.baselineData ?? cloneResumeData(resume.data);
+		const operations = createResumePatches(baselineData, resume.data);
 
-			if (operations.length === 0) {
+		if (operations.length === 0) {
+			runtime.hasPendingLocalChanges = false;
+			return;
+		}
+
+		const submittedData = cloneResumeData(resume.data);
+
+		try {
+			const updated = (await orpc.resume.patch.call(
+				{ id: resume.id, operations },
+				{ signal: abortController.signal },
+			)) as Resume;
+
+			runtime.queryClient?.setQueryData(getResumeQueryKey(resume.id), updated);
+			runtime.baselineData = cloneResumeData(updated.data);
+
+			const currentResume = useResumeStore.getState().resume;
+			const currentDataStillMatchesSubmission =
+				currentResume?.id === resume.id && isEqual(currentResume.data, submittedData);
+
+			if (currentDataStillMatchesSubmission) {
 				runtime.hasPendingLocalChanges = false;
-				return;
+				useResumeStore.getState().replaceResumeFromServer(updated);
+			} else {
+				runtime.hasPendingLocalChanges = true;
+				useResumeStore.getState().mergeResumeMetadata(updated);
+				syncCurrentResume(resume.id);
 			}
 
-			const submittedData = cloneResumeData(resume.data);
+			if (runtime.syncErrorToastId === undefined) return;
+			toast.dismiss(runtime.syncErrorToastId);
+			runtime.syncErrorToastId = undefined;
+		} catch (error: unknown) {
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			runtime.syncErrorToastId = toast.error(t`Your latest changes could not be saved.`, {
+				id: runtime.syncErrorToastId,
+				duration: Number.POSITIVE_INFINITY,
+			});
+		}
+	};
 
-			try {
-				const updated = (await orpc.resume.patch.call(
-					{ id: resume.id, operations },
-					{ signal: abortController.signal },
-				)) as Resume;
-
-				runtime.queryClient?.setQueryData(getResumeQueryKey(resume.id), updated);
-				runtime.baselineData = cloneResumeData(updated.data);
-
-				const currentResume = useResumeStore.getState().resume;
-				const currentDataStillMatchesSubmission =
-					currentResume?.id === resume.id && isEqual(currentResume.data, submittedData);
-
-				if (currentDataStillMatchesSubmission) {
-					runtime.hasPendingLocalChanges = false;
-					useResumeStore.getState().replaceResumeFromServer(updated);
-				} else {
-					runtime.hasPendingLocalChanges = true;
-					useResumeStore.getState().mergeResumeMetadata(updated);
-					syncCurrentResume(resume.id);
-				}
-
-				if (runtime.syncErrorToastId === undefined) return;
-				toast.dismiss(runtime.syncErrorToastId);
-				runtime.syncErrorToastId = undefined;
-			} catch (error: unknown) {
-				if (error instanceof DOMException && error.name === "AbortError") return;
-				runtime.syncErrorToastId = toast.error(t`Your latest changes could not be saved.`, {
-					id: runtime.syncErrorToastId,
-					duration: Number.POSITIVE_INFINITY,
-				});
-			}
+	const syncResume = debounce(
+		(resume: Resume) => {
+			const saving = save(resume);
+			const runtime = runtimes.get(resume.id);
+			if (runtime) runtime.saving = saving;
 		},
 		SAVE_DEBOUNCE_MS,
 		{ signal: abortController.signal },
@@ -182,6 +190,21 @@ function cleanupRuntime(id: string) {
 	}
 
 	runtimes.delete(id);
+}
+
+const SAVE_NOW_ATTEMPTS = 3;
+
+/** Sends unsaved changes now and waits until the server has them, for actions that read the saved resume. */
+export async function saveResumeNow(id: string) {
+	const runtime = runtimes.get(id);
+	if (!runtime) return;
+
+	// A save that finishes after newer edits schedules one more, so this repeats a few times at most.
+	for (let attempt = 0; attempt < SAVE_NOW_ATTEMPTS; attempt++) {
+		runtime.syncResume.flush();
+		await runtime.saving;
+		if (!runtime.hasPendingLocalChanges) return;
+	}
 }
 
 function syncCurrentResume(id: string) {

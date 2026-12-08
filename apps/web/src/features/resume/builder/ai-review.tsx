@@ -1,14 +1,7 @@
 import type { LeftSidebarSection } from "@/libs/resume/section";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	ArrowClockwiseIcon,
-	ArrowRightIcon,
-	ArrowUUpLeftIcon,
-	CheckIcon,
-	PencilSimpleIcon,
-	SparkleIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, ArrowUUpLeftIcon, CheckIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Button } from "@headcv/ui/components/button";
 import { diffText } from "@headcv/utils/diff";
 import { stripHtml } from "@headcv/utils/string";
@@ -16,6 +9,7 @@ import { getSectionTitle, leftSidebarSections } from "@/libs/resume/section";
 import { useAiAssistant } from "./ai-assistant";
 import { getFieldLabel, getSectionDiffs, getSectionReviewGroups } from "./ai-changes";
 import { useCurrentResume } from "./draft";
+import { EditActions } from "./edit-actions";
 
 function plainTextFromHtml(value: string): string {
 	return stripHtml(value.replace(/<\/(?:p|div|li|h[1-6])>|<br\s*\/?>/gi, "\n"));
@@ -202,49 +196,6 @@ function ReviewValueDiff({ before, after }: { before: unknown; after: unknown })
 	);
 }
 
-function SectionActions({
-	sectionId,
-	editManually,
-	editWithAI,
-	regenerateSection,
-	isBusy,
-}: {
-	sectionId: string;
-	editManually: (sectionId: string) => void;
-	editWithAI: (sectionId: string) => void;
-	regenerateSection: (sectionId: string) => void;
-	isBusy: boolean;
-}) {
-	return (
-		<div className="flex flex-wrap gap-2">
-			<Button size="sm" variant="outline" className="gap-1.5" disabled={isBusy} onClick={() => editManually(sectionId)}>
-				<PencilSimpleIcon className="size-3.5" weight="bold" />
-				<Trans>Edit manually</Trans>
-			</Button>
-			<Button
-				size="sm"
-				variant="outline"
-				className="gap-1.5 text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200"
-				disabled={isBusy}
-				onClick={() => editWithAI(sectionId)}
-			>
-				<SparkleIcon className="size-3.5" weight="fill" />
-				<Trans>Edit with AI</Trans>
-			</Button>
-			<Button
-				size="sm"
-				variant="outline"
-				className="gap-1.5"
-				disabled={isBusy}
-				onClick={() => regenerateSection(sectionId)}
-			>
-				<ArrowClockwiseIcon className="size-3.5" weight="bold" />
-				<Trans>Regenerate</Trans>
-			</Button>
-		</div>
-	);
-}
-
 export function AiReviewWorkspace() {
 	const {
 		action,
@@ -362,11 +313,10 @@ export function AiReviewWorkspace() {
 											</Button>
 										</div>
 										<div className="my-3">
-											<SectionActions
-												sectionId={sectionId}
-												editManually={editManually}
-												editWithAI={editWithAI}
-												regenerateSection={regenerateSection}
+											<EditActions
+												onEditManually={() => editManually(sectionId)}
+												onEditWithAI={() => editWithAI(sectionId)}
+												onRegenerate={() => regenerateSection(sectionId)}
 												isBusy={isBusy}
 											/>
 										</div>
@@ -402,11 +352,10 @@ export function AiReviewWorkspace() {
 								>
 									<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 										<h4 className="font-semibold">{resolveSectionTitle(sectionId, titleSource)}</h4>
-										<SectionActions
-											sectionId={sectionId}
-											editManually={editManually}
-											editWithAI={editWithAI}
-											regenerateSection={regenerateSection}
+										<EditActions
+											onEditManually={() => editManually(sectionId)}
+											onEditWithAI={() => editWithAI(sectionId)}
+											onRegenerate={() => regenerateSection(sectionId)}
 											isBusy={isBusy}
 										/>
 									</div>

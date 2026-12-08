@@ -1,5 +1,6 @@
 import z from "zod";
 import { protectedProcedure } from "../../context";
+import { aiProcedure } from "../billing/ai-procedure";
 import { isAgentEnvironmentUnavailable, throwUnavailable } from "./routing";
 import { agentService } from "./service";
 
@@ -21,7 +22,7 @@ export const threadsRouter = {
 			}
 		}),
 
-	create: protectedProcedure
+	create: aiProcedure
 		.route({
 			method: "POST",
 			path: "/agent/threads",
@@ -84,6 +85,27 @@ export const threadsRouter = {
 		.handler(async ({ context, input }) => {
 			try {
 				await agentService.threads.archive({ id: input.id, userId: context.user.id });
+			} catch (error) {
+				if (isAgentEnvironmentUnavailable(error)) throwUnavailable();
+				throw error;
+			}
+		}),
+
+	discard: protectedProcedure
+		.route({
+			method: "POST",
+			path: "/agent/threads/{id}/discard",
+			tags: ["Agent"],
+			operationId: "discardEmptyAgentThread",
+			summary: "Delete an agent thread nobody wrote in",
+			description:
+				"Deletes the thread only while it has no messages and no run in progress, so leaving an empty chat leaves nothing behind. A thread with messages is kept and the response says so.",
+		})
+		.input(z.object({ id: z.string() }))
+		.output(z.object({ discarded: z.boolean() }))
+		.handler(async ({ context, input }) => {
+			try {
+				return await agentService.threads.discard({ id: input.id, userId: context.user.id });
 			} catch (error) {
 				if (isAgentEnvironmentUnavailable(error)) throwUnavailable();
 				throw error;

@@ -1,14 +1,17 @@
 import { t } from "@lingui/core/macro";
 import { ArrowRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BaseCard } from "./base-card";
 
 export function CreateResumeCard() {
 	const navigate = useNavigate();
+	const { isFull, guard } = useResumeSlot();
 
-	function openCreateFlow() {
+	const openCreateFlow = guard(() => {
 		void navigate({ to: "/templates" });
-	}
+	});
 
 	return (
 		<BaseCard
@@ -20,7 +23,9 @@ export function CreateResumeCard() {
 			}}
 			role="button"
 			tabIndex={0}
-			aria-label={t`Create a new resume from a template`}
+			aria-label={
+				isFull ? `${t`Create a new resume from a template`}, ${t`Pro feature`}` : t`Create a new resume from a template`
+			}
 		>
 			<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-primary/5 text-primary">
 				<div className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
@@ -31,6 +36,7 @@ export function CreateResumeCard() {
 					<ArrowRightIcon className="rtl-flip size-4" />
 				</span>
 			</div>
+			{isFull && <ProCrown className="absolute end-3 top-3 size-5" />}
 		</BaseCard>
 	);
 }

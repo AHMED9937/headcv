@@ -28,29 +28,38 @@ msgstr "Created"
 msgid "Name"
 msgstr "Name"
 
+#. placeholder {0}: issues.length
+#. placeholder {0}: report.issues.length
+#: src/features/resume/ats/ats-report.tsx
+#: src/routes/builder/$resumeId/-components/header.tsx
+msgid "{0, plural, one {# issue} other {# issues}}"
+msgstr "{0, plural, one {# issue} other {# issues}}"
+
 #. placeholder {0}: section.items.length
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom.tsx
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# item} other {# items}}"
+
+#. placeholder {0}: ai.changes
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "{0, plural, one {# line changed since the last AI check.} other {# lines changed since the last AI check.}}"
+msgstr "{0, plural, one {# line changed since the last AI check.} other {# lines changed since the last AI check.}}"
 
 #. placeholder {0}: (item.roles ?? []).length
 #: src/routes/builder/$resumeId/-sidebar/left/sections/experience.tsx
 msgid "{0, plural, one {# role} other {# roles}}"
 msgstr "{0, plural, one {# role} other {# roles}}"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.aiChatsUsed
-#. placeholder {1}: sub.usage.aiChatsLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.description"
-msgstr "{0} of {1} AI chats used. Keep your momentum — Pro gives you unlimited AI help on every draft."
+#. placeholder {0}: issues.length
+#: src/features/resume/ats/ats-markers.tsx
+msgid "{0, plural, one {Show # issue of {title}} other {Show # issues of {title}}}"
+msgstr "{0, plural, one {Show # issue of {title}} other {Show # issues of {title}}}"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.resumesUsed
-#. placeholder {1}: sub.usage.resumesLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.description"
-msgstr "{0} of {1} free resumes used. Tailor a resume to every job you apply for — Pro removes the limit."
+#. placeholder {0}: keywords.found.length
+#. placeholder {1}: keywords.found.length + keywords.missing.length
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "{0} of {1} keywords found"
+msgstr "{0} of {1} keywords found"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/ai-review.tsx
 msgid "{changeCount, plural, one {# section to review} other {# sections to review}}"
@@ -60,6 +69,18 @@ msgstr "{changeCount, plural, one {# section to review} other {# sections to rev
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-menu.tsx
 msgid "{column, plural, one {# Column} other {# Columns}}"
 msgstr "{column, plural, one {# Column} other {# Columns}}"
+
+#: src/features/resume/ats/ats-markers.tsx
+msgid "{count, plural, one {# issue} other {# issues}}"
+msgstr "{count, plural, one {# issue} other {# issues}}"
+
+#: src/dialogs/resume/import.tsx
+msgid "{importsLeft, plural, one {# import left on the free plan.} other {# imports left on the free plan.}}"
+msgstr "{importsLeft, plural, one {# import left on the free plan.} other {# imports left on the free plan.}}"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "{issues, plural, one {# issue} other {# issues}}"
+msgstr "{issues, plural, one {# issue} other {# issues}}"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -109,9 +130,17 @@ msgstr "<0>{0}</0> billed yearly"
 msgid "<0>Thank you for using HeadCV! This app is a labor of love, created mostly in my spare time, with wonderful support from open-source contributors around the world.</0><1>If HeadCV has been helpful to you, and you'd like to help keep it free and open for everyone, please consider making a donation. Every little bit is appreciated!</1>"
 msgstr "<0>Thank you for using HeadCV! This app is a labor of love, created mostly in my spare time, with wonderful support from open-source contributors around the world.</0><1>If HeadCV has been helpful to you, and you'd like to help keep it free and open for everyone, please consider making a donation. Every little bit is appreciated!</1>"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 import"
+msgstr "1 import"
+
 #: src/dialogs/api-key/create.tsx
 msgid "1 month"
 msgstr "1 month"
+
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 resume"
+msgstr "1 resume"
 
 #: src/dialogs/api-key/create.tsx
 msgid "1 year"
@@ -120,10 +149,6 @@ msgstr "1 year"
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
 msgstr "3 months"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "3 resumes"
-msgstr "3 resumes"
 
 #: src/dialogs/api-key/create.tsx
 msgid "6 months"
@@ -153,6 +178,18 @@ msgstr "A confirmation link has been sent to your current email address. Please 
 msgid "home.templates.title"
 msgstr "A CV that feels like you"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "A few sentences at the top show your fit before the details."
+msgstr "A few sentences at the top show your fit before the details."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer."
+msgstr "A few strong results per job beat a long list. Recent jobs need the most; older jobs need fewer."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "A job title under your name shows readers and keyword searches which role you want."
+msgstr "A job title under your name shows readers and keyword searches which role you want."
+
 #: src/routes/builder/$resumeId/-components/dock.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "A link to your resume has been copied to clipboard."
@@ -167,13 +204,21 @@ msgstr "A navy sidebar with room for your strengths."
 msgid "A new verification link has been sent to your email address. Please check your inbox to verify your account."
 msgstr "A new verification link has been sent to your email address. Please check your inbox to verify your account."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "A quick check before you move on to design and export."
-msgstr "A quick check before you move on to design and export."
+#: src/features/resume/ats/ats-labels.ts
+msgid "A number, percentage or amount proves your impact. Only use figures that are true."
+msgstr "A number, percentage or amount proves your impact. Only use figures that are true."
 
 #: src/libs/error-message.ts
 msgid "A resume with this slug already exists."
 msgstr "A resume with this slug already exists."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "A skill is more convincing when your work mentions it. These are only listed:"
+msgstr "A skill is more convincing when your work mentions it. These are only listed:"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows."
+msgstr "A very long list hides your strongest skills. Keep the ones your target jobs ask for and your experience shows."
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "A4"
@@ -183,9 +228,21 @@ msgstr "A4"
 msgid "Add"
 msgstr "Add"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add 2 to 3 projects"
+msgstr "Add 2 to 3 projects"
+
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom-fields.tsx
 msgid "Add a custom field"
 msgstr "Add a custom field"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a headline"
+msgstr "Add a headline"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a job title or degree"
+msgstr "Add a job title or degree"
 
 #: src/components/input/chip-input.tsx
 msgid "Add a keyword..."
@@ -199,6 +256,10 @@ msgstr "Add a label to the URL"
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom-fields.tsx
 msgid "Add a link"
 msgstr "Add a link"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a LinkedIn or portfolio link"
+msgstr "Add a LinkedIn or portfolio link"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/awards.tsx
 msgid "Add a new award"
@@ -252,9 +313,21 @@ msgstr "Add a new skill"
 msgid "Add a new volunteer experience"
 msgstr "Add a new volunteer experience"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a phone number"
+msgstr "Add a phone number"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a professional summary"
+msgstr "Add a professional summary"
+
 #: src/routes/builder/$resumeId/-sidebar/left/sections/summary.tsx
 msgid "Add a summary"
 msgstr "Add a summary"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add a valid email address"
+msgstr "Add a valid email address"
 
 #: src/features/resume/builder/ai-assistant-panel.tsx
 msgid "Add and test an AI provider before starting a chat."
@@ -275,6 +348,10 @@ msgstr "Add Column Before"
 #: src/features/builder/additional-sections.tsx
 msgid "Add custom section"
 msgstr "Add custom section"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add dates"
+msgstr "Add dates"
 
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-item.tsx
 msgid "Add Entry"
@@ -312,14 +389,50 @@ msgstr "Add Row Before"
 msgid "Add selected"
 msgstr "Add selected"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing keywords"
+msgstr "Add the missing keywords"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing nice-to-have skills"
+msgstr "Add the missing nice-to-have skills"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add the missing required skills"
+msgstr "Add the missing required skills"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add work experience or education"
+msgstr "Add work experience or education"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add your achievements"
+msgstr "Add your achievements"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.steps.details"
 msgstr "Add your experience"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add your location"
+msgstr "Add your location"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Add your name"
+msgstr "Add your name"
+
 #: src/features/builder/steps.ts
 msgid "Additional Sections"
 msgstr "Additional Sections"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Adjust the length of this line"
+msgstr "Adjust the length of this line"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Adjust the length of your summary"
+msgstr "Adjust the length of your summary"
 
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Adjust the resume for a remote-first role that values async communication and ownership."
@@ -334,7 +447,6 @@ msgstr "Adjust your fonts, colors and spacing for a resume that feels like you."
 msgid "After AI update"
 msgstr "After AI update"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "AI"
 msgstr "AI"
@@ -369,30 +481,53 @@ msgid "billing.usage.chats"
 msgstr "AI Chats"
 
 #: src/features/billing/plan-picker.tsx
-msgid "AI features"
-msgstr "AI features"
+msgid "AI edits your resume for you — keep or undo every change"
+msgstr "AI edits your resume for you — keep or undo every change"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.aiPro.description"
+msgstr "AI edits your resume for you — keep or undo every change. Upgrade to Pro to use it."
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+#: src/routes/builder/$resumeId/-components/dock.tsx
+msgid "billing.upgrade.aiPro.title"
+msgstr "AI is a Pro feature"
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "AI is checking your resume…"
+msgstr "AI is checking your resume…"
 
 #: src/features/resume/builder/ai-review.tsx
 #: src/libs/resume/section.tsx
 msgid "AI Review"
 msgstr "AI Review"
 
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "AI rewrites that keep your facts and never invent numbers"
+msgstr "AI rewrites that keep your facts and never invent numbers"
+
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-base.tsx
 msgid "AI updated"
 msgstr "AI updated"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Aim for 20 to 110 words: enough to show your fit, short enough to be read."
+msgstr "Aim for 20 to 110 words: enough to show your fit, short enough to be read."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.demo.person"
 msgstr "Alex Morgan"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "All {templateCount} templates"
+msgstr "All {templateCount} templates"
+
 #: src/features/resume/builder/ai-changes.ts
 msgid "All fields"
 msgstr "All fields"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "All resume templates"
-msgstr "All resume templates"
 
 #: src/routes/templates/index.tsx
 msgid "All templates"
@@ -410,6 +545,14 @@ msgstr "Almost there..."
 #: src/features/auth/pages/register.tsx
 msgid "Already have an account? <0/>"
 msgstr "Already have an account? <0/>"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "An entry without details gives the reader nothing to evaluate."
+msgstr "An entry without details gives the reader nothing to evaluate."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "An entry without one is hard to match to a role."
+msgstr "An entry without one is hard to match to a role."
 
 #: src/components/layout/error-screen.tsx
 #: src/components/layout/not-found-screen.tsx
@@ -429,9 +572,18 @@ msgstr "Analysis"
 msgid "Analyze Resume"
 msgstr "Analyze Resume"
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Analyze with AI"
+msgstr "Analyze with AI"
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Analyzing…"
 msgstr "Analyzing…"
+
+#. placeholder {0}: details.length - MAX_DETAILS
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "and {0} more"
+msgstr "and {0} more"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "Anyone visiting the resume's public URL must enter this password to access it."
@@ -451,6 +603,10 @@ msgstr "Anyone with the link can view and download the resume."
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Apple"
 msgstr "Apple"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Applicant tracking systems find sections by names such as Experience, Education and Skills."
+msgstr "Applicant tracking systems find sections by names such as Experience, Education and Skills."
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Applied"
@@ -540,9 +696,13 @@ msgstr "Ask permission first and keep the reference's role and contact details c
 msgid "Aspect Ratio"
 msgstr "Aspect Ratio"
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "At least one experience or education entry is present"
-msgstr "At least one experience or education entry is present"
+#: src/features/resume/ats/ats-panel.tsx
+msgid "ATS Score"
+msgstr "ATS Score"
+
+#: src/features/billing/plan-picker.tsx
+msgid "ATS Score — see what holds your resume back, fix it with AI"
+msgstr "ATS Score — see what holds your resume back, fix it with AI"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
@@ -609,6 +769,10 @@ msgstr "Back to sign in"
 #: src/routes/builder/$resumeId/-components/guided-editor.tsx
 msgid "Back to step"
 msgstr "Back to step"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Back up your headline"
+msgstr "Back up your headline"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Background Color"
@@ -716,6 +880,10 @@ msgstr "Bullet List"
 msgid "By the community, for the community."
 msgstr "By the community, for the community."
 
+#: src/features/resume/ats/ats-panel.tsx
+msgid "Calculating your HeadCV ATS Score…"
+msgstr "Calculating your HeadCV ATS Score…"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/faq.tsx
 msgid "home.faq.import"
@@ -808,14 +976,14 @@ msgstr "Chat messages"
 msgid "Chats for this resume"
 msgstr "Chats for this resume"
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Check again"
+msgstr "Check again"
+
 #. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
 msgid "checkout.delayed.retry"
 msgstr "Check again"
-
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Check the fields that matter before you export."
-msgstr "Check the fields that matter before you export."
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "Check your email for a link to reset your password."
@@ -834,6 +1002,10 @@ msgstr "Checking..."
 msgid "Choose a curated phrase pattern and fill in the placeholders with your own facts."
 msgstr "Choose a curated phrase pattern and fill in the placeholders with your own facts."
 
+#: src/dialogs/resume/import.tsx
+msgid "Choose a file or drag and drop it here"
+msgstr "Choose a file or drag and drop it here"
+
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Choose a format and download a polished copy."
 msgstr "Choose a format and download a polished copy."
@@ -841,6 +1013,10 @@ msgstr "Choose a format and download a polished copy."
 #: src/features/builder/summary-builder.tsx
 msgid "Choose a formula"
 msgstr "Choose a formula"
+
+#: src/dialogs/resume/import.tsx
+msgid "Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg)."
+msgstr "Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg)."
 
 #. Preset or custom shade refer to the color picker
 #: src/components/input/rich-input.tsx
@@ -898,10 +1074,6 @@ msgstr "Clear"
 msgid "Clear date"
 msgstr "Clear date"
 
-#: src/dialogs/resume/import.tsx
-msgid "Click here to select a file to import"
-msgstr "Click here to select a file to import"
-
 #: src/features/resume/builder/ai-assistant-panel.tsx
 msgid "Close AI assistant"
 msgstr "Close AI assistant"
@@ -954,10 +1126,6 @@ msgstr "Conflict"
 msgid "Connect"
 msgstr "Connect"
 
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Contact email"
-msgstr "Contact email"
-
 #: src/dialogs/resume/sections/cover-letter.tsx
 #: src/dialogs/resume/sections/summary-item.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -976,10 +1144,6 @@ msgstr "Continue"
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Continue where you left off"
 msgstr "Continue where you left off"
-
-#: src/dialogs/resume/import.tsx
-msgid "Continue where you left off by importing an existing resume from a PDF or Microsoft Word file."
-msgstr "Continue where you left off by importing an existing resume from a PDF or Microsoft Word file."
 
 #. Label for the Google sign-in/sign-up button
 #: src/features/auth/components/social-auth.tsx
@@ -1023,6 +1187,7 @@ msgstr "Copy URL"
 #. Error description when AI provider cannot be reached during resume analysis
 #. Error shown when AI provider is unreachable during PDF/DOCX resume import
 #: src/dialogs/resume/import.tsx
+#: src/features/resume/ats/ats-ai.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Could not reach the AI provider. Please try again."
 msgstr "Could not reach the AI provider. Please try again."
@@ -1334,9 +1499,17 @@ msgstr "Deleting your account..."
 msgid "Deleting your resume..."
 msgstr "Deleting your resume..."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Describe what you did"
+msgstr "Describe what you did"
+
 #: src/components/section-tips.tsx
 msgid "Describe your contribution and impact with the same clarity as paid experience."
 msgstr "Describe your contribution and impact with the same clarity as paid experience."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Describe your work, projects or volunteering, so there are results to measure."
+msgstr "Describe your work, projects or volunteering, so there are results to measure."
 
 #: src/dialogs/resume/sections/award.tsx
 #: src/dialogs/resume/sections/certification.tsx
@@ -1358,6 +1531,10 @@ msgstr "Design"
 #: src/routes/builder/$resumeId/-components/design-workspace.tsx
 msgid "Design your resume"
 msgstr "Design your resume"
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Details: {details}."
+msgstr "Details: {details}."
 
 #. Destructive action button to turn off two-factor authentication
 #: src/dialogs/auth/disable-two-factor.tsx
@@ -1405,22 +1582,17 @@ msgid "Done"
 msgstr "Done"
 
 #. Action button to download two-factor backup codes as a text file
+#. Button that saves the resume as a PDF file
 #: src/dialogs/auth/enable-two-factor.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Download"
 msgstr "Download"
-
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Download a copy of your resume as a Word document. Use this file to further customize your resume in Microsoft Word or Google Docs."
-msgstr "Download a copy of your resume as a Word document. Use this file to further customize your resume in Microsoft Word or Google Docs."
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
 msgid "Download a copy of your resume in PDF format. Use this file for printing or to easily share your resume with recruiters."
 msgstr "Download a copy of your resume in PDF format. Use this file for printing or to easily share your resume with recruiters."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-msgid "Download Microsoft Word"
-msgstr "Download Microsoft Word"
-
+#: src/features/resume/export/download-pdf.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/$resumeId/-components/dock.tsx
 msgid "Download PDF"
@@ -1470,6 +1642,10 @@ msgstr "Duplicate your resume to create a new one, just like the original."
 msgid "Duplicating your resume..."
 msgstr "Duplicating your resume..."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Early in a career, projects show what you can do while your work experience is short."
+msgstr "Early in a career, projects show what you can do while your work experience is short."
+
 #: src/components/input/chip-input.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -1495,7 +1671,7 @@ msgstr "Edit Heading"
 msgid "Edit keyword"
 msgstr "Edit keyword"
 
-#: src/features/resume/builder/ai-review.tsx
+#: src/features/resume/builder/edit-actions.tsx
 msgid "Edit manually"
 msgstr "Edit manually"
 
@@ -1507,9 +1683,13 @@ msgstr "Edit Personal Details"
 msgid "Edit summary directly"
 msgstr "Edit summary directly"
 
-#: src/features/resume/builder/ai-review.tsx
+#: src/features/resume/builder/edit-actions.tsx
 msgid "Edit with AI"
 msgstr "Edit with AI"
+
+#: src/features/resume/ats/ats-markers.tsx
+msgid "Edit with AI: {title}"
+msgstr "Edit with AI: {title}"
 
 #: src/components/input/chip-input.tsx
 msgid "Editing keyword..."
@@ -1558,6 +1738,14 @@ msgstr "Email not verified"
 #: src/features/auth/pages/register.tsx
 msgid "Email verification is required."
 msgstr "Email verification is required."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Employers file and find your resume under your name."
+msgstr "Employers file and find your resume under your name."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Employers need it to invite you to an interview."
+msgstr "Employers need it to invite you to an interview."
 
 #: src/features/settings/authentication/components/two-factor.tsx
 msgid "Enable 2FA"
@@ -1614,6 +1802,14 @@ msgstr "Enter your password to confirm setting up two-factor authentication. Whe
 msgid "Enter your password to disable two-factor authentication. Your account will be less secure without 2FA enabled."
 msgstr "Enter your password to disable two-factor authentication. Your account will be less secure without 2FA enabled."
 
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "Every issue highlighted in your content, with the points it costs you"
+msgstr "Every issue highlighted in your content, with the points it costs you"
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Every line has been checked by AI."
+msgstr "Every line has been checked by AI."
+
 #: src/routes/_home/-sections/pricing.tsx
 msgid "Everything you need for a professional resume:"
 msgstr "Everything you need for a professional resume:"
@@ -1623,15 +1819,15 @@ msgstr "Everything you need for a professional resume:"
 msgid "home.free.heading"
 msgstr "Everything you need to get started"
 
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "Example"
+msgstr "Example"
+
 #: src/dialogs/resume/sections/custom.tsx
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Experience"
 msgstr "Experience"
-
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Experience or education"
-msgstr "Experience or education"
 
 #: src/dialogs/api-key/create.tsx
 msgid "Expires in"
@@ -1817,6 +2013,10 @@ msgstr "Failed to verify your code. Please try again."
 msgid "home.nav.faq"
 msgstr "FAQ"
 
+#: src/dialogs/resume/import.tsx
+msgid "File is too large. Maximum size is 10MB."
+msgstr "File is too large. Maximum size is 10MB."
+
 #: src/features/builder/summary-builder.tsx
 msgid "Fill in every fact before applying the formula."
 msgstr "Fill in every fact before applying the formula."
@@ -1828,6 +2028,10 @@ msgstr "Fill in your facts"
 #: src/routes/dashboard/resumes/index.tsx
 msgid "Filter"
 msgstr "Filter"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "Filter issues by category"
+msgstr "Filter issues by category"
 
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Find weak bullets and rewrite them with stronger outcomes, numbers, scope, and sharper verbs."
@@ -1846,6 +2050,10 @@ msgstr "Fine-tune your fonts, spacing and colors. See your changes in the previe
 #: src/routes/builder/$resumeId/-components/dock.tsx
 msgid "Fit width"
 msgstr "Fit width"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Fix the wording"
+msgstr "Fix the wording"
 
 #: src/dialogs/resume/sections/language.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -1941,8 +2149,8 @@ msgstr "Free Resume Builder | Create ATS-Friendly CVs Online | HeadCV"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.deletePro.description"
-msgstr "Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no longer need — plus unlimited resumes, cover letters, imports and AI assistance."
+msgid "billing.upgrade.deletePro.body"
+msgstr "Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no longer need — plus unlimited resumes, imports and AI that edits for you."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/counter-bar.tsx
@@ -1962,10 +2170,6 @@ msgstr "Frequently asked questions"
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.steps.intro"
 msgstr "From a blank page to your next application, in four simple steps."
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "Full design customization"
-msgstr "Full design customization"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
@@ -2012,6 +2216,11 @@ msgstr "Get Pro"
 #: src/routes/builder/$resumeId/-sidebar/left/sections/personal-details.tsx
 msgid "Get Tips"
 msgstr "Get Tips"
+
+#. Verdict next to the ATS score
+#: src/features/resume/ats/ats-labels.ts
+msgid "Getting there"
+msgstr "Getting there"
 
 #. Authentication provider display name in account settings
 #. Brand name label for GitHub social sign-in button
@@ -2070,6 +2279,14 @@ msgstr "HeadCV — Build a professional ATS-friendly CV in minutes with AI assis
 #: src/routes/_home/index.tsx
 msgid "home.seo.ogImageAlt"
 msgstr "HeadCV — Build a professional ATS-friendly CV in minutes with AI assistance and live preview."
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "HeadCV ATS Score"
+msgstr "HeadCV ATS Score"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "HeadCV checks what applicant tracking systems and recruiters look for. Fixed rules calculate every point, so the score never changes by chance."
+msgstr "HeadCV checks what applicant tracking systems and recruiters look for. Fixed rules calculate every point, so the score never changes by chance."
 
 #: src/routes/_home/-sections/prefooter.tsx
 msgid "HeadCV continues to grow thanks to its vibrant community. This project owes its progress to numerous individuals who've dedicated their time and skills to make it better. We celebrate the coders who've enhanced its features on GitHub, the linguists whose translations on Crowdin have made it accessible to a broader audience, and the people who've donated to support its continued development."
@@ -2146,7 +2363,6 @@ msgid "Heading 6"
 msgstr "Heading 6"
 
 #: src/features/resume/builder/ai-changes.ts
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/sections/basics.tsx
 msgid "Headline"
 msgstr "Headline"
@@ -2154,6 +2370,10 @@ msgstr "Headline"
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Help me edit my {label} section. Ask what I want to change before applying changes."
 msgstr "Help me edit my {label} section. Ask what I want to change before applying changes."
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Help me improve my resume. What to fix: {problems}."
+msgstr "Help me improve my resume. What to fix: {problems}."
 
 #: src/dialogs/resume/template/gallery.tsx
 msgid "Here's a range of resume templates for different professions and personalities. Whether you prefer modern or classic, bold or simple, there is a design to match you. Look through the options below and choose a template that fits your style."
@@ -2207,6 +2427,11 @@ msgstr "Hide password"
 msgid "High"
 msgstr "High"
 
+#. Impact of fixing an ATS score issue
+#: src/features/resume/ats/ats-labels.ts
+msgid "High impact"
+msgstr "High impact"
+
 #: src/components/input/rich-input.tsx
 msgid "Highlight"
 msgstr "Highlight"
@@ -2220,11 +2445,19 @@ msgstr "Home"
 msgid "home.faq.privacy"
 msgstr "How does HeadCV protect my data?"
 
+#: src/features/resume/ats/ats-report.tsx
+msgid "How it works"
+msgstr "How it works"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/footer.tsx
 #: src/routes/_home/-sections/header.tsx
 msgid "home.nav.how"
 msgstr "How it works"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "How your score is calculated"
+msgstr "How your score is calculated"
 
 #: src/components/level/combobox.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -2245,6 +2478,10 @@ msgid "Import"
 msgstr "Import"
 
 #: src/dialogs/resume/import.tsx
+msgid "Import a PDF, Word or image file of your resume, or paste its text."
+msgstr "Import a PDF, Word or image file of your resume, or paste its text."
+
+#: src/dialogs/resume/import.tsx
 #: src/routes/dashboard/resumes/-components/cards/import-card.tsx
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Import an existing resume"
@@ -2254,6 +2491,10 @@ msgstr "Import an existing resume"
 #: src/routes/_home/-sections/features.tsx
 msgid "home.free.importText"
 msgstr "Import an existing resume or build a new one, section by section."
+
+#: src/features/billing/plan-picker.tsx
+msgid "Import any resume — PDF, Word, a photo or pasted text"
+msgstr "Import any resume — PDF, Word, a photo or pasted text"
 
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Imported"
@@ -2316,6 +2557,14 @@ msgstr "Is HeadCV really free?"
 msgid "Issuer"
 msgstr "Issuer"
 
+#: src/features/resume/ats/ats-prompts.ts
+msgid "It is about my \"{entry}\" entry."
+msgstr "It is about my \"{entry}\" entry."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "It lets employers see more of your work in one click."
+msgstr "It lets employers see more of your work in one click."
+
 #: src/components/input/rich-input.tsx
 msgid "Italic"
 msgstr "Italic"
@@ -2329,13 +2578,21 @@ msgstr "Item {0}"
 msgid "Items"
 msgstr "Items"
 
+#: src/features/resume/job-description-field.tsx
+msgid "Job description"
+msgstr "Job description"
+
 #: src/features/billing/plan-picker.tsx
-msgid "Job Application Tracker"
-msgstr "Job Application Tracker"
+msgid "Job match — paste a job post, see the skills you are missing"
+msgstr "Job match — paste a job post, see the skills you are missing"
 
 #: src/components/tip-popover.tsx
 msgid "Job-specific guidance"
 msgstr "Job-specific guidance"
+
+#: src/features/billing/plan-picker.tsx
+msgid "Jobscan analysis of 2.5 million job applications, 2025."
+msgstr "Jobscan analysis of 2.5 million job applications, 2025."
 
 #. Example full name placeholder on profile settings form
 #. Example full name placeholder on registration form
@@ -2428,6 +2685,18 @@ msgstr "Keep this update and continue with AI?"
 msgid "home.free.downloadText"
 msgstr "Keep your resume current and download a fresh copy for your next application."
 
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "Keyword matching against the job description you are applying for"
+msgstr "Keyword matching against the job description you are applying for"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Keyword searches look for skills by name."
+msgstr "Keyword searches look for skills by name."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Keyword Usage"
+msgstr "Keyword Usage"
+
 #: src/dialogs/resume/sections/interest.tsx
 #: src/dialogs/resume/sections/skill.tsx
 #: src/features/resume/builder/ai-changes.ts
@@ -2499,6 +2768,10 @@ msgstr "Leave empty to reset the title to the original."
 msgid "Left Align"
 msgstr "Left Align"
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Let AI check every line and suggest better wording that keeps your facts."
+msgstr "Let AI check every line and suggest better wording that keeps your facts."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "Letter"
 msgstr "Letter"
@@ -2534,6 +2807,10 @@ msgstr "Line Height"
 msgid "home.demo.spacing"
 msgstr "Line spacing"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Lines of 5 to 38 words are the easiest to read."
+msgstr "Lines of 5 to 38 words are the easiest to read."
+
 #. Authentication provider display name in account settings
 #. Brand name label for LinkedIn social sign-in button
 #: src/features/auth/components/social-auth.tsx
@@ -2545,9 +2822,21 @@ msgstr "LinkedIn"
 msgid "Linking your {providerName} account..."
 msgstr "Linking your {providerName} account..."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "List at least 5 skills"
+msgstr "List at least 5 skills"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "List only your most relevant skills"
+msgstr "List only your most relevant skills"
+
 #: src/components/section-tips.tsx
 msgid "List relevant, demonstrable skills using terminology from the target role."
 msgstr "List relevant, demonstrable skills using terminology from the target role."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "List your newest job first"
+msgstr "List your newest job first"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -2574,10 +2863,6 @@ msgstr "Loading threads…"
 #: src/components/layout/loading-screen.tsx
 msgid "Loading…"
 msgstr "Loading…"
-
-#: src/dialogs/resume/import.tsx
-msgid "loading...."
-msgstr "loading...."
 
 #: src/dialogs/resume/sections/education.tsx
 #: src/dialogs/resume/sections/experience.tsx
@@ -2609,6 +2894,11 @@ msgstr "Lost access to your authenticator?"
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Low"
 msgstr "Low"
+
+#. Impact of fixing an ATS score issue
+#: src/features/resume/ats/ats-labels.ts
+msgid "Low impact"
+msgstr "Low impact"
 
 #. Layout editor column label for the primary content area
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/pages.tsx
@@ -2650,6 +2940,14 @@ msgstr "Manage Subscription"
 msgid "Manage your account and preferences."
 msgstr "Manage your account and preferences."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Many recruiters call before they write."
+msgstr "Many recruiters call before they write."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Many resumes use this phrase. An example of it in action says more."
+msgstr "Many resumes use this phrase. An example of it in action says more."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "Margin (Horizontal)"
 msgstr "Margin (Horizontal)"
@@ -2658,16 +2956,35 @@ msgstr "Margin (Horizontal)"
 msgid "Margin (Vertical)"
 msgstr "Margin (Vertical)"
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Match a job description"
+msgstr "Match a job description"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Match the job title"
+msgstr "Match the job title"
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Match to this job"
+msgstr "Match to this job"
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Matched to your job description"
+msgstr "Matched to your job description"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Measurable Results"
+msgstr "Measurable Results"
+
 #. Impact severity label in resume analysis suggestion card
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Medium"
 msgstr "Medium"
 
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Microsoft Word"
-msgstr "Microsoft Word"
+#. Impact of fixing an ATS score issue
+#: src/features/resume/ats/ats-labels.ts
+msgid "Medium impact"
+msgstr "Medium impact"
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
@@ -2682,10 +2999,18 @@ msgstr "More"
 msgid "More entry actions"
 msgstr "More entry actions"
 
+#: src/features/billing/plan-picker.tsx
+msgid "more interviews when your resume's job title matches the job"
+msgstr "more interviews when your resume's job title matches the job"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
 msgid "home.pricing.subtitle"
 msgstr "More possibilities with Pro."
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "Most valuable fix first"
+msgstr "Most valuable fix first"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/education.tsx
 msgid "Move education up"
@@ -2714,10 +3039,13 @@ msgstr "My CV"
 #: src/features/auth/pages/register.tsx
 #: src/features/resume/builder/ai-changes.ts
 #: src/features/settings/pages/profile.tsx
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/sections/basics.tsx
 msgid "Name"
 msgstr "Name"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Name the action, approach or tool behind the result."
+msgstr "Name the action, approach or tool behind the result."
 
 #: src/components/section-tips.tsx
 msgid "Name the awarding body and briefly show why the award is notable."
@@ -2733,9 +3061,10 @@ msgstr "Navigation menu"
 msgid "home.template.modernText"
 msgstr "Neat sections. A clear story from top to bottom."
 
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Needs review"
-msgstr "Needs review"
+#. Verdict next to the ATS score
+#: src/features/resume/ats/ats-labels.ts
+msgid "Needs work"
+msgstr "Needs work"
 
 #: src/features/resume/builder/ai-changes.ts
 msgid "Network"
@@ -2804,10 +3133,9 @@ msgstr "No credit card"
 msgid "No credit card required"
 msgstr "No credit card required"
 
-#. Error shown when AI import endpoint returns no parsed resume data
-#: src/dialogs/resume/import.tsx
-msgid "No data was returned from the AI provider."
-msgstr "No data was returned from the AI provider."
+#: src/features/resume/ats/ats-markers.tsx
+msgid "No issues"
+msgstr "No issues"
 
 #: src/features/settings/authentication/components/passkeys.tsx
 msgid "No passkeys registered yet."
@@ -2833,10 +3161,18 @@ msgstr "No watermarks or branding"
 msgid "Notes"
 msgstr "Notes"
 
+#: src/features/resume/ats/ats-report.tsx
+msgid "Nothing left to fix here"
+msgstr "Nothing left to fix here"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.demo.one"
 msgstr "One column"
+
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "One overall score, with resume structure, measurable results and keyword usage"
+msgstr "One overall score, with resume structure, measurable results and keyword usage"
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
@@ -2868,10 +3204,18 @@ msgstr "Open full-size resume preview"
 msgid "Open Integrations Settings"
 msgstr "Open Integrations Settings"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Openers like \"Responsible for\" describe a duty. Verbs like \"Led\" or \"Built\" show what you did."
+msgstr "Openers like \"Responsible for\" describe a duty. Verbs like \"Led\" or \"Built\" show what you did."
+
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.portal.loading"
 msgstr "Opening portal..."
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Optional. Keyword Usage then checks for the terms this job asks for."
+msgstr "Optional. Keyword Usage then checks for the terms this job asks for."
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "Optionally, set a password so that only people with the password can view your resume through the link."
@@ -2891,9 +3235,14 @@ msgstr "Ordered List"
 msgid "Organization"
 msgstr "Organization"
 
+#: src/features/resume/ats/ats-report.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Overall Score"
 msgstr "Overall Score"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "Overall Score: {overall} out of 100"
+msgstr "Overall Score: {overall} out of 100"
 
 #: src/libs/resume/section.tsx
 msgid "Page"
@@ -2955,6 +3304,22 @@ msgstr "Password protection has been disabled."
 msgid "Password protection has been enabled."
 msgstr "Password protection has been enabled."
 
+#: src/dialogs/resume/import.tsx
+msgid "Paste at least {MIN_TEXT_LENGTH} characters."
+msgstr "Paste at least {MIN_TEXT_LENGTH} characters."
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste Text"
+msgstr "Paste Text"
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste the full text of your resume here"
+msgstr "Paste the full text of your resume here"
+
+#: src/features/resume/job-description-field.tsx
+msgid "Paste the job post you are applying for"
+msgstr "Paste the job post you are applying for"
+
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Patch rolled back."
 msgstr "Patch rolled back."
@@ -2963,11 +3328,6 @@ msgstr "Patch rolled back."
 #: src/routes/checkout/success.tsx
 msgid "checkout.notCompleted.title"
 msgstr "Payment not completed"
-
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
-msgid "PDF"
-msgstr "PDF"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -3031,11 +3391,13 @@ msgstr "Please fill in all placeholders before inserting the phrase."
 msgid "checkout.verifying.description"
 msgstr "Please wait while we confirm your payment with our provider."
 
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Please wait while your PDF is being generated..."
 msgstr "Please wait while your PDF is being generated..."
+
+#: src/features/resume/ats/ats-issue-card.tsx
+msgid "Points:"
+msgstr "Points:"
 
 #. Profile photo shape option
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture-shapes.ts
@@ -3105,6 +3467,23 @@ msgstr "Primary Color"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
 
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/pricing.tsx
+msgid "home.pricing.valueLine"
+msgstr "Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS Score."
+
+#: src/features/billing/pro-crown.tsx
+#: src/features/resume/builder/ai-assistant-fab.tsx
+#: src/routes/builder/$resumeId/-components/header.tsx
+#: src/routes/dashboard/resumes/-components/cards/create-card.tsx
+msgid "Pro feature"
+msgstr "Pro feature"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.description"
+msgstr "Pro gives you unlimited imports: PDF, Word, a photo or pasted text."
+
 #: src/features/billing/checkout-plan.ts
 msgid "Pro Monthly"
 msgstr "Pro Monthly"
@@ -3168,17 +3547,18 @@ msgstr "Publications"
 msgid "Publisher"
 msgstr "Publisher"
 
+#: src/features/billing/plan-picker.tsx
+msgid "Read the study"
+msgstr "Read the study"
+
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading attachment…"
 msgstr "Reading attachment…"
 
+#: src/dialogs/resume/import.tsx
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading your resume…"
 msgstr "Reading your resume…"
-
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Ready"
-msgstr "Ready"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/final-cta.tsx
@@ -3189,6 +3569,18 @@ msgstr "Ready to get hired?"
 #: src/features/resume/builder/ai-changes.ts
 msgid "Recipient"
 msgstr "Recipient"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters often filter candidates by city or country."
+msgstr "Recruiters often filter candidates by city or country."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters read your current or latest job first, so it belongs at the top."
+msgstr "Recruiters read your current or latest job first, so it belongs at the top."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Recruiters search by job title first. Your headline and job titles do not show this one."
+msgstr "Recruiters search by job title first. Your headline and job titles do not show this one."
 
 #: src/components/level/combobox.tsx
 msgid "Rectangle"
@@ -3219,7 +3611,7 @@ msgstr "Refresh"
 msgid "billing.refresh"
 msgstr "Refresh Status"
 
-#: src/features/resume/builder/ai-review.tsx
+#: src/features/resume/builder/edit-actions.tsx
 msgid "Regenerate"
 msgstr "Regenerate"
 
@@ -3232,6 +3624,7 @@ msgid "Remember your password? <0/>"
 msgstr "Remember your password? <0/>"
 
 #: src/dialogs/resume/sections/experience.tsx
+#: src/features/resume/job-description-field.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -3264,6 +3657,14 @@ msgstr "Renews on {periodEnd}."
 #: src/dialogs/resume/sections/experience.tsx
 msgid "Reorder"
 msgstr "Reorder"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Replace a filler phrase"
+msgstr "Replace a filler phrase"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Replace leftover template text"
+msgstr "Replace leftover template text"
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/manage-photo-dialog.tsx
 msgid "Replace Photo"
@@ -3331,6 +3732,10 @@ msgstr "Resume analysis complete."
 msgid "home.footer.builder"
 msgstr "Resume builder"
 
+#: src/dialogs/resume/import.tsx
+msgid "Resume File"
+msgstr "Resume File"
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Resume patch"
 msgstr "Resume patch"
@@ -3354,6 +3759,10 @@ msgstr "Resume read"
 msgid "home.ready"
 msgstr "Resume ready"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Resume Structure"
+msgstr "Resume Structure"
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/tools.tsx
 msgid "home.demo.downloaded"
@@ -3363,6 +3772,10 @@ msgstr "Resume successfully downloaded"
 #: src/routes/templates/index.tsx
 msgid "templates.seo.title"
 msgstr "Resume Templates | ATS-Friendly & Modern CV Designs | HeadCV"
+
+#: src/dialogs/resume/import.tsx
+msgid "Resume text"
+msgstr "Resume text"
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "Resume workspace"
@@ -3393,18 +3806,9 @@ msgstr "Revert"
 msgid "Review"
 msgstr "Review"
 
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Review imported content"
-msgstr "Review imported content"
-
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Review the resume against a job description and ask me questions before changing uncertain sections."
 msgstr "Review the resume against a job description and ask me questions before changing uncertain sections."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-#: src/routes/builder/$resumeId/-components/imported-workspace.tsx
-msgid "Review your resume"
-msgstr "Review your resume"
 
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Rework the summary so it targets a senior engineering manager role without sounding generic."
@@ -3443,6 +3847,10 @@ msgstr "Rounded square"
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Run your first analysis to get a scorecard, strengths, and prioritized suggestions."
 msgstr "Run your first analysis to get a scorecard, strengths, and prioritized suggestions."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Sample text tells the reader that the resume is not finished."
+msgstr "Sample text tells the reader that the resume is not finished."
 
 #. Passkey rename prompt confirm action in authentication settings
 #: src/features/settings/authentication/components/passkeys.tsx
@@ -3486,6 +3894,14 @@ msgstr "Saved"
 #: src/routes/builder/$resumeId/-sidebar/left/sections/manage-photo-dialog.tsx
 msgid "Saving…"
 msgstr "Saving…"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Say how you did it"
+msgstr "Say how you did it"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Say what got better because of your work, not only what the task was."
+msgstr "Say what got better because of your work, not only what the task was."
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Scan the QR code below with your preferred authenticator app. You can also copy the secret below and paste it into your app."
@@ -3554,13 +3970,26 @@ msgid "billing.picker.reassurance"
 msgstr "Secure checkout · Cancel anytime · Your resumes stay yours"
 
 #. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.atsScore.body"
+msgstr "See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes and imports."
+
+#. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
 msgid "checkout.notCompleted.plans"
 msgstr "See plans"
 
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "See what is holding your resume back, and fix it without leaving the page."
+msgstr "See what is holding your resume back, and fix it without leaving the page."
+
 #: src/routes/builder/$resumeId/-components/design-workspace.tsx
 msgid "Select a section to edit"
 msgstr "Select a section to edit"
+
+#: src/dialogs/resume/import.tsx
+msgid "Select Resume"
+msgstr "Select Resume"
 
 #: src/components/ui/combobox.tsx
 msgid "Select..."
@@ -3630,6 +4059,10 @@ msgstr "Shape"
 msgid "Sharing"
 msgstr "Sharing"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Short bullet points are easier to scan than one long paragraph."
+msgstr "Short bullet points are easier to scan than one long paragraph."
+
 #: src/routes/builder/$resumeId/-components/inline-section-editor.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-menu.tsx
@@ -3639,6 +4072,10 @@ msgstr "Show"
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-base.tsx
 msgid "Show {sectionTitle} in preview"
 msgstr "Show {sectionTitle} in preview"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Show a measurable result"
+msgstr "Show a measurable result"
 
 #: src/dialogs/resume/sections/education.tsx
 #: src/dialogs/resume/sections/experience.tsx
@@ -3679,6 +4116,14 @@ msgstr "Show link in title"
 #: src/features/auth/pages/resume-password.tsx
 msgid "Show password"
 msgstr "Show password"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Show what it achieved"
+msgstr "Show what it achieved"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Show your skills in your experience"
+msgstr "Show your skills in your experience"
 
 #. Layout editor column label for the secondary sidebar area
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/pages.tsx
@@ -3822,6 +4267,7 @@ msgstr "Something went wrong while analyzing your resume."
 msgid "Something went wrong while signing you in. Please try again."
 msgstr "Something went wrong while signing you in. Please try again."
 
+#: src/features/resume/ats/ats-ai.ts
 #: src/libs/error-message.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "Something went wrong. Please try again."
@@ -3842,6 +4288,14 @@ msgstr "Spacing (Horizontal)"
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "Spacing (Vertical)"
 msgstr "Spacing (Vertical)"
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Spelling and grammar mistakes make a resume look careless."
+msgstr "Spelling and grammar mistakes make a resume look careless."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Split this text into bullet points"
+msgstr "Split this text into bullet points"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/information.tsx
 msgid "Sponsors"
@@ -3910,6 +4364,10 @@ msgstr "Start with a layout that fits your story. Switch templates anytime witho
 msgid "Start with a recommended design. You can change it anytime without losing your content."
 msgstr "Start with a recommended design. You can change it anytime without losing your content."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Start with a strong action verb"
+msgstr "Start with a strong action verb"
+
 #: src/components/section-tips.tsx
 msgid "Start with an action, show your contribution, and quantify the result when possible."
 msgstr "Start with an action, show your contribution, and quantify the result when possible."
@@ -3950,6 +4408,15 @@ msgstr "Strengths"
 #: src/components/input/rich-input.tsx
 msgid "Strike"
 msgstr "Strike"
+
+#. Verdict next to the ATS score
+#: src/features/resume/ats/ats-labels.ts
+msgid "Strong"
+msgstr "Strong"
+
+#: src/features/resume/ats/ats-report.tsx
+msgid "Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z."
+msgstr "Strong lines follow the XYZ formula: accomplished X, as measured by Y, by doing Z."
 
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
@@ -4007,6 +4474,11 @@ msgstr "Tags can be used to categorize your resume by keywords."
 msgid "Tailor a few lines to the target role, strongest skills, and evidence."
 msgstr "Tailor a few lines to the target role, strongest skills, and evidence."
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.description"
+msgstr "Tailor a resume to every job you apply for — Pro gives you unlimited resumes."
+
 #: src/components/section-tips.tsx
 msgid "Tailor the message to the employer and support your fit with one concrete example."
 msgstr "Tailor the message to the employer and support your fit with one concrete example."
@@ -4040,6 +4512,10 @@ msgstr "Text Color"
 msgid "The agent needs your input."
 msgstr "The agent needs your input."
 
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "The AI checks have improved. Check again to see what they find."
+msgstr "The AI checks have improved. Check again to see what they find."
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "The AI couldn't apply the changes."
 msgstr "The AI couldn't apply the changes."
@@ -4048,10 +4524,20 @@ msgstr "The AI couldn't apply the changes."
 msgid "The AI is updating your resume…"
 msgstr "The AI is updating your resume…"
 
+#. Error shown when every AI model is too busy to answer (resume import, ATS Score check)
+#: src/dialogs/resume/import.tsx
+#: src/features/resume/ats/ats-ai.ts
+msgid "The AI is very busy right now. Please try again in a minute."
+msgstr "The AI is very busy right now. Please try again in a minute."
+
 #. Error description when AI returns invalid resume analysis format
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "The AI returned an invalid analysis format. Please try again."
 msgstr "The AI returned an invalid analysis format. Please try again."
+
+#: src/features/resume/ats/ats-ai.ts
+msgid "The AI returned an invalid answer. Please try again."
+msgstr "The AI returned an invalid answer. Please try again."
 
 #: src/libs/error-message.ts
 msgid "The AI service is unavailable right now. Please try again."
@@ -4071,19 +4557,39 @@ msgid "The command you're looking for doesn't exist."
 msgstr "The command you're looking for doesn't exist."
 
 #. js-lingui-explicit-id
-#: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.disclosure"
-msgstr "The free builder is available now. Upgrade to Pro for unlimited imports and AI assistance."
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.title"
+msgstr "The free plan includes 1 resume"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
 msgid "home.template.fresh"
 msgstr "The fresh perspective"
 
+#: src/features/resume/ats/ats-editor-highlight.ts
+msgid "The HeadCV ATS Score flags this line"
+msgstr "The HeadCV ATS Score flags this line"
+
 #. Error shown when AI parsing returns invalid resume structure during import
 #: src/dialogs/resume/import.tsx
 msgid "The imported file could not be parsed into a valid resume."
 msgstr "The imported file could not be parsed into a valid resume."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description asks for these and they are not in your resume. Add the ones you really have."
+msgstr "The job description asks for these and they are not in your resume. Add the ones you really have."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "The job description lists these as a plus. Add the ones you really have."
+msgstr "The job description lists these as a plus. Add the ones you really have."
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "The line, from my \"{entry}\" entry: \"{text}\""
+msgstr "The line, from my \"{entry}\" entry: \"{text}\""
+
+#: src/features/resume/ats/ats-prompts.ts
+msgid "The line: \"{text}\""
+msgstr "The line: \"{text}\""
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -4130,14 +4636,7 @@ msgstr "Theme"
 msgid "Then, enter the 6 digit code that the app provides to continue."
 msgstr "Then, enter the 6 digit code that the app provides to continue."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "There was a problem while generating the DOCX, please try again."
-msgstr "There was a problem while generating the DOCX, please try again."
-
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "There was a problem while generating the PDF, please try again."
 msgstr "There was a problem while generating the PDF, please try again."
 
@@ -4149,6 +4648,14 @@ msgstr "There's an issue with your payment method. Your access is limited until 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "These changes conflict with a newer edit."
 msgstr "These changes conflict with a newer edit."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "These terms were not found in your resume. Add the ones that are true for you."
+msgstr "These terms were not found in your resume. Add the ones that are true for you."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "They are the first things employers look for."
+msgstr "They are the first things employers look for."
 
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Thinking"
@@ -4307,6 +4814,10 @@ msgstr "Toggle right sidebar"
 msgid "Toggle threads"
 msgstr "Toggle threads"
 
+#: src/features/resume/ats/ats-ai.ts
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Too many requests. Please wait a moment and try again."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/statistics.tsx
 msgid "Track your resume's views and downloads"
 msgstr "Track your resume's views and downloads"
@@ -4325,6 +4836,7 @@ msgstr "Trial"
 msgid "billing.badge.trialDays"
 msgstr "Trial · {trialDaysLeft}d left"
 
+#: src/features/resume/ats/ats-panel.tsx
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -4402,7 +4914,6 @@ msgstr "Two-factor authentication has been setup successfully."
 msgid "Two-Factor Authentication QR Code"
 msgstr "Two-Factor Authentication QR Code"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Type"
 msgstr "Type"
@@ -4435,22 +4946,18 @@ msgstr "Underline"
 msgid "billing.usage.unlimited"
 msgstr "Unlimited"
 
-#: src/features/billing/plan-picker.tsx
-msgid "Unlimited imports"
-msgstr "Unlimited imports"
-
 #: src/routes/_home/-sections/pricing.tsx
 msgid "Unlimited PDF downloads"
 msgstr "Unlimited PDF downloads"
 
 #: src/features/billing/plan-picker.tsx
-msgid "Unlimited resumes"
-msgstr "Unlimited resumes"
+msgid "Unlimited resumes — one for every job you apply to"
+msgstr "Unlimited resumes — one for every job you apply to"
 
 #. js-lingui-explicit-id
 #: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.badge.description"
-msgstr "Unlimited resumes, cover letters, imports and AI assistance — tailored to every application."
+msgid "billing.upgrade.badge.body"
+msgstr "Unlimited resumes and imports, and AI that edits your resume for you — tailored to every application."
 
 #: src/features/settings/authentication/components/hooks.tsx
 msgid "Unlinking your {providerName} account..."
@@ -4465,6 +4972,19 @@ msgstr "Unlinking your {providerName} account..."
 #: src/routes/dashboard/resumes/-components/menus/dropdown-menu.tsx
 msgid "Unlock"
 msgstr "Unlock"
+
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "Unlock my ATS Score"
+msgstr "Unlock my ATS Score"
+
+#: src/features/resume/ats/ats-upsell.tsx
+msgid "Unlock your HeadCV ATS Score"
+msgstr "Unlock your HeadCV ATS Score"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.atsScore.title"
+msgstr "Unlock your HeadCV ATS Score"
 
 #: src/features/settings/authentication/components/passkeys.tsx
 msgid "Unnamed passkey"
@@ -4567,6 +5087,10 @@ msgstr "Updating your resume..."
 msgid "billing.badge.upgrade"
 msgstr "Upgrade"
 
+#: src/dialogs/resume/import.tsx
+msgid "Upgrade for unlimited imports"
+msgstr "Upgrade for unlimited imports"
+
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.upgrade.title"
@@ -4587,6 +5111,10 @@ msgstr "URL"
 msgid "billing.usage.title"
 msgstr "Usage"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use 3 to 5 bullets for recent jobs"
+msgstr "Use 3 to 5 bullets for recent jobs"
+
 #: src/components/section-tips.tsx
 msgid "Use a clear, professional headshot with a neutral background."
 msgstr "Use a clear, professional headshot with a neutral background."
@@ -4599,6 +5127,10 @@ msgstr "Use a different email"
 msgid "Use a recognized and honest proficiency level."
 msgstr "Use a recognized and honest proficiency level."
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use a standard section heading"
+msgstr "Use a standard section heading"
+
 #. Hint under the registration email field listing accepted email domains
 #. placeholder {0}: signupEmailDomains.join(", ")
 #: src/features/auth/pages/register.tsx
@@ -4609,9 +5141,17 @@ msgstr "Use an address from: {0}"
 msgid "Use color {color}"
 msgstr "Use color {color}"
 
+#: src/features/resume/ats/ats-prompts.ts
+msgid "Use only facts from my resume or that I give you. Ask me for anything you need, such as numbers or details, before you change anything."
+msgstr "Use only facts from my resume or that I give you. Ask me for anything you need, such as numbers or details, before you change anything."
+
 #: src/components/section-tips.tsx
 msgid "Use the exact credential and issuer, with a verification link when available."
 msgstr "Use the exact credential and issuer, with a verification link when available."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Use the job description's exact words"
+msgstr "Use the job description's exact words"
 
 #. Label for username input on registration form
 #: src/features/auth/pages/register.tsx
@@ -4764,6 +5304,10 @@ msgstr "When locked, the resume cannot be updated or deleted."
 msgid "home.faq.whyFree"
 msgstr "Why is HeadCV free?"
 
+#: src/features/resume/ats/ats-labels.ts
+msgid "Without dates, nobody can work out your years of experience."
+msgstr "Without dates, nobody can work out your years of experience."
+
 #: src/features/builder/steps.ts
 msgid "Work Experience"
 msgstr "Work Experience"
@@ -4831,9 +5375,18 @@ msgstr "You have unsaved changes in this entry."
 msgid "You have unsaved changes that will be lost."
 msgstr "You have unsaved changes that will be lost."
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.title"
+msgstr "You have used your free import"
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "You kept these changes."
 msgstr "You kept these changes."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "You use another name for these skills. Some recruiter searches only find the job description's word."
+msgstr "You use another name for these skills. Some recruiter searches only find the job description's word."
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -4844,19 +5397,9 @@ msgstr "You're building for free. Upgrade anytime for unlimited everything."
 msgid "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 msgstr "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.title"
-msgstr "You've created all your free resumes"
-
 #: src/features/auth/pages/forgot-password.tsx
 msgid "You've got mail!"
 msgstr "You've got mail!"
-
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.title"
-msgstr "You've used all your free AI chats"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: planLabel(plan)
@@ -4881,9 +5424,9 @@ msgstr "Your API key has been copied to the clipboard."
 msgid "Your changes are saved automatically."
 msgstr "Your changes are saved automatically."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your headline is present"
-msgstr "Your headline is present"
+#: src/features/resume/ats/ats-panel.tsx
+msgid "Your HeadCV ATS Score could not be loaded."
+msgstr "Your HeadCV ATS Score could not be loaded."
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -4893,10 +5436,6 @@ msgstr "Your last payment failed. Please update your payment method or subscribe
 #: src/features/resume/builder/draft.ts
 msgid "Your latest changes could not be saved."
 msgstr "Your latest changes could not be saved."
-
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your name is present"
-msgstr "Your name is present"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -4950,9 +5489,9 @@ msgstr "Your Pro plan ends on {periodEnd}. You'll keep full access until then."
 msgid "Your profile has been updated successfully."
 msgstr "Your profile has been updated successfully."
 
-#: src/routes/builder/$resumeId/-components/guided-editor.tsx
-msgid "Your resume has at least one skill"
-msgstr "Your resume has at least one skill"
+#: src/features/resume/ats/ats-ai.ts
+msgid "Your resume could not be checked."
+msgstr "Your resume could not be checked."
 
 #: src/dialogs/resume/index.tsx
 msgid "Your resume has been created successfully."
@@ -4983,6 +5522,14 @@ msgstr "Your resume's public link is currently protected by a password. Share th
 #: src/features/auth/pages/auth-error.tsx
 msgid "Your sign-in session expired. Please try again."
 msgstr "Your sign-in session expired. Please try again."
+
+#: src/features/resume/ats/ats-labels.ts
+msgid "Your summary and experience do not mention the role in your headline."
+msgstr "Your summary and experience do not mention the role in your headline."
+
+#: src/features/resume/ats/ats-ai-panel.tsx
+msgid "Your target role changed since the last AI check."
+msgstr "Your target role changed since the last AI check."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/manage-photo-dialog.tsx
 msgid "Zoom"

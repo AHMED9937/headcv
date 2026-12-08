@@ -51,7 +51,14 @@ export function getStepLabel(stepId: BuilderStepId): string {
 		.exhaustive();
 }
 
+// These steps have nothing to fill in: Continue is what marks them complete.
+const STEPS_DONE_ON_CONTINUE = new Set<BuilderStepId>(["additional-sections", "review", "design", "export"]);
+
 export function isStepComplete(stepId: BuilderStepId, resume: Resume): boolean {
+	if (STEPS_DONE_ON_CONTINUE.has(stepId)) {
+		return (resume.data.metadata?.completedSteps as BuilderStepId[] | undefined)?.includes(stepId) ?? false;
+	}
+
 	switch (stepId) {
 		case "setup":
 			return !!resume.data.metadata?.targetJobTitleId;
@@ -67,14 +74,14 @@ export function isStepComplete(stepId: BuilderStepId, resume: Resume): boolean {
 			return resume.data.sections?.skills?.items?.length > 0;
 		case "summary":
 			return resume.data.summary?.content?.trim().length > 0;
-		case "additional-sections":
-		case "review":
-		case "design":
-		case "export":
-			return (resume.data.metadata?.completedSteps as BuilderStepId[] | undefined)?.includes(stepId) ?? false;
 		default:
 			return false;
 	}
+}
+
+/** Continue waits for a step's details, except on steps that have none to fill in. */
+export function canContinueStep(stepId: BuilderStepId, resume: Resume): boolean {
+	return STEPS_DONE_ON_CONTINUE.has(stepId) || isStepComplete(stepId, resume);
 }
 
 function getSkippedSteps(resume: Resume): BuilderStepId[] {

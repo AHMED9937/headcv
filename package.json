@@ -22,6 +22,7 @@
 	"scripts": {
 		"build": "turbo run build",
 		"check": "biome check --write --unsafe .",
+		"ci:local": "node tooling/ci-local.mjs",
 		"db:generate": "turbo run db:generate --filter=@headcv/db",
 		"db:migrate": "turbo run db:migrate --filter=@headcv/db",
 		"db:studio": "turbo run db:studio --filter=@headcv/db",
