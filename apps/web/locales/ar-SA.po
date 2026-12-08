@@ -79,6 +79,10 @@ msgstr "{column, plural, zero {# عمود} one {# عمود} two {# عمودان}
 msgid "{count, plural, one {# issue} other {# issues}}"
 msgstr "{count, plural, zero {لا توجد مشكلات} one {مشكلة واحدة} two {مشكلتان} few {{count} مشكلات} many {{count} مشكلة} other {{count} مشكلة}}"
 
+#: src/dialogs/resume/import.tsx
+msgid "{importsLeft, plural, one {# import left on the free plan.} other {# imports left on the free plan.}}"
+msgstr "{importsLeft, plural, zero {لم يتبقَّ أي استيراد في الخطة المجانية.} one {تبقّى استيراد واحد في الخطة المجانية.} two {تبقّى استيرادان في الخطة المجانية.} few {تبقّت {importsLeft} عمليات استيراد في الخطة المجانية.} many {تبقّت {importsLeft} عملية استيراد في الخطة المجانية.} other {تبقّت {importsLeft} عملية استيراد في الخطة المجانية.}}"
+
 #: src/features/resume/ats/ats-report.tsx
 msgid "{issues, plural, one {# issue} other {# issues}}"
 msgstr "{issues, plural, zero {لا توجد مشكلات} one {مشكلة واحدة} two {مشكلتان} few {{issues} مشكلات} many {{issues} مشكلة} other {{issues} مشكلة}}"
@@ -444,7 +448,6 @@ msgstr "اضبط الخطوط والألوان والتباعد لسيرة ذا�
 msgid "After AI update"
 msgstr "بعد تحديث الذكاء الاصطناعي"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "AI"
 msgstr "الذكاء الاصطناعي"
@@ -996,6 +999,10 @@ msgstr "جارٍ التحقق..."
 msgid "Choose a curated phrase pattern and fill in the placeholders with your own facts."
 msgstr "اختر نمط عبارة منتقى واملأ الفراغات بحقائقك الخاصة."
 
+#: src/dialogs/resume/import.tsx
+msgid "Choose a file or drag and drop it here"
+msgstr "اختر ملفًا أو اسحبه وأفلته هنا"
+
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Choose a format and download a polished copy."
 msgstr "اختر صيغة ونزّل نسخة مصقولة."
@@ -1003,6 +1010,10 @@ msgstr "اختر صيغة ونزّل نسخة مصقولة."
 #: src/features/builder/summary-builder.tsx
 msgid "Choose a formula"
 msgstr "اختر صيغة"
+
+#: src/dialogs/resume/import.tsx
+msgid "Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg)."
+msgstr "اختر ملف PDF أو Word أو صورة (.pdf, .docx, .png, .jpeg, .jpg)."
 
 #. Preset or custom shade refer to the color picker
 #: src/components/input/rich-input.tsx
@@ -1059,10 +1070,6 @@ msgstr "واضح"
 #: src/components/input/month-input.tsx
 msgid "Clear date"
 msgstr "مسح التاريخ"
-
-#: src/dialogs/resume/import.tsx
-msgid "Click here to select a file to import"
-msgstr "انقر هنا لتحديد ملف لاستيراده"
 
 #: src/features/resume/builder/ai-assistant-panel.tsx
 msgid "Close AI assistant"
@@ -1134,10 +1141,6 @@ msgstr "استمر"
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Continue where you left off"
 msgstr "تابع من حيث توقفت"
-
-#: src/dialogs/resume/import.tsx
-msgid "Continue where you left off by importing an existing resume from a PDF or Microsoft Word file."
-msgstr "تابع من حيث توقفت باستيراد سيرة ذاتية موجودة من ملف PDF أو Microsoft Word."
 
 #. Label for the Google sign-in/sign-up button
 #: src/features/auth/components/social-auth.tsx
@@ -2012,6 +2015,10 @@ msgstr "فشل التحقق من الرمز الخاص بك. يرجى المحا
 msgid "home.nav.faq"
 msgstr "الأسئلة الشائعة"
 
+#: src/dialogs/resume/import.tsx
+msgid "File is too large. Maximum size is 10MB."
+msgstr "الملف كبير جدًا. الحد الأقصى للحجم 10 ميغابايت."
+
 #: src/features/builder/summary-builder.tsx
 msgid "Fill in every fact before applying the formula."
 msgstr "املأ كل المعلومات قبل تطبيق الصيغة."
@@ -2478,6 +2485,10 @@ msgid "Import"
 msgstr "استيراد"
 
 #: src/dialogs/resume/import.tsx
+msgid "Import a PDF, Word or image file of your resume, or paste its text."
+msgstr "استورد سيرتك الذاتية من ملف PDF أو Word أو صورة، أو الصق نصها."
+
+#: src/dialogs/resume/import.tsx
 #: src/routes/dashboard/resumes/-components/cards/import-card.tsx
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Import an existing resume"
@@ -2852,10 +2863,6 @@ msgstr "جارٍ تحميل الخيوط…"
 msgid "Loading…"
 msgstr "جارٍ التحميل…"
 
-#: src/dialogs/resume/import.tsx
-msgid "loading...."
-msgstr "جارٍ التحميل...."
-
 #: src/dialogs/resume/sections/education.tsx
 #: src/dialogs/resume/sections/experience.tsx
 #: src/dialogs/resume/sections/volunteer.tsx
@@ -2978,8 +2985,6 @@ msgstr "متوسط"
 msgid "Medium impact"
 msgstr "تأثير متوسط"
 
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
 msgid "Microsoft Word"
 msgstr "مايكروسوفت وورد"
@@ -3126,11 +3131,6 @@ msgstr "لا حاجة لبطاقة ائتمان"
 #: src/routes/_home/-sections/pricing.tsx
 msgid "No credit card required"
 msgstr "لا حاجة إلى بطاقة ائتمان"
-
-#. Error shown when AI import endpoint returns no parsed resume data
-#: src/dialogs/resume/import.tsx
-msgid "No data was returned from the AI provider."
-msgstr "لم يتم إرجاع أي بيانات من مزود الذكاء الاصطناعي."
 
 #: src/features/resume/ats/ats-markers.tsx
 msgid "No issues"
@@ -3303,6 +3303,18 @@ msgstr "تم تعطيل حماية كلمة المرور."
 msgid "Password protection has been enabled."
 msgstr "تم تمكين حماية كلمة المرور."
 
+#: src/dialogs/resume/import.tsx
+msgid "Paste at least {MIN_TEXT_LENGTH} characters."
+msgstr "الصق {MIN_TEXT_LENGTH} حرفًا على الأقل."
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste Text"
+msgstr "لصق النص"
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste the full text of your resume here"
+msgstr "الصق النص الكامل لسيرتك الذاتية هنا"
+
 #: src/features/resume/job-description-field.tsx
 msgid "Paste the job post you are applying for"
 msgstr "الصق إعلان الوظيفة التي تتقدم إليها"
@@ -3315,11 +3327,6 @@ msgstr "تم التراجع عن التحديث."
 #: src/routes/checkout/success.tsx
 msgid "checkout.notCompleted.title"
 msgstr "لم تكتمل عملية الدفع"
-
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
-msgid "PDF"
-msgstr "PDF"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -3468,6 +3475,11 @@ msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة 
 msgid "Pro feature"
 msgstr "ميزة Pro"
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.description"
+msgstr "مع Pro تحصل على عمليات استيراد بلا حدود: PDF أو Word أو صورة أو نص ملصوق."
+
 #: src/features/billing/checkout-plan.ts
 msgid "Pro Monthly"
 msgstr "Pro الشهري"
@@ -3535,6 +3547,7 @@ msgstr "الناشر"
 msgid "Reading attachment…"
 msgstr "جارٍ قراءة المرفق…"
 
+#: src/dialogs/resume/import.tsx
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading your resume…"
 msgstr "جارٍ قراءة سيرتك الذاتية…"
@@ -3711,6 +3724,10 @@ msgstr "اكتمل تحليل السيرة الذاتية."
 msgid "home.footer.builder"
 msgstr "منشئ السيرة الذاتية"
 
+#: src/dialogs/resume/import.tsx
+msgid "Resume File"
+msgstr "ملف السيرة الذاتية"
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Resume patch"
 msgstr "استئناف التصحيح"
@@ -3747,6 +3764,10 @@ msgstr "تم تحميل السيرة الذاتية بنجاح"
 #: src/routes/templates/index.tsx
 msgid "templates.seo.title"
 msgstr "قوالب سيرة ذاتية | تصاميم حديثة ومتوافقة مع أنظمة التوظيف | HeadCV"
+
+#: src/dialogs/resume/import.tsx
+msgid "Resume text"
+msgstr "نص السيرة الذاتية"
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "Resume workspace"
@@ -3957,6 +3978,10 @@ msgstr "اكتشف ما يعيق سيرتك الذاتية، وأصلحه دون
 #: src/routes/builder/$resumeId/-components/design-workspace.tsx
 msgid "Select a section to edit"
 msgstr "اختر قسمًا لتعديله"
+
+#: src/dialogs/resume/import.tsx
+msgid "Select Resume"
+msgstr "اختر السيرة الذاتية"
 
 #: src/components/ui/combobox.tsx
 msgid "Select..."
@@ -4893,7 +4918,6 @@ msgstr "تم إعداد المصادقة الثنائية بنجاح."
 msgid "Two-Factor Authentication QR Code"
 msgstr "رمز الاستجابة السريعة للمصادقة الثنائية العامل الثنائي"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Type"
 msgstr "النوع"
@@ -5070,6 +5094,10 @@ msgstr "جاري تحديث سيرتك الذاتية..."
 #: src/features/billing/plan-badge.tsx
 msgid "billing.badge.upgrade"
 msgstr "ترقية"
+
+#: src/dialogs/resume/import.tsx
+msgid "Upgrade for unlimited imports"
+msgstr "رقِّ خطتك لاستيراد بلا حدود"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -5354,6 +5382,11 @@ msgstr "لديك تغييرات غير محفوظة في هذا الإدخال."
 #: src/hooks/use-form-blocker.tsx
 msgid "You have unsaved changes that will be lost."
 msgstr "لديك تغييرات غير محفوظة ستُفقد."
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.title"
+msgstr "لقد استخدمت الاستيراد المجاني"
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "You kept these changes."

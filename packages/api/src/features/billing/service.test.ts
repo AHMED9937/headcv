@@ -5,6 +5,9 @@ const dbState = vi.hoisted(() => ({
 	resumeCount: 0,
 	// What ran, in order, and on which connection: "db" outside a transaction, "tx" inside one.
 	calls: [] as string[],
+	// Rows the next usage update touches: 0 when its guard finds no credit left.
+	updatedRows: 1,
+	updates: [] as string[],
 }));
 
 // Minimal chainable stand-in: subscription reads end in `.limit()`, the resume count in `.where()`.
@@ -19,7 +22,21 @@ vi.mock("@headcv/db/client", () => {
 				},
 			}),
 		}),
-		insert: () => ({ values: () => Promise.resolve() }),
+		insert: () => ({
+			values: () => Object.assign(Promise.resolve(), { onConflictDoNothing: () => Promise.resolve() }),
+		}),
+		update: () => ({
+			set: (values: Record<string, { queryChunks?: unknown[] }>) => ({
+				where: () => {
+					// Only the SQL text pieces: a column inside the fragment points back at its table.
+					const sqlText = (values.resumeUploadsUsed?.queryChunks ?? [])
+						.map((chunk) => (chunk && typeof chunk === "object" && "value" in chunk ? String(chunk.value) : ""))
+						.join("");
+					dbState.updates.push(sqlText.includes("greatest") ? "give back" : "take");
+					return Promise.resolve({ rowCount: dbState.updatedRows });
+				},
+			}),
+		}),
 		execute: (query: { queryChunks: unknown[] }) => {
 			dbState.calls.push(
 				`${name}:${JSON.stringify(query.queryChunks).includes("pg_advisory_xact_lock") ? "lock" : "sql"}`,
@@ -35,8 +52,15 @@ vi.mock("@headcv/db/client", () => {
 	};
 });
 
-const { billingService, entitlementService, getEffectiveAccess, getPlanLimits, getTrialEnd, hasUsedTrial } =
-	await import("./service");
+const {
+	billingService,
+	entitlementService,
+	getEffectiveAccess,
+	getImportsLeft,
+	getPlanLimits,
+	getTrialEnd,
+	hasUsedTrial,
+} = await import("./service");
 
 const activeSubscription = (plan: string) => ({
 	userId: "user-1",
@@ -138,6 +162,58 @@ describe("getPlanLimits", () => {
 		expect(getPlanLimits("trial_pass").aiChats).toBe(-1);
 		expect(getPlanLimits("monthly").aiChats).toBe(-1);
 		expect(getPlanLimits("yearly").aiChats).toBe(-1);
+	});
+});
+
+describe("getImportsLeft", () => {
+	const free = getPlanLimits("free");
+	const pro = getPlanLimits("yearly");
+
+	it("gives a free user with no resume their one import", () => {
+		expect(free.imports).toBe(1);
+		expect(getImportsLeft(free, 0, 0)).toBe(1);
+	});
+
+	it("has none left once it is used", () => {
+		expect(getImportsLeft(free, 1, 0)).toBe(0);
+	});
+
+	it("has none left once the free resume exists, since an import makes a resume", () => {
+		expect(getImportsLeft(free, 0, 1)).toBe(0);
+	});
+
+	it("is unlimited on Pro", () => {
+		expect(getImportsLeft(pro, 7, 40)).toBe(-1);
+	});
+});
+
+describe("entitlementService.reserveImport", () => {
+	beforeEach(() => {
+		dbState.subscription = activeSubscription("free");
+		dbState.updatedRows = 1;
+		dbState.updates = [];
+	});
+
+	it("takes the free import and can give it back", async () => {
+		const giveBack = await entitlementService.reserveImport("user-1");
+		expect(giveBack).toBeTypeOf("function");
+		expect(dbState.updates).toEqual(["take"]);
+
+		await giveBack?.();
+		expect(dbState.updates).toEqual(["take", "give back"]);
+	});
+
+	it("refuses when the guarded update finds no import left", async () => {
+		dbState.updatedRows = 0;
+		await expect(entitlementService.reserveImport("user-1")).resolves.toBeNull();
+	});
+
+	it("takes nothing on Pro", async () => {
+		dbState.subscription = activeSubscription("monthly");
+		const giveBack = await entitlementService.reserveImport("user-1");
+
+		await giveBack?.();
+		expect(dbState.updates).toEqual([]);
 	});
 });
 

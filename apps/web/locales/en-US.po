@@ -74,6 +74,10 @@ msgstr "{column, plural, one {# Column} other {# Columns}}"
 msgid "{count, plural, one {# issue} other {# issues}}"
 msgstr "{count, plural, one {# issue} other {# issues}}"
 
+#: src/dialogs/resume/import.tsx
+msgid "{importsLeft, plural, one {# import left on the free plan.} other {# imports left on the free plan.}}"
+msgstr "{importsLeft, plural, one {# import left on the free plan.} other {# imports left on the free plan.}}"
+
 #: src/features/resume/ats/ats-report.tsx
 msgid "{issues, plural, one {# issue} other {# issues}}"
 msgstr "{issues, plural, one {# issue} other {# issues}}"
@@ -439,7 +443,6 @@ msgstr "Adjust your fonts, colors and spacing for a resume that feels like you."
 msgid "After AI update"
 msgstr "After AI update"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "AI"
 msgstr "AI"
@@ -991,6 +994,10 @@ msgstr "Checking..."
 msgid "Choose a curated phrase pattern and fill in the placeholders with your own facts."
 msgstr "Choose a curated phrase pattern and fill in the placeholders with your own facts."
 
+#: src/dialogs/resume/import.tsx
+msgid "Choose a file or drag and drop it here"
+msgstr "Choose a file or drag and drop it here"
+
 #: src/routes/builder/$resumeId/-components/imported-workspace.tsx
 msgid "Choose a format and download a polished copy."
 msgstr "Choose a format and download a polished copy."
@@ -998,6 +1005,10 @@ msgstr "Choose a format and download a polished copy."
 #: src/features/builder/summary-builder.tsx
 msgid "Choose a formula"
 msgstr "Choose a formula"
+
+#: src/dialogs/resume/import.tsx
+msgid "Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg)."
+msgstr "Choose a PDF, Word or image file (.pdf, .docx, .png, .jpeg, .jpg)."
 
 #. Preset or custom shade refer to the color picker
 #: src/components/input/rich-input.tsx
@@ -1054,10 +1065,6 @@ msgstr "Clear"
 #: src/components/input/month-input.tsx
 msgid "Clear date"
 msgstr "Clear date"
-
-#: src/dialogs/resume/import.tsx
-msgid "Click here to select a file to import"
-msgstr "Click here to select a file to import"
 
 #: src/features/resume/builder/ai-assistant-panel.tsx
 msgid "Close AI assistant"
@@ -1129,10 +1136,6 @@ msgstr "Continue"
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Continue where you left off"
 msgstr "Continue where you left off"
-
-#: src/dialogs/resume/import.tsx
-msgid "Continue where you left off by importing an existing resume from a PDF or Microsoft Word file."
-msgstr "Continue where you left off by importing an existing resume from a PDF or Microsoft Word file."
 
 #. Label for the Google sign-in/sign-up button
 #: src/features/auth/components/social-auth.tsx
@@ -2007,6 +2010,10 @@ msgstr "Failed to verify your code. Please try again."
 msgid "home.nav.faq"
 msgstr "FAQ"
 
+#: src/dialogs/resume/import.tsx
+msgid "File is too large. Maximum size is 10MB."
+msgstr "File is too large. Maximum size is 10MB."
+
 #: src/features/builder/summary-builder.tsx
 msgid "Fill in every fact before applying the formula."
 msgstr "Fill in every fact before applying the formula."
@@ -2473,6 +2480,10 @@ msgid "Import"
 msgstr "Import"
 
 #: src/dialogs/resume/import.tsx
+msgid "Import a PDF, Word or image file of your resume, or paste its text."
+msgstr "Import a PDF, Word or image file of your resume, or paste its text."
+
+#: src/dialogs/resume/import.tsx
 #: src/routes/dashboard/resumes/-components/cards/import-card.tsx
 #: src/routes/dashboard/resumes/-components/list-view.tsx
 msgid "Import an existing resume"
@@ -2847,10 +2858,6 @@ msgstr "Loading threads…"
 msgid "Loading…"
 msgstr "Loading…"
 
-#: src/dialogs/resume/import.tsx
-msgid "loading...."
-msgstr "loading...."
-
 #: src/dialogs/resume/sections/education.tsx
 #: src/dialogs/resume/sections/experience.tsx
 #: src/dialogs/resume/sections/volunteer.tsx
@@ -2973,8 +2980,6 @@ msgstr "Medium"
 msgid "Medium impact"
 msgstr "Medium impact"
 
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
 msgid "Microsoft Word"
 msgstr "Microsoft Word"
@@ -3121,11 +3126,6 @@ msgstr "No credit card"
 #: src/routes/_home/-sections/pricing.tsx
 msgid "No credit card required"
 msgstr "No credit card required"
-
-#. Error shown when AI import endpoint returns no parsed resume data
-#: src/dialogs/resume/import.tsx
-msgid "No data was returned from the AI provider."
-msgstr "No data was returned from the AI provider."
 
 #: src/features/resume/ats/ats-markers.tsx
 msgid "No issues"
@@ -3298,6 +3298,18 @@ msgstr "Password protection has been disabled."
 msgid "Password protection has been enabled."
 msgstr "Password protection has been enabled."
 
+#: src/dialogs/resume/import.tsx
+msgid "Paste at least {MIN_TEXT_LENGTH} characters."
+msgstr "Paste at least {MIN_TEXT_LENGTH} characters."
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste Text"
+msgstr "Paste Text"
+
+#: src/dialogs/resume/import.tsx
+msgid "Paste the full text of your resume here"
+msgstr "Paste the full text of your resume here"
+
 #: src/features/resume/job-description-field.tsx
 msgid "Paste the job post you are applying for"
 msgstr "Paste the job post you are applying for"
@@ -3310,11 +3322,6 @@ msgstr "Patch rolled back."
 #: src/routes/checkout/success.tsx
 msgid "checkout.notCompleted.title"
 msgstr "Payment not completed"
-
-#. File format label in import source selector
-#: src/dialogs/resume/import.tsx
-msgid "PDF"
-msgstr "PDF"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
@@ -3463,6 +3470,11 @@ msgstr "Prioritize the degree, relevant study, and distinctions that support the
 msgid "Pro feature"
 msgstr "Pro feature"
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.description"
+msgstr "Pro gives you unlimited imports: PDF, Word, a photo or pasted text."
+
 #: src/features/billing/checkout-plan.ts
 msgid "Pro Monthly"
 msgstr "Pro Monthly"
@@ -3530,6 +3542,7 @@ msgstr "Publisher"
 msgid "Reading attachment…"
 msgstr "Reading attachment…"
 
+#: src/dialogs/resume/import.tsx
 #: src/routes/agent/-components/tool-activity.tsx
 msgid "Reading your resume…"
 msgstr "Reading your resume…"
@@ -3706,6 +3719,10 @@ msgstr "Resume analysis complete."
 msgid "home.footer.builder"
 msgstr "Resume builder"
 
+#: src/dialogs/resume/import.tsx
+msgid "Resume File"
+msgstr "Resume File"
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Resume patch"
 msgstr "Resume patch"
@@ -3742,6 +3759,10 @@ msgstr "Resume successfully downloaded"
 #: src/routes/templates/index.tsx
 msgid "templates.seo.title"
 msgstr "Resume Templates | ATS-Friendly & Modern CV Designs | HeadCV"
+
+#: src/dialogs/resume/import.tsx
+msgid "Resume text"
+msgstr "Resume text"
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 msgid "Resume workspace"
@@ -3952,6 +3973,10 @@ msgstr "See what is holding your resume back, and fix it without leaving the pag
 #: src/routes/builder/$resumeId/-components/design-workspace.tsx
 msgid "Select a section to edit"
 msgstr "Select a section to edit"
+
+#: src/dialogs/resume/import.tsx
+msgid "Select Resume"
+msgstr "Select Resume"
 
 #: src/components/ui/combobox.tsx
 msgid "Select..."
@@ -4888,7 +4913,6 @@ msgstr "Two-factor authentication has been setup successfully."
 msgid "Two-Factor Authentication QR Code"
 msgstr "Two-Factor Authentication QR Code"
 
-#: src/dialogs/resume/import.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Type"
 msgstr "Type"
@@ -5065,6 +5089,10 @@ msgstr "Updating your resume..."
 #: src/features/billing/plan-badge.tsx
 msgid "billing.badge.upgrade"
 msgstr "Upgrade"
+
+#: src/dialogs/resume/import.tsx
+msgid "Upgrade for unlimited imports"
+msgstr "Upgrade for unlimited imports"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -5349,6 +5377,11 @@ msgstr "You have unsaved changes in this entry."
 #: src/hooks/use-form-blocker.tsx
 msgid "You have unsaved changes that will be lost."
 msgstr "You have unsaved changes that will be lost."
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.importLimit.title"
+msgstr "You have used your free import"
 
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "You kept these changes."
