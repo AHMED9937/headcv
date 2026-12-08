@@ -73,9 +73,7 @@ export function Pricing() {
 					<Trans id="home.pricing.subtitle">More possibilities with Pro.</Trans>
 				</h2>
 				<p className="mx-auto mt-5 max-w-2xl text-center text-muted-foreground leading-relaxed">
-					<Trans id="home.pricing.valueLine">
-						Pro adds unlimited resumes, AI that edits for you, and the ATS Score.
-					</Trans>
+					<Trans id="home.pricing.proAdds">Pro adds unlimited resumes, AI that edits for you, and the ATS Score.</Trans>
 				</p>
 				<div className="mt-10 grid items-stretch gap-6 md:grid-cols-2">
 					{/* Free */}

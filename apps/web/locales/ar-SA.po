@@ -3474,7 +3474,7 @@ msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة 
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.valueLine"
+msgid "home.pricing.proAdds"
 msgstr "يضيف Pro سيرًا ذاتية بلا حدود، وذكاءً اصطناعيًا يعدّل لك، وتقييم ATS."
 
 #: src/features/billing/pro-crown.tsx

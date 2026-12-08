@@ -3469,8 +3469,8 @@ msgstr "Prioritize the degree, relevant study, and distinctions that support the
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
-msgid "home.pricing.valueLine"
-msgstr "Build your first resume free. Upgrade to Pro for unlimited resumes, AI that edits for you, and the ATS Score."
+msgid "home.pricing.proAdds"
+msgstr "Pro adds unlimited resumes, AI that edits for you, and the ATS Score."
 
 #: src/features/billing/pro-crown.tsx
 #: src/features/resume/builder/ai-assistant-fab.tsx
