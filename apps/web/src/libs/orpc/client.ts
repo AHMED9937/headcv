@@ -12,11 +12,7 @@ export const openUpgradeOnLimit = (error: unknown) => {
 	if (typeof window === "undefined" || !(error instanceof ORPCError) || error.code !== "UPGRADE_REQUIRED") return;
 	// Prefer the structured reason the server sends; fall back to the message for older throwers.
 	const dataReason = upgradeReasonSchema.safeParse((error.data as { reason?: unknown } | undefined)?.reason);
-	const reason = dataReason.success
-		? dataReason.data
-		: /resume limit/i.test(error.message)
-			? "resume-limit"
-			: "ai-limit";
+	const reason = dataReason.success ? dataReason.data : /resume limit/i.test(error.message) ? "resume-limit" : "ai-pro";
 	useDialogStore.getState().openDialog("billing.upgrade", { reason });
 };
 

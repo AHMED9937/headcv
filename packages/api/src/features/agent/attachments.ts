@@ -1,6 +1,7 @@
 import z from "zod";
 import { protectedProcedure } from "../../context";
 import { storageUploadRateLimit } from "../../middleware/rate-limit";
+import { aiProcedure } from "../billing/ai-procedure";
 import { isAgentEnvironmentUnavailable, throwUnavailable } from "./routing";
 import { agentService } from "./service";
 
@@ -9,7 +10,7 @@ function base64ToUint8Array(value: string) {
 }
 
 export const attachmentsRouter = {
-	create: protectedProcedure
+	create: aiProcedure
 		.route({
 			method: "POST",
 			path: "/agent/attachments",

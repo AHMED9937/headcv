@@ -60,13 +60,6 @@ msgstr "{0, plural, zero {# أدوار} one {# دور} two {# دوران} few {#
 msgid "{0, plural, one {Show # issue of {title}} other {Show # issues of {title}}}"
 msgstr "{0, plural, zero {لا توجد مشكلات في {title}} one {اعرض مشكلة واحدة في {title}} two {اعرض مشكلتين في {title}} few {اعرض {0} مشكلات في {title}} many {اعرض {0} مشكلة في {title}} other {اعرض {0} مشكلة في {title}}}"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.aiChatsUsed
-#. placeholder {1}: sub.usage.aiChatsLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.description"
-msgstr "استخدمت {0} من {1} محادثات ذكاء اصطناعي. حافظ على زخمك — مع Pro تحصل على مساعدة ذكاء اصطناعي غير محدودة في كل مسودة."
-
 #. placeholder {0}: keywords.found.length
 #. placeholder {1}: keywords.found.length + keywords.missing.length
 #: src/features/resume/ats/ats-ai-panel.tsx
@@ -485,9 +478,20 @@ msgstr "محادثة الذكاء الاصطناعي"
 msgid "billing.usage.chats"
 msgstr "محادثات الذكاء الاصطناعي"
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.aiPro.description"
+msgstr "يعدّل الذكاء الاصطناعي سيرتك الذاتية نيابةً عنك — احتفظ بأي تغيير أو تراجع عنه. رقِّ خطتك إلى Pro لاستخدامه."
+
 #: src/features/billing/plan-picker.tsx
 msgid "AI features"
 msgstr "ميزات الذكاء الاصطناعي"
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+#: src/routes/builder/$resumeId/-components/dock.tsx
+msgid "billing.upgrade.aiPro.title"
+msgstr "الذكاء الاصطناعي ميزة في Pro"
 
 #: src/features/resume/ats/ats-ai-panel.tsx
 msgid "AI is checking your resume…"
@@ -3457,7 +3461,8 @@ msgstr "اللون الأساسي"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة والتميّز الذي يدعم الوظيفة المستهدفة."
 
-#: src/features/billing/use-resume-slot.tsx
+#: src/features/billing/pro-crown.tsx
+#: src/features/resume/builder/ai-assistant-fab.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
 #: src/routes/dashboard/resumes/-components/cards/create-card.tsx
 msgid "Pro feature"
@@ -5370,11 +5375,6 @@ msgstr "لقد استخدمت فترتك التجريبية لمدة 7 أيام 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "You've got mail!"
 msgstr "لقد وصلتك رسالة!"
-
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.aiLimit.title"
-msgstr "استخدمت كل محادثات الذكاء الاصطناعي المجانية"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: planLabel(plan)

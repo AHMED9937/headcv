@@ -21,7 +21,8 @@ import {
 	DropdownMenuTrigger,
 } from "@headcv/ui/components/dropdown-menu";
 import { useDialogStore } from "@/dialogs/store";
-import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { useSubscription } from "@/features/billing/use-subscription";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getResumeErrorMessage } from "@/libs/error-message";

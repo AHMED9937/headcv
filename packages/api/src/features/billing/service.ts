@@ -29,7 +29,7 @@ interface PlanLimits {
 
 // Free users cannot delete resumes, so "owned at once" is also "ever created" for them: one resume, for good.
 const PLAN_LIMITS: Record<PlanSlug, PlanLimits> = {
-	free: { resumes: 1, aiChats: 1 },
+	free: { resumes: 1, aiChats: 0 },
 	trial: { resumes: -1, aiChats: -1 },
 	trial_pass: { resumes: -1, aiChats: -1 },
 	monthly: { resumes: -1, aiChats: -1 },

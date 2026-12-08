@@ -7,9 +7,10 @@ import { I18nProvider } from "@lingui/react";
 import { DirectionProvider } from "@headcv/ui/components/direction";
 
 const openThreads = vi.hoisted(() => vi.fn());
+const plan = vi.hoisted(() => ({ aiLocked: false }));
 
 vi.mock("./ai-assistant", () => ({
-	useAiAssistant: () => ({ hasReviewableChanges: false, open: false, openThreads }),
+	useAiAssistant: () => ({ hasReviewableChanges: false, open: false, openThreads, aiLocked: plan.aiLocked }),
 }));
 
 import { AiAssistantFab } from "./ai-assistant-fab";
@@ -21,6 +22,7 @@ beforeAll(() => {
 
 beforeEach(() => {
 	openThreads.mockClear();
+	plan.aiLocked = false;
 	localStorage.clear();
 });
 
@@ -35,6 +37,13 @@ const renderFab = (direction: "ltr" | "rtl" = "ltr") =>
 
 // happy-dom has no layout engine, so these guard the class contract that keeps the FAB off the editor.
 describe("AiAssistantFab", () => {
+	it("tells a free user the AI is a Pro feature", () => {
+		plan.aiLocked = true;
+		renderFab();
+
+		expect(screen.getByRole("button", { name: "Open AI assistant, Pro feature" })).toBeInTheDocument();
+	});
+
 	it("is icon-only and lifts above bottom-pinned controls in single-pane layouts", () => {
 		renderFab();
 		const button = screen.getByRole("button", { name: "Open AI assistant" });

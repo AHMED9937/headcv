@@ -9,6 +9,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { normalizeResumeData } from "@headcv/resume/normalize";
 import { applyResumePatches } from "@headcv/resume/patch";
+import { useDialogStore } from "@/dialogs/store";
+import { useSubscription } from "@/features/billing/use-subscription";
 import { getStepForSection } from "@/features/builder/steps";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getAgentErrorMessage } from "@/libs/error-message";
@@ -28,6 +30,8 @@ type AiAssistantContextValue = {
 	view: AiAssistantView;
 	threadId: string | null;
 	hasReviewableChanges: boolean;
+	/** Known to be on the free plan: AI is Pro-only, so every way into the assistant opens the upgrade prompt. */
+	aiLocked: boolean;
 	action: LatestAgentAction | undefined;
 	snapshotData: ResumeData | undefined;
 	reviewData: ResumeData | undefined;
@@ -115,6 +119,11 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	const [view, setView] = useState<AiAssistantView>("threads");
 	const [threadId, setThreadId] = useState<string | null>(null);
 	const [draft, setDraft] = useState<string | undefined>();
+	const { sub, isPaid } = useSubscription();
+	const openDialog = useDialogStore((state) => state.openDialog);
+	// Locked only once the plan is known, so a slow plan lookup never blocks a paying user.
+	const aiLocked = !!sub && !isPaid;
+	const openAiUpgrade = useCallback(() => openDialog("billing.upgrade", { reason: "ai-pro" }), [openDialog]);
 
 	const actionQueryKey = orpc.agent.actions.latestByResume.queryKey({ input: { resumeId } });
 	const { data: actionData, isLoading } = useQuery(
@@ -217,13 +226,15 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	}, [action, confirm, queryClient, refreshAction, resumeId, revertMutation]);
 
 	const openThreads = useCallback(() => {
+		if (aiLocked) return openAiUpgrade();
 		setDraft(undefined);
 		setThreadId(null);
 		setView("threads");
 		setOpen(true);
-	}, []);
+	}, [aiLocked, openAiUpgrade]);
 	const openChat = useCallback(
 		(nextDraft?: string, preferredThreadId?: string) => {
+			if (aiLocked) return openAiUpgrade();
 			// A chat that is already open gets the request; otherwise the thread list picks the latest chat.
 			const openThreadId = open && view === "chat" ? threadId : null;
 			const nextThreadId = preferredThreadId ?? action?.threadId ?? openThreadId;
@@ -232,7 +243,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			setView(nextThreadId ? "chat" : "threads");
 			setOpen(true);
 		},
-		[action?.threadId, open, view, threadId],
+		[action?.threadId, aiLocked, open, openAiUpgrade, view, threadId],
 	);
 	const selectThread = useCallback((nextThreadId: string) => {
 		setThreadId(nextThreadId);
@@ -277,6 +288,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 	);
 	const continueWithAI = useCallback(
 		async (prompt: string) => {
+			if (aiLocked) return openAiUpgrade();
 			if (keepMutation.isPending || revertMutation.isPending) return;
 			if (action) {
 				const confirmed = await confirm(t`Keep this update and continue with AI?`, {
@@ -298,7 +310,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			}
 			openChat(prompt, action?.threadId);
 		},
-		[action, confirm, keepMutation, revertMutation.isPending, refreshAction, openChat],
+		[action, aiLocked, confirm, keepMutation, revertMutation.isPending, refreshAction, openAiUpgrade, openChat],
 	);
 	const regenerateSection = useCallback(
 		(sectionId: string) => {
@@ -354,6 +366,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			view,
 			threadId,
 			hasReviewableChanges,
+			aiLocked,
 			action,
 			snapshotData,
 			reviewData,
@@ -387,6 +400,7 @@ export function AiAssistantProvider({ children, resumeId }: { children: React.Re
 			view,
 			threadId,
 			hasReviewableChanges,
+			aiLocked,
 			action,
 			snapshotData,
 			reviewData,
