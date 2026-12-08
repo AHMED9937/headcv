@@ -2,13 +2,10 @@ import { t } from "@lingui/core/macro";
 import { CircleNotchIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
-import { toast } from "sonner";
 import { BrandIcon } from "@headcv/ui/components/brand-icon";
 import { Button } from "@headcv/ui/components/button";
-import { downloadWithAnchor, generateFilename } from "@headcv/utils/file";
 import { LoadingScreen } from "@/components/layout/loading-screen";
-import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
+import { useResumePdfDownload } from "@/features/resume/export/download-pdf";
 import { orpc } from "@/libs/orpc/client";
 import { PdfViewer } from "./pdf-viewer";
 
@@ -18,26 +15,10 @@ export function PublicResumeRoute() {
 	const { username, slug } = publicResumeRoute.useParams();
 
 	const { data: resume } = useQuery(orpc.resume.getBySlug.queryOptions({ input: { username, slug } }));
-	const [isPrinting, setIsPrinting] = useState(false);
-
-	const onDownloadPDF = useCallback(async () => {
-		if (!resume) return;
-
-		const filename = generateFilename(resume.name || resume.data.basics.name || resume.slug, "pdf");
-		const toastId = toast.loading(t`Please wait while your PDF is being generated...`);
-
-		setIsPrinting(true);
-
-		try {
-			const blob = await createResumePdfBlob(resume.data);
-			downloadWithAnchor(blob, filename);
-		} catch {
-			toast.error(t`There was a problem while generating the PDF, please try again.`);
-		} finally {
-			setIsPrinting(false);
-			toast.dismiss(toastId);
-		}
-	}, [resume]);
+	const { download, isDownloading: isPrinting } = useResumePdfDownload();
+	const onDownloadPDF = () => {
+		if (resume) void download({ name: resume.name || resume.data.basics.name || resume.slug, data: resume.data });
+	};
 
 	if (!resume) return <LoadingScreen />;
 

@@ -55,6 +55,20 @@ describe("BuilderHeader", () => {
 		expect(container.firstElementChild).toHaveClass("absolute", "overflow-x-clip");
 	});
 
+	it("offers one PDF Download button, with its label, in both builder modes", () => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<BuilderHeader compact progress={{ currentStep: "work-experience", onChange: vi.fn() }} />
+				<BuilderHeader workspace={{ activeTab: "content", onChange: vi.fn() }} />
+			</I18nProvider>,
+		);
+
+		const buttons = screen.getAllByRole("button", { name: "Download PDF" });
+		expect(buttons).toHaveLength(2);
+		for (const button of buttons) expect(button).toHaveTextContent("Download");
+		expect(screen.queryByRole("button", { name: /Word/ })).not.toBeInTheDocument();
+	});
+
 	it("gives the step picker its own row until one row fits, so the step name is never squeezed out", () => {
 		render(
 			<I18nProvider i18n={i18n}>

@@ -1579,22 +1579,17 @@ msgid "Done"
 msgstr "تم"
 
 #. Action button to download two-factor backup codes as a text file
+#. Button that saves the resume as a PDF file
 #: src/dialogs/auth/enable-two-factor.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Download"
 msgstr "تنزيل"
-
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Download a copy of your resume as a Word document. Use this file to further customize your resume in Microsoft Word or Google Docs."
-msgstr "قم بتنزيل نسخة من سيرتك الذاتية كمستند Word. استخدم هذا الملف لتخصيص سيرتك الذاتية بشكل أكبر في Microsoft Word أو محرر مستندات Google."
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
 msgid "Download a copy of your resume in PDF format. Use this file for printing or to easily share your resume with recruiters."
 msgstr "نزّل نسخة من سيرتك الذاتية بصيغة PDF. استخدم هذا الملف للطباعة أو لمشاركة سيرتك الذاتية بسهولة مع مسؤولي التوظيف."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-msgid "Download Microsoft Word"
-msgstr "تنزيل Microsoft Word"
-
+#: src/features/resume/export/download-pdf.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/$resumeId/-components/dock.tsx
 msgid "Download PDF"
@@ -2985,10 +2980,6 @@ msgstr "متوسط"
 msgid "Medium impact"
 msgstr "تأثير متوسط"
 
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "Microsoft Word"
-msgstr "مايكروسوفت وورد"
-
 #. js-lingui-explicit-id
 #: src/features/billing/plan-picker.tsx
 msgid "home.pricing.monthly"
@@ -3390,9 +3381,7 @@ msgstr "يرجى ملء كل الفراغات قبل إدراج العبارة."
 msgid "checkout.verifying.description"
 msgstr "يرجى الانتظار بينما نؤكد دفعتك مع مزوّد الدفع."
 
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "Please wait while your PDF is being generated..."
 msgstr "يُرجى الانتظار أثناء إنشاء ملف PDF الخاص بك..."
 
@@ -4633,14 +4622,7 @@ msgstr "السمة"
 msgid "Then, enter the 6 digit code that the app provides to continue."
 msgstr "بعد ذلك، أدخِل الرمز المكوَّن من 6 أرقام الذي يقدّمه التطبيق للمتابعة."
 
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
-msgid "There was a problem while generating the DOCX, please try again."
-msgstr "حدثت مشكلة أثناء إنشاء DOCX، يرجى المحاولة مرة أخرى."
-
-#: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/dock.tsx
-#: src/routes/builder/$resumeId/-sidebar/right/sections/export.tsx
+#: src/features/resume/export/download-pdf.tsx
 msgid "There was a problem while generating the PDF, please try again."
 msgstr "حدثت مشكلة أثناء إنشاء ملف PDF، يرجى المحاولة مرة أخرى."
 

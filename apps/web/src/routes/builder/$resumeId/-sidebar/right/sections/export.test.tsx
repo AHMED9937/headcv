@@ -1,13 +1,12 @@
 // @vitest-environment happy-dom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { defaultResumeData } from "@headcv/schema/resume/default";
 
 const downloadWithAnchor = vi.hoisted(() => vi.fn());
-const buildDocx = vi.hoisted(() => vi.fn().mockResolvedValue(new Blob(["x"], { type: "application/x-docx" })));
 const createResumePdfBlob = vi.hoisted(() => vi.fn().mockResolvedValue(new Blob(["x"], { type: "application/pdf" })));
 
 vi.mock("../shared/section-base", () => ({
@@ -17,7 +16,6 @@ vi.mock("@headcv/utils/file", () => ({
 	downloadWithAnchor,
 	generateFilename: (name: string, ext: string) => `${name}.${ext}`,
 }));
-vi.mock("@headcv/docx", () => ({ buildDocx }));
 vi.mock("@/features/resume/export/pdf-document", () => ({ createResumePdfBlob }));
 vi.mock("@/features/resume/builder/draft", () => ({
 	useResume: () => ({ id: "r1", name: "My Resume", data: defaultResumeData }),
@@ -31,7 +29,6 @@ beforeAll(() => {
 
 afterEach(() => {
 	downloadWithAnchor.mockReset();
-	buildDocx.mockClear();
 	createResumePdfBlob.mockClear();
 });
 
@@ -43,38 +40,19 @@ const renderExport = () =>
 	);
 
 describe("ExportSectionBuilder", () => {
-	it("offers only Microsoft Word and PDF downloads", () => {
+	it("offers a PDF download only", () => {
 		renderExport();
-		const formats = screen.getAllByRole("button").map((button) => button.querySelector("h6")?.textContent);
-		expect(formats).toEqual(["Microsoft Word", "PDF"]);
-		expect(screen.queryByText("JSON")).not.toBeInTheDocument();
+
+		expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Download PDF"]);
+		expect(screen.queryByText(/Word|DOCX|JSON/)).not.toBeInTheDocument();
 	});
 
-	it("calls buildDocx and downloads the resulting blob when Microsoft Word is clicked", async () => {
+	it("generates the PDF and saves it under the resume's name", async () => {
 		renderExport();
-		const button = screen.getByText("Microsoft Word").closest("button") as HTMLButtonElement;
+		fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 
-		fireEvent.click(button);
-		// Wait for the async callback chain to settle.
-		await Promise.resolve();
-		await Promise.resolve();
-
-		expect(buildDocx).toHaveBeenCalledTimes(1);
-		expect(downloadWithAnchor).toHaveBeenCalledTimes(1);
-		expect(downloadWithAnchor.mock.calls[0]?.[1]).toBe("My Resume.docx");
-	});
-
-	it("calls createResumePdfBlob and downloads when PDF is clicked", async () => {
-		renderExport();
-		const button = screen.getByText("PDF").closest("button") as HTMLButtonElement;
-
-		fireEvent.click(button);
-		await Promise.resolve();
-		await Promise.resolve();
-		await Promise.resolve();
-
-		expect(createResumePdfBlob).toHaveBeenCalledTimes(1);
-		expect(downloadWithAnchor).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(downloadWithAnchor).toHaveBeenCalledTimes(1));
+		expect(createResumePdfBlob).toHaveBeenCalledWith(defaultResumeData);
 		expect(downloadWithAnchor.mock.calls[0]?.[1]).toBe("My Resume.pdf");
 	});
 });
