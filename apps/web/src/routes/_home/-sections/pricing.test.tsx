@@ -79,13 +79,16 @@ describe("Landing pricing", () => {
 		expect(navigateMock).toHaveBeenLastCalledWith({ to: "/auth/login", search: { plan: "trial" } });
 	});
 
-	it("describes the Free and Pro plans without cover-letter benefits", () => {
+	it("puts numbers on the Free plan and the sourced interview finding on Pro", () => {
 		renderPricing();
 		expect(screen.getByText("Everything you need for a professional resume:")).toBeInTheDocument();
 		expect(screen.getByText("Includes all Free features, plus:")).toBeInTheDocument();
-		expect(screen.getByText("1 resume")).toBeInTheDocument();
-		expect(screen.getByText("Full design customization")).toBeInTheDocument();
-		expect(screen.queryByText(/cover letter/i)).not.toBeInTheDocument();
+		for (const line of ["1 resume", "1 import", "Unlimited PDF downloads", "All 15 templates"]) {
+			expect(screen.getByText(line)).toBeInTheDocument();
+		}
+		expect(screen.getByText("10.6×")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Read the study" })).toBeInTheDocument();
+		expect(screen.queryByText(/cover letter|Job Application Tracker/i)).not.toBeInTheDocument();
 	});
 
 	it("hides the trial tab from users who already used it", () => {

@@ -27,13 +27,25 @@ const renderPicker = (props: { hideTrial?: boolean } = {}) =>
 const tab = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("PlanPicker", () => {
-	it("describes benefits without cover letters and offers no separate trial banner", () => {
+	it("sells Pro by what it does, only with features that exist, and no separate trial banner", () => {
 		renderPicker();
 		expect(screen.getByText("Includes all Free features, plus:")).toBeInTheDocument();
-		expect(screen.getByText("Unlimited resumes")).toBeInTheDocument();
-		expect(screen.getByText("Unlimited imports")).toBeInTheDocument();
-		expect(screen.queryByText(/cover letter/i)).not.toBeInTheDocument();
+		expect(screen.getByText("Unlimited resumes — one for every job you apply to")).toBeInTheDocument();
+		expect(screen.getByText("AI edits your resume for you — keep or undo every change")).toBeInTheDocument();
+		// Advertised before but never built; "35 checks" was dropped on purpose.
+		expect(screen.queryByText(/Job Application Tracker|cover letter|checks/i)).not.toBeInTheDocument();
 		expect(screen.queryByText("Try all of Pro.")).not.toBeInTheDocument();
+	});
+
+	it("leads with the 10.6x interview finding, always with its source", () => {
+		renderPicker();
+		expect(screen.getByText("10.6×")).toBeInTheDocument();
+		expect(screen.getByText("more interviews when your resume's job title matches the job")).toBeInTheDocument();
+		expect(screen.getByText("Jobscan analysis of 2.5 million job applications, 2025.")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Read the study" })).toHaveAttribute(
+			"href",
+			"https://www.jobscan.co/blog/interview-rates-study",
+		);
 	});
 
 	it("sells the 7-day trial from its own tab as a one-time $3 with no auto-renewal", () => {

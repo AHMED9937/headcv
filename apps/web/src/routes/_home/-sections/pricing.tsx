@@ -5,9 +5,17 @@ import { Trans } from "@lingui/react/macro";
 import { CheckIcon } from "@phosphor-icons/react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { useState } from "react";
+import { templateSchema } from "@headcv/schema/templates";
 import { Button } from "@headcv/ui/components/button";
 import { cn } from "@headcv/utils/style";
-import { getProFeatures, PlanTabs, TrialNote, TrialPrice } from "@/features/billing/plan-picker";
+import {
+	getProFeatures,
+	InterviewStat,
+	InterviewStatSource,
+	PlanTabs,
+	TrialNote,
+	TrialPrice,
+} from "@/features/billing/plan-picker";
 import { useCheckout, useLocalizedPricing, useSubscription } from "@/features/billing/use-subscription";
 
 function Benefits({ items, premium = false }: { items: string[]; premium?: boolean }) {
@@ -39,12 +47,13 @@ export function Pricing() {
 	const { session } = useRouteContext({ strict: false });
 	const { trialEligible } = useSubscription({ enabled: !!session });
 	const plan = !trialEligible && choice === "trial" ? "yearly" : choice;
+	const templateCount = templateSchema.options.length;
 	const freeFeatures = [
 		t`1 resume`,
+		t`1 import`,
 		t`Unlimited PDF downloads`,
+		t`All ${templateCount} templates`,
 		t`No watermarks or branding`,
-		t`All resume templates`,
-		t`Full design customization`,
 	];
 	const proFeatures = getProFeatures();
 
@@ -64,8 +73,8 @@ export function Pricing() {
 					<Trans id="home.pricing.subtitle">More possibilities with Pro.</Trans>
 				</h2>
 				<p className="mx-auto mt-5 max-w-2xl text-center text-muted-foreground leading-relaxed">
-					<Trans id="home.pricing.disclosure">
-						The free builder is available now. Upgrade to Pro for unlimited imports and AI assistance.
+					<Trans id="home.pricing.valueLine">
+						Pro adds unlimited resumes, AI that edits for you, and the ATS Score.
 					</Trans>
 				</p>
 				<div className="mt-10 grid items-stretch gap-6 md:grid-cols-2">
@@ -154,11 +163,13 @@ export function Pricing() {
 							)}
 						</Button>
 						<div className="mt-9 flex-1">
-							<p className="text-muted-foreground text-sm">
+							<InterviewStat />
+							<p className="mt-6 text-muted-foreground text-sm">
 								<Trans>Includes all Free features, plus:</Trans>
 							</p>
 							<Benefits items={proFeatures} premium />
 						</div>
+						<InterviewStatSource className="mt-6" />
 					</div>
 				</div>
 			</div>
