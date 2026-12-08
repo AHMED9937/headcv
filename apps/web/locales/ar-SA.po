@@ -464,6 +464,10 @@ msgstr "إعداد وكيل الذكاء الاصطناعي غير متاح بع
 msgid "AI Assistant"
 msgstr "مساعد الذكاء الاصطناعي"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "AI changed this text."
+msgstr "غيّر الذكاء الاصطناعي هذا النص."
+
 #: src/features/resume/builder/ai-assistant.tsx
 msgid "AI changes kept."
 msgstr "تم الاحتفاظ بتغييرات الذكاء الاصطناعي."
@@ -1192,7 +1196,7 @@ msgstr "نسخ عنوان URL"
 #. Error description when AI provider cannot be reached during resume analysis
 #. Error shown when AI provider is unreachable during PDF/DOCX resume import
 #: src/dialogs/resume/import.tsx
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/resume-analysis.tsx
 msgid "Could not reach the AI provider. Please try again."
 msgstr "تعذر الوصول إلى موفر الذكاء الاصطناعي. يرجى المحاولة مرة أخرى."
@@ -1689,6 +1693,7 @@ msgid "Edit summary directly"
 msgstr "تعديل النبذة مباشرة"
 
 #: src/features/resume/builder/edit-actions.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "Edit with AI"
 msgstr "تعديل بالذكاء الاصطناعي"
 
@@ -2272,6 +2277,10 @@ msgstr "جوجل"
 msgid "Grade"
 msgstr "التقدير"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Grammar check"
+msgstr "تدقيق لغوي"
+
 #: src/routes/__root.tsx
 msgid "HeadCV"
 msgstr "HeadCV"
@@ -2512,6 +2521,10 @@ msgstr "جاري استيراد سيرتك الذاتية..."
 #: src/dialogs/resume/import.tsx
 msgid "Importing…"
 msgstr "جارٍ الاستيراد…"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Improve writing"
+msgstr "تحسين الكتابة"
 
 #: src/features/billing/plan-picker.tsx
 #: src/routes/_home/-sections/pricing.tsx
@@ -3675,6 +3688,10 @@ msgstr "استبدل نص القالب المتبقي"
 msgid "Replace Photo"
 msgstr "استبدال الصورة"
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Replace the [brackets] with your own details."
+msgstr "استبدل ما بين [الأقواس] بتفاصيلك الحقيقية."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/information.tsx
 msgid "Report a Bug"
 msgstr "الإبلاغ عن خطأ برمجي"
@@ -4068,6 +4085,10 @@ msgstr "المشاركة"
 msgid "Short bullet points are easier to scan than one long paragraph."
 msgstr "النقاط القصيرة أسهل في التصفح من فقرة واحدة طويلة."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Shorter"
+msgstr "اختصار"
+
 #: src/routes/builder/$resumeId/-components/inline-section-editor.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/sections/custom.tsx
 #: src/routes/builder/$resumeId/-sidebar/left/shared/section-menu.tsx
@@ -4272,7 +4293,6 @@ msgstr "حدث خطأ ما أثناء تحليل سيرتك الذاتية."
 msgid "Something went wrong while signing you in. Please try again."
 msgstr "حدث خطأ أثناء تسجيل دخولك. يرجى المحاولة مرة أخرى."
 
-#: src/features/resume/ats/ats-ai.ts
 #: src/libs/error-message.ts
 #: src/routes/builder/$resumeId/-sidebar/right/sections/sharing.tsx
 msgid "Something went wrong. Please try again."
@@ -4427,6 +4447,10 @@ msgstr "الأسطر القوية تتبع صيغة XYZ: حققتُ X، مقيس
 msgid "Suggest an alternative version of my {label} section. Preserve the facts and ask me before applying changes."
 msgstr "اقترح نسخة بديلة من قسم {label}. حافظ على الحقائق واسألني قبل تطبيق التغييرات."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Suggest content"
+msgstr "اقتراح محتوى"
+
 #: src/components/skill-suggestions.tsx
 msgid "Suggested skills for this role"
 msgstr "مهارات مقترحة لهذه الوظيفة"
@@ -4521,6 +4545,10 @@ msgstr "يحتاج الوكيل إلى رأيك."
 msgid "The AI checks have improved. Check again to see what they find."
 msgstr "تحسّنت فحوصات الذكاء الاصطناعي. افحص مجددًا لترى ما تجده."
 
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "The AI could not change this text."
+msgstr "تعذّر على الذكاء الاصطناعي تعديل هذا النص."
+
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "The AI couldn't apply the changes."
 msgstr "لم يتمكن الذكاء الاصطناعي من تطبيق التغييرات."
@@ -4531,7 +4559,7 @@ msgstr "الذكاء الاصطناعي يحدّث سيرتك الذاتية…"
 
 #. Error shown when every AI model is too busy to answer (resume import, ATS Score check)
 #: src/dialogs/resume/import.tsx
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "The AI is very busy right now. Please try again in a minute."
 msgstr "الذكاء الاصطناعي مشغول جدًا الآن. يُرجى المحاولة مرة أخرى بعد دقيقة."
 
@@ -4540,7 +4568,7 @@ msgstr "الذكاء الاصطناعي مشغول جدًا الآن. يُرجى
 msgid "The AI returned an invalid analysis format. Please try again."
 msgstr "قام الذكاء الاصطناعي بإرجاع تنسيق تحليل غير صالح. يرجى المحاولة مرة أخرى."
 
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "The AI returned an invalid answer. Please try again."
 msgstr "أعاد الذكاء الاصطناعي إجابة غير صالحة. حاول مجددًا."
 
@@ -4819,7 +4847,7 @@ msgstr "تبديل الشريط الجانبي الأيمن"
 msgid "Toggle threads"
 msgstr "تبديل الخيوط"
 
-#: src/features/resume/ats/ats-ai.ts
+#: src/libs/error-message.ts
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مجددًا."
 
@@ -4842,6 +4870,7 @@ msgid "billing.badge.trialDays"
 msgstr "تجريبي · متبقٍ {trialDaysLeft} يوم"
 
 #: src/features/resume/ats/ats-panel.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 #: src/routes/agent/-components/patch-tool-card.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
@@ -4945,6 +4974,10 @@ msgstr "الطباعة"
 #: src/components/input/rich-input.tsx
 msgid "Underline"
 msgstr "تسطير"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Undo"
+msgstr "تراجع"
 
 #. js-lingui-explicit-id
 #: src/routes/dashboard/settings/billing.tsx
@@ -5089,6 +5122,7 @@ msgstr "جاري تحديث سيرتك الذاتية..."
 
 #. js-lingui-explicit-id
 #: src/features/billing/plan-badge.tsx
+#: src/features/resume/builder/field-ai-actions.tsx
 msgid "billing.badge.upgrade"
 msgstr "ترقية"
 
@@ -5100,6 +5134,10 @@ msgstr "رقِّ خطتك لاستيراد بلا حدود"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.upgrade.title"
 msgstr "الترقية إلى Pro"
+
+#: src/features/resume/builder/field-ai-actions.tsx
+msgid "Upgrade to Pro to let AI edit your resume."
+msgstr "رقِّ حسابك إلى Pro ليعدّل الذكاء الاصطناعي سيرتك الذاتية."
 
 #: src/routes/builder/$resumeId/-sidebar/left/sections/picture.tsx
 msgid "Upload photo"

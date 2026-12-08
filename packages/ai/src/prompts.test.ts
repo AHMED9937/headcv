@@ -7,6 +7,7 @@ import {
 	imageParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	rewriteFieldSystemPrompt,
 	textParserUserPromptTemplate,
 } from "./prompts";
 
@@ -18,6 +19,7 @@ describe("prompts", () => {
 		expect(docxParserUserPrompt).toContain("Microsoft Word");
 		expect(pdfParserSystemPrompt).toContain("PDF");
 		expect(pdfParserUserPrompt).toContain("PDF");
+		expect(rewriteFieldSystemPrompt).toContain("resume");
 		expect(imageParserUserPrompt).toContain("image");
 		expect(textParserUserPromptTemplate).toContain("{{RESUME_TEXT}}");
 	});

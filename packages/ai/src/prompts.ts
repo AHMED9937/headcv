@@ -11,6 +11,7 @@ const docxParserUserPrompt = readPrompt("docx-parser-user.md");
 const imageParserUserPrompt = readPrompt("image-parser-user.md");
 const pdfParserSystemPrompt = readPrompt("pdf-parser-system.md");
 const pdfParserUserPrompt = readPrompt("pdf-parser-user.md");
+const rewriteFieldSystemPrompt = readPrompt("rewrite-field-system.md");
 const textParserUserPromptTemplate = readPrompt("text-parser-user.md");
 
 export {
@@ -21,5 +22,6 @@ export {
 	imageParserUserPrompt,
 	pdfParserSystemPrompt,
 	pdfParserUserPrompt,
+	rewriteFieldSystemPrompt,
 	textParserUserPromptTemplate,
 };

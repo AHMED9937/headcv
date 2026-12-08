@@ -18,6 +18,7 @@ import { ATS_SCORE_PAID_MESSAGE, entitlementService, RESUME_LIMIT_MESSAGE } from
 import { upgradeRequired } from "../billing/upgrade-required";
 import { resumeService } from "../resume/service";
 import { analyzeWithAi, needsAi, planAnalysis, summarizeForApi } from "./ats";
+import { EmptyRewriteError, rewriteField, rewriteFieldInputSchema } from "./rewrite-field";
 import {
 	aiService,
 	DOCX_MEDIA_TYPES,
@@ -61,6 +62,8 @@ async function getRunnableProvider(userId: string) {
 
 	return provider;
 }
+
+const AI_LIMIT_MESSAGE = "AI limit reached. Upgrade your plan for unlimited AI.";
 
 /** The HeadCV ATS Score is paid-only. The structured reason lets the web app open the right upgrade prompt. */
 async function assertAtsScoreAccess(userId: string) {
@@ -296,6 +299,42 @@ export const aiRouter = {
 						cause: flattenError(error),
 					});
 				}
+				throw error;
+			}
+		}),
+
+	rewriteField: aiProcedure
+		.route({
+			method: "POST",
+			path: "/ai/rewrite-field",
+			tags: ["AI"],
+			operationId: "rewriteResumeField",
+			summary: "Rewrite one resume text field with AI",
+			description:
+				"Improves, extends, corrects or shortens the HTML of one resume field, such as an entry's description, and returns the whole new field. Nothing is saved: the user decides whether to keep it. Uses one AI credit. Requires authentication and a paid plan.",
+			successDescription: "The rewritten field as HTML.",
+		})
+		.input(rewriteFieldInputSchema)
+		.use(aiRequestRateLimit)
+		.output(z.object({ text: z.string() }))
+		.errors({
+			BAD_GATEWAY: { message: "The AI provider returned an error or is unreachable.", status: 502 },
+			SERVICE_UNAVAILABLE: { message: AI_BUSY_MESSAGE, status: 503 },
+			BAD_REQUEST: { message: "The AI returned an invalid answer.", status: 400 },
+			UPGRADE_REQUIRED: { message: AI_LIMIT_MESSAGE, status: 403 },
+		})
+		.handler(async ({ context, input, errors }) => {
+			// The credit is taken before the AI is asked, so a user at the limit never costs an AI call.
+			if (!(await entitlementService.reserveAiChat(context.user.id))) throw errors.UPGRADE_REQUIRED();
+
+			try {
+				const provider = await getRunnableProvider(context.user.id);
+				const model = getModel({ ...provider, baseURL: provider.baseURL ?? "" });
+				return { text: await rewriteField(model, input, context.locale) };
+			} catch (error) {
+				if (isInvalidAiBaseUrlError(error)) throwAiProviderConfigError();
+				if (isAiProviderGatewayError(error)) throwAiProviderGatewayError(error);
+				if (error instanceof EmptyRewriteError) throw errors.BAD_REQUEST();
 				throw error;
 			}
 		}),

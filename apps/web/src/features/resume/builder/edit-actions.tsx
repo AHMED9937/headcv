@@ -1,3 +1,4 @@
+import type { ButtonProps } from "@headcv/ui/components/button";
 import { Trans } from "@lingui/react/macro";
 import { ArrowClockwiseIcon, PencilSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Button } from "@headcv/ui/components/button";
@@ -42,6 +43,16 @@ export function EditWithAiButton({
 	"aria-label"?: string;
 }) {
 	return (
+		<AiButton className={className} disabled={disabled} onClick={onClick} aria-label={ariaLabel}>
+			<SparkleIcon className="size-3.5" weight="fill" />
+			<Trans>Edit with AI</Trans>
+		</AiButton>
+	);
+}
+
+/** The look of every button that asks the AI, so AI reads the same wherever it is offered. */
+export function AiButton({ className, ...props }: ButtonProps) {
+	return (
 		<Button
 			size="sm"
 			variant="outline"
@@ -49,12 +60,7 @@ export function EditWithAiButton({
 				"gap-1.5 text-green-800 hover:text-green-900 dark:text-green-300 dark:hover:text-green-200",
 				className,
 			)}
-			disabled={disabled}
-			onClick={onClick}
-			aria-label={ariaLabel}
-		>
-			<SparkleIcon className="size-3.5" weight="fill" />
-			<Trans>Edit with AI</Trans>
-		</Button>
+			{...props}
+		/>
 	);
 }

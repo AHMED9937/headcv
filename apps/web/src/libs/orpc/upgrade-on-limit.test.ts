@@ -49,6 +49,15 @@ describe("openUpgradeOnLimit", () => {
 		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ats-score" } });
 	});
 
+	it("leaves the upgrade to a request that offers it in place, so an open entry editor is not replaced", () => {
+		openUpgradeOnLimit(
+			new ORPCError("UPGRADE_REQUIRED", { message: "AI is a Pro feature.", data: { reason: "ai-pro" } }),
+			["ai", "rewriteField"],
+		);
+
+		expect(useDialogStore.getState().activeDialog).toBeNull();
+	});
+
 	it("trusts the structured resume-limit reason whatever the message says", () => {
 		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "Pro only.", data: { reason: "resume-limit" } }));
 

@@ -57,6 +57,10 @@ const context = { locale: "en-US" as const, reqHeaders: new Headers() };
 
 const aiProcedures = [
 	["ai.chat", () => call(aiRouter.chat, { resumeId: "r1", messages: [] } as never, { context })],
+	[
+		"ai.rewriteField",
+		() => call(aiRouter.rewriteField, { action: "improve", text: "<p>x</p>", section: "experience" }, { context }),
+	],
 	["agent.threads.create", () => call(agentRouter.threads.create, {}, { context })],
 	[
 		"agent.messages.send",
