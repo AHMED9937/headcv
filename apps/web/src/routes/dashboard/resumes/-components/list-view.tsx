@@ -8,6 +8,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useMemo } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { useDialogStore } from "@/dialogs/store";
+import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
 import { ResumeDropdownMenu } from "./menus/dropdown-menu";
 
 type Resume = RouterOutput["resume"]["list"][number];
@@ -19,14 +20,15 @@ type Props = {
 export function ListView({ resumes }: Props) {
 	const navigate = useNavigate();
 	const { openDialog } = useDialogStore();
+	const { isFull, guard } = useResumeSlot();
 
-	const handleCreateResume = () => {
+	const handleCreateResume = guard(() => {
 		void navigate({ to: "/templates" });
-	};
+	});
 
-	const handleImportResume = () => {
+	const handleImportResume = guard(() => {
 		openDialog("resume.import", undefined);
-	};
+	});
 
 	return (
 		<div className="flex flex-col gap-y-1">
@@ -48,6 +50,7 @@ export function ListView({ resumes }: Props) {
 						title={<Trans>Create a new resume</Trans>}
 						description={<Trans>Start building your resume from scratch</Trans>}
 					/>
+					{isFull && <ProCrown />}
 				</Button>
 			</m.div>
 
@@ -69,6 +72,7 @@ export function ListView({ resumes }: Props) {
 						title={<Trans>Import an existing resume</Trans>}
 						description={<Trans>Continue where you left off</Trans>}
 					/>
+					{isFull && <ProCrown />}
 				</Button>
 			</m.div>
 

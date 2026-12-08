@@ -35,6 +35,7 @@ import {
 import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
 import { PlanBadge } from "@/features/billing/plan-badge";
+import { ProCrown, useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/features/builder/steps";
 import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
@@ -288,6 +289,7 @@ function BuilderHeaderDropdown() {
 	const confirm = useConfirm();
 	const navigate = useNavigate();
 	const { openDialog } = useDialogStore();
+	const { isFull, guard } = useResumeSlot();
 
 	const resume = useCurrentResume();
 	const patchResume = usePatchResume();
@@ -304,9 +306,9 @@ function BuilderHeaderDropdown() {
 		openDialog("resume.update", { id, name, slug, tags });
 	};
 
-	const handleDuplicate = () => {
+	const handleDuplicate = guard(() => {
 		openDialog("resume.duplicate", { id, name, slug, tags, shouldRedirect: true });
-	};
+	});
 
 	const handleToggleLock = async () => {
 		if (!isLocked) {
@@ -382,6 +384,7 @@ function BuilderHeaderDropdown() {
 				<DropdownMenuItem onClick={handleDuplicate}>
 					<CopySimpleIcon className="me-2" />
 					<Trans>Duplicate</Trans>
+					{isFull && <ProCrown className="ms-auto" />}
 				</DropdownMenuItem>
 
 				<DropdownMenuItem onClick={handleToggleLock}>

@@ -67,13 +67,6 @@ msgstr "{0, plural, zero {لا توجد مشكلات في {title}} one {اعرض
 msgid "billing.upgrade.aiLimit.description"
 msgstr "استخدمت {0} من {1} محادثات ذكاء اصطناعي. حافظ على زخمك — مع Pro تحصل على مساعدة ذكاء اصطناعي غير محدودة في كل مسودة."
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.resumesUsed
-#. placeholder {1}: sub.usage.resumesLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.description"
-msgstr "استخدمت {0} من {1} سير ذاتية مجانية. خصّص سيرة ذاتية لكل وظيفة تتقدم لها — Pro يزيل هذا الحد."
-
 #. placeholder {0}: keywords.found.length
 #. placeholder {1}: keywords.found.length + keywords.missing.length
 #: src/features/resume/ats/ats-ai-panel.tsx
@@ -149,6 +142,10 @@ msgstr "<0>شكرًا لاستخدامك HeadCV! هذا التطبيق ثمرة 
 msgid "1 month"
 msgstr "شهر واحد"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 resume"
+msgstr "سيرة ذاتية واحدة"
+
 #: src/dialogs/api-key/create.tsx
 msgid "1 year"
 msgstr "سنة واحدة"
@@ -156,10 +153,6 @@ msgstr "سنة واحدة"
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
 msgstr "3 أشهر"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "3 resumes"
-msgstr "3 سير ذاتية"
 
 #: src/dialogs/api-key/create.tsx
 msgid "6 months"
@@ -3464,7 +3457,9 @@ msgstr "اللون الأساسي"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة والتميّز الذي يدعم الوظيفة المستهدفة."
 
+#: src/features/billing/use-resume-slot.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
+#: src/routes/dashboard/resumes/-components/cards/create-card.tsx
 msgid "Pro feature"
 msgstr "ميزة Pro"
 
@@ -4441,6 +4436,11 @@ msgstr "يمكن استخدام الوسوم لتصنيف سيرتك الذات�
 msgid "Tailor a few lines to the target role, strongest skills, and evidence."
 msgstr "خصّص بضعة أسطر للوظيفة المستهدفة وأقوى مهاراتك والأدلة عليها."
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.description"
+msgstr "خصّص سيرة ذاتية لكل وظيفة تتقدّم إليها — مع Pro تحصل على سير ذاتية بلا حدود."
+
 #: src/components/section-tips.tsx
 msgid "Tailor the message to the employer and support your fit with one concrete example."
 msgstr "خصّص الرسالة لجهة التوظيف وادعم ملاءمتك بمثال ملموس واحد."
@@ -4522,6 +4522,11 @@ msgstr "أمر البحث غير موجود."
 #: src/routes/_home/-sections/pricing.tsx
 msgid "home.pricing.disclosure"
 msgstr "المنشئ المجاني متاح الآن. الخطط المدفوعة قريبة؛ الأسعار أدناه مخططة ولا يُقبض أي مبلغ حاليًا."
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.title"
+msgstr "تتضمن الخطة المجانية سيرة ذاتية واحدة"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -5361,11 +5366,6 @@ msgstr "أنت تبني مجانًا. قم بالترقية في أي وقت ل�
 #: src/features/billing/checkout-plan.ts
 msgid "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 msgstr "لقد استخدمت فترتك التجريبية لمدة 7 أيام من قبل. اختر الاشتراك الشهري أو السنوي للمتابعة."
-
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.title"
-msgstr "لقد أنشأت كل سيرك الذاتية المجانية"
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "You've got mail!"

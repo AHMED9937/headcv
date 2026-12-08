@@ -40,7 +40,7 @@ export function Pricing() {
 	const { trialEligible } = useSubscription({ enabled: !!session });
 	const plan = !trialEligible && choice === "trial" ? "yearly" : choice;
 	const freeFeatures = [
-		t`3 resumes`,
+		t`1 resume`,
 		t`Unlimited PDF downloads`,
 		t`No watermarks or branding`,
 		t`All resume templates`,

@@ -49,6 +49,21 @@ describe("openUpgradeOnLimit", () => {
 		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ats-score" } });
 	});
 
+	it("trusts the structured resume-limit reason whatever the message says", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "Pro only.", data: { reason: "resume-limit" } }));
+
+		expect(useDialogStore.getState().activeDialog).toEqual({
+			type: "billing.upgrade",
+			data: { reason: "resume-limit" },
+		});
+	});
+
+	it("falls back to the message when the reason is unknown", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "AI chat limit reached.", data: { reason: "x" } }));
+
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-limit" } });
+	});
+
 	it("ignores unrelated errors", () => {
 		openUpgradeOnLimit(new ORPCError("FORBIDDEN"));
 		openUpgradeOnLimit(new Error("UPGRADE_REQUIRED"));

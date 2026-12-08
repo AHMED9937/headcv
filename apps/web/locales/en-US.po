@@ -62,13 +62,6 @@ msgstr "{0, plural, one {Show # issue of {title}} other {Show # issues of {title
 msgid "billing.upgrade.aiLimit.description"
 msgstr "{0} of {1} AI chats used. Keep your momentum — Pro gives you unlimited AI help on every draft."
 
-#. js-lingui-explicit-id
-#. placeholder {0}: sub.usage.resumesUsed
-#. placeholder {1}: sub.usage.resumesLimit
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.description"
-msgstr "{0} of {1} free resumes used. Tailor a resume to every job you apply for — Pro removes the limit."
-
 #. placeholder {0}: keywords.found.length
 #. placeholder {1}: keywords.found.length + keywords.missing.length
 #: src/features/resume/ats/ats-ai-panel.tsx
@@ -144,6 +137,10 @@ msgstr "<0>Thank you for using HeadCV! This app is a labor of love, created most
 msgid "1 month"
 msgstr "1 month"
 
+#: src/routes/_home/-sections/pricing.tsx
+msgid "1 resume"
+msgstr "1 resume"
+
 #: src/dialogs/api-key/create.tsx
 msgid "1 year"
 msgstr "1 year"
@@ -151,10 +148,6 @@ msgstr "1 year"
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
 msgstr "3 months"
-
-#: src/routes/_home/-sections/pricing.tsx
-msgid "3 resumes"
-msgstr "3 resumes"
 
 #: src/dialogs/api-key/create.tsx
 msgid "6 months"
@@ -3459,7 +3452,9 @@ msgstr "Primary Color"
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
 
+#: src/features/billing/use-resume-slot.tsx
 #: src/routes/builder/$resumeId/-components/header.tsx
+#: src/routes/dashboard/resumes/-components/cards/create-card.tsx
 msgid "Pro feature"
 msgstr "Pro feature"
 
@@ -4436,6 +4431,11 @@ msgstr "Tags can be used to categorize your resume by keywords."
 msgid "Tailor a few lines to the target role, strongest skills, and evidence."
 msgstr "Tailor a few lines to the target role, strongest skills, and evidence."
 
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.description"
+msgstr "Tailor a resume to every job you apply for — Pro gives you unlimited resumes."
+
 #: src/components/section-tips.tsx
 msgid "Tailor the message to the employer and support your fit with one concrete example."
 msgstr "Tailor the message to the employer and support your fit with one concrete example."
@@ -4517,6 +4517,11 @@ msgstr "The command you're looking for doesn't exist."
 #: src/routes/_home/-sections/pricing.tsx
 msgid "home.pricing.disclosure"
 msgstr "The free builder is available now. Upgrade to Pro for unlimited imports and AI assistance."
+
+#. js-lingui-explicit-id
+#: src/dialogs/billing/upgrade.tsx
+msgid "billing.upgrade.oneResume.title"
+msgstr "The free plan includes 1 resume"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/templates-showcase.tsx
@@ -5356,11 +5361,6 @@ msgstr "You're building for free. Upgrade anytime for unlimited everything."
 #: src/features/billing/checkout-plan.ts
 msgid "You've already used your 7-day trial. Choose monthly or yearly to keep going."
 msgstr "You've already used your 7-day trial. Choose monthly or yearly to keep going."
-
-#. js-lingui-explicit-id
-#: src/dialogs/billing/upgrade.tsx
-msgid "billing.upgrade.resumeLimit.title"
-msgstr "You've created all your free resumes"
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "You've got mail!"
