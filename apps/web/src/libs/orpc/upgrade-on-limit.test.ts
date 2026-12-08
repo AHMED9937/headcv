@@ -10,10 +10,10 @@ describe("openUpgradeOnLimit", () => {
 		useDialogStore.setState({ open: false, activeDialog: null });
 	});
 
-	it("opens the upgrade dialog for AI chat limits", () => {
+	it("opens the AI upgrade prompt for older AI throwers without a reason", () => {
 		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "AI chat limit reached. Upgrade your plan." }));
 
-		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-limit" } });
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-pro" } });
 	});
 
 	it("opens the upgrade dialog for the free resume limit", () => {
@@ -50,9 +50,27 @@ describe("openUpgradeOnLimit", () => {
 	});
 
 	it("leaves the upgrade to a request that offers it in place, so an open entry editor is not replaced", () => {
-		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "AI limit reached." }), ["ai", "rewriteField"]);
+		openUpgradeOnLimit(
+			new ORPCError("UPGRADE_REQUIRED", { message: "AI is a Pro feature.", data: { reason: "ai-pro" } }),
+			["ai", "rewriteField"],
+		);
 
 		expect(useDialogStore.getState().activeDialog).toBeNull();
+	});
+
+	it("trusts the structured resume-limit reason whatever the message says", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "Pro only.", data: { reason: "resume-limit" } }));
+
+		expect(useDialogStore.getState().activeDialog).toEqual({
+			type: "billing.upgrade",
+			data: { reason: "resume-limit" },
+		});
+	});
+
+	it("falls back to the message when the reason is unknown", () => {
+		openUpgradeOnLimit(new ORPCError("UPGRADE_REQUIRED", { message: "AI chat limit reached.", data: { reason: "x" } }));
+
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-pro" } });
 	});
 
 	it("ignores unrelated errors", () => {

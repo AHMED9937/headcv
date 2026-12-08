@@ -14,6 +14,7 @@ vi.mock("@headcv/db/client", () => ({ db: {} }));
 
 const mocks = vi.hoisted(() => ({
 	limited: false,
+	paid: true,
 	reserve: vi.fn(),
 	provider: vi.fn(),
 	rewrite: vi.fn(),
@@ -27,8 +28,9 @@ vi.mock("../../middleware/rate-limit", () => ({
 	},
 }));
 vi.mock("../billing/service", () => ({
-	entitlementService: { reserveAiChat: mocks.reserve },
+	entitlementService: { hasPaidAccess: async () => mocks.paid, reserveAiChat: mocks.reserve },
 	ATS_SCORE_PAID_MESSAGE: "The HeadCV ATS Score is a Pro feature.",
+	IMPORT_LIMIT_MESSAGE: "import limit",
 	RESUME_LIMIT_MESSAGE: "limit",
 }));
 vi.mock("../resume/service", () => ({ resumeService: {} }));
@@ -54,6 +56,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	session.user = { id: "user-1", email: "owner@example.com", name: "Owner" };
 	mocks.limited = false;
+	mocks.paid = true;
 	mocks.reserve.mockResolvedValue(true);
 	mocks.provider.mockResolvedValue({
 		provider: "openai",
@@ -78,6 +81,17 @@ describe("rewriteField", () => {
 	it("turns away signed-out visitors before anything is spent", async () => {
 		session.user = null;
 		await expect(rewrite()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+		expect(mocks.reserve).not.toHaveBeenCalled();
+		expect(mocks.rewrite).not.toHaveBeenCalled();
+	});
+
+	it("refuses the free plan with the ai-pro reason, before a credit is taken or the AI is asked", async () => {
+		mocks.paid = false;
+		await expect(rewrite()).rejects.toMatchObject({
+			code: "UPGRADE_REQUIRED",
+			status: 403,
+			data: { reason: "ai-pro" },
+		});
 		expect(mocks.reserve).not.toHaveBeenCalled();
 		expect(mocks.rewrite).not.toHaveBeenCalled();
 	});

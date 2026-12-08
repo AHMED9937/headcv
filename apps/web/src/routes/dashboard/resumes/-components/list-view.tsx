@@ -8,6 +8,9 @@ import { AnimatePresence, m } from "motion/react";
 import { useMemo } from "react";
 import { Button } from "@headcv/ui/components/button";
 import { useDialogStore } from "@/dialogs/store";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
+import { useSubscription } from "@/features/billing/use-subscription";
 import { ResumeDropdownMenu } from "./menus/dropdown-menu";
 
 type Resume = RouterOutput["resume"]["list"][number];
@@ -19,11 +22,15 @@ type Props = {
 export function ListView({ resumes }: Props) {
 	const navigate = useNavigate();
 	const { openDialog } = useDialogStore();
+	const { isFull, guard } = useResumeSlot();
+	const { sub } = useSubscription();
+	const noImportsLeft = sub?.usage.importsLeft === 0;
 
-	const handleCreateResume = () => {
+	const handleCreateResume = guard(() => {
 		void navigate({ to: "/templates" });
-	};
+	});
 
+	// The dialog itself shows a used-up import and offers the upgrade, so it always opens.
 	const handleImportResume = () => {
 		openDialog("resume.import", undefined);
 	};
@@ -48,6 +55,7 @@ export function ListView({ resumes }: Props) {
 						title={<Trans>Create a new resume</Trans>}
 						description={<Trans>Start building your resume from scratch</Trans>}
 					/>
+					{isFull && <ProCrown />}
 				</Button>
 			</m.div>
 
@@ -69,6 +77,7 @@ export function ListView({ resumes }: Props) {
 						title={<Trans>Import an existing resume</Trans>}
 						description={<Trans>Continue where you left off</Trans>}
 					/>
+					{noImportsLeft && <ProCrown />}
 				</Button>
 			</m.div>
 

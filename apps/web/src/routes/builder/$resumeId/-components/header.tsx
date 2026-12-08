@@ -35,10 +35,13 @@ import {
 import { cn } from "@headcv/utils/style";
 import { useDialogStore } from "@/dialogs/store";
 import { PlanBadge } from "@/features/billing/plan-badge";
+import { ProCrown } from "@/features/billing/pro-crown";
+import { useResumeSlot } from "@/features/billing/use-resume-slot";
 import { BUILDER_STEPS, getStepLabel, isStepComplete, isStepSkipped } from "@/features/builder/steps";
 import { useAts } from "@/features/resume/ats/ats-context";
 import { useAiAssistant } from "@/features/resume/builder/ai-assistant";
 import { useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
+import { DownloadPdfButton } from "@/features/resume/export/download-pdf";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
@@ -68,7 +71,7 @@ const INACTIVE_TAB_TEXT = "text-foreground/70";
 
 export function BuilderHeader({ compact = false, workspace, progress }: BuilderHeaderProps) {
 	const resume = useCurrentResume();
-	const { openThreads, hasReviewableChanges } = useAiAssistant();
+	const { openThreads, hasReviewableChanges, aiLocked } = useAiAssistant();
 	const name = resume.name;
 	const isLocked = resume.isLocked;
 	const toggleSidebar = useBuilderSidebar((state) => state.toggleSidebar);
@@ -240,8 +243,10 @@ export function BuilderHeader({ compact = false, workspace, progress }: BuilderH
 				>
 					<MagicWandIcon className="size-4" />
 					<Trans>AI</Trans>
+					{aiLocked && <ProCrown />}
 					{hasReviewableChanges ? <span className="ml-1.5 flex size-2 rounded-full bg-white" /> : null}
 				</Button>
+				<DownloadPdfButton resume={resume} className="md:h-9" />
 				<BuilderHeaderDropdown />
 				{!compact ? (
 					<Button size="icon" variant="ghost" onClick={() => toggleSidebar("right")}>
@@ -288,6 +293,7 @@ function BuilderHeaderDropdown() {
 	const confirm = useConfirm();
 	const navigate = useNavigate();
 	const { openDialog } = useDialogStore();
+	const { isFull, guard } = useResumeSlot();
 
 	const resume = useCurrentResume();
 	const patchResume = usePatchResume();
@@ -304,9 +310,9 @@ function BuilderHeaderDropdown() {
 		openDialog("resume.update", { id, name, slug, tags });
 	};
 
-	const handleDuplicate = () => {
+	const handleDuplicate = guard(() => {
 		openDialog("resume.duplicate", { id, name, slug, tags, shouldRedirect: true });
-	};
+	});
 
 	const handleToggleLock = async () => {
 		if (!isLocked) {
@@ -382,6 +388,7 @@ function BuilderHeaderDropdown() {
 				<DropdownMenuItem onClick={handleDuplicate}>
 					<CopySimpleIcon className="me-2" />
 					<Trans>Duplicate</Trans>
+					{isFull && <ProCrown className="ms-auto" />}
 				</DropdownMenuItem>
 
 				<DropdownMenuItem onClick={handleToggleLock}>

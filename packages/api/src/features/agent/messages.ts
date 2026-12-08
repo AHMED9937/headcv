@@ -3,12 +3,13 @@ import { ORPCError } from "@orpc/client";
 import z from "zod";
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
+import { aiProcedure } from "../billing/ai-procedure";
 import { entitlementService } from "../billing/service";
 import { isAgentEnvironmentUnavailable, isUiMessage, throwUnavailable } from "./routing";
 import { agentService } from "./service";
 
 export const messagesRouter = {
-	send: protectedProcedure
+	send: aiProcedure
 		.route({
 			method: "POST",
 			path: "/agent/messages/send",

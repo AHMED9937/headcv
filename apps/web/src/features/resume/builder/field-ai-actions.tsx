@@ -116,7 +116,7 @@ function EntryFieldAiActions({ editor, form }: { editor: Editor; form: InlineRes
 
 	// The upgrade dialog takes the entry editor's place, so unsaved changes are asked about first, as on any leave.
 	const upgrade = async () => {
-		if (await leaveOpenEditor()) useDialogStore.getState().openDialog("billing.upgrade", { reason: "ai-limit" });
+		if (await leaveOpenEditor()) useDialogStore.getState().openDialog("billing.upgrade", { reason: "ai-pro" });
 	};
 
 	return (

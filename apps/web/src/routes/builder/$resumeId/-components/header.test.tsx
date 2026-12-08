@@ -15,6 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/dialogs/store", () => ({ useDialogStore: () => ({ openDialog: vi.fn() }) }));
 vi.mock("@/features/billing/plan-badge", () => ({ PlanBadge: () => null }));
+vi.mock("@/features/billing/use-subscription", () => ({ useSubscription: () => ({ sub: undefined }) }));
 vi.mock("@/features/builder/steps", () => ({
 	BUILDER_STEPS: [{ id: "work-experience", required: true }],
 	getStepLabel: () => "Work Experience",
@@ -52,6 +53,20 @@ describe("BuilderHeader", () => {
 		expect(screen.getByRole("heading", { name: "A long resume name" })).toBeInTheDocument();
 		// The header is absolute inside an unpositioned shell, so the shell's overflow-hidden never clips it.
 		expect(container.firstElementChild).toHaveClass("absolute", "overflow-x-clip");
+	});
+
+	it("offers one PDF Download button, with its label, in both builder modes", () => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<BuilderHeader compact progress={{ currentStep: "work-experience", onChange: vi.fn() }} />
+				<BuilderHeader workspace={{ activeTab: "content", onChange: vi.fn() }} />
+			</I18nProvider>,
+		);
+
+		const buttons = screen.getAllByRole("button", { name: "Download PDF" });
+		expect(buttons).toHaveLength(2);
+		for (const button of buttons) expect(button).toHaveTextContent("Download");
+		expect(screen.queryByRole("button", { name: /Word/ })).not.toBeInTheDocument();
 	});
 
 	it("gives the step picker its own row until one row fits, so the step name is never squeezed out", () => {

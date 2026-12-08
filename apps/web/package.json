@@ -35,7 +35,6 @@
 		"@headcv/api": "workspace:*",
 		"@headcv/auth": "workspace:*",
 		"@headcv/content": "workspace:*",
-		"@headcv/docx": "workspace:*",
 		"@headcv/fonts": "workspace:*",
 		"@headcv/pdf": "workspace:*",
 		"@headcv/resume": "workspace:*",

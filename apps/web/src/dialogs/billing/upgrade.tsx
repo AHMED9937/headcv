@@ -7,17 +7,19 @@ import { useSubscription } from "@/features/billing/use-subscription";
 import { useDialogStore } from "../store";
 
 export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
-	const { sub, trialEligible } = useSubscription();
+	const { trialEligible } = useSubscription();
 	const closeDialog = useDialogStore((state) => state.closeDialog);
 
 	return (
 		<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
 			<DialogHeader>
 				<DialogTitle className="font-display text-2xl">
-					{data.reason === "ai-limit" ? (
-						<Trans id="billing.upgrade.aiLimit.title">You've used all your free AI chats</Trans>
+					{data.reason === "ai-pro" ? (
+						<Trans id="billing.upgrade.aiPro.title">AI is a Pro feature</Trans>
 					) : data.reason === "resume-limit" ? (
-						<Trans id="billing.upgrade.resumeLimit.title">You've created all your free resumes</Trans>
+						<Trans id="billing.upgrade.oneResume.title">The free plan includes 1 resume</Trans>
+					) : data.reason === "import-limit" ? (
+						<Trans id="billing.upgrade.importLimit.title">You have used your free import</Trans>
 					) : data.reason === "delete-pro" ? (
 						<Trans id="billing.upgrade.deletePro.title">Deleting resumes is a Pro feature</Trans>
 					) : data.reason === "ats-score" ? (
@@ -27,29 +29,31 @@ export function UpgradeDialog({ data }: DialogProps<"billing.upgrade">) {
 					)}
 				</DialogTitle>
 				<DialogDescription>
-					{data.reason === "ai-limit" && sub ? (
-						<Trans id="billing.upgrade.aiLimit.description">
-							{sub.usage.aiChatsUsed} of {sub.usage.aiChatsLimit} AI chats used. Keep your momentum — Pro gives you
-							unlimited AI help on every draft.
+					{data.reason === "ai-pro" ? (
+						<Trans id="billing.upgrade.aiPro.description">
+							AI edits your resume for you — keep or undo every change. Upgrade to Pro to use it.
 						</Trans>
-					) : data.reason === "resume-limit" && sub ? (
-						<Trans id="billing.upgrade.resumeLimit.description">
-							{sub.usage.resumesUsed} of {sub.usage.resumesLimit} free resumes used. Tailor a resume to every job you
-							apply for — Pro removes the limit.
+					) : data.reason === "resume-limit" ? (
+						<Trans id="billing.upgrade.oneResume.description">
+							Tailor a resume to every job you apply for — Pro gives you unlimited resumes.
+						</Trans>
+					) : data.reason === "import-limit" ? (
+						<Trans id="billing.upgrade.importLimit.description">
+							Pro gives you unlimited imports: PDF, Word, a photo or pasted text.
 						</Trans>
 					) : data.reason === "delete-pro" ? (
-						<Trans id="billing.upgrade.deletePro.description">
+						<Trans id="billing.upgrade.deletePro.body">
 							Free resumes are yours to keep, but removing them is a Pro feature. Upgrade to delete resumes you no
-							longer need — plus unlimited resumes, cover letters, imports and AI assistance.
+							longer need — plus unlimited resumes, imports and AI that edits for you.
 						</Trans>
 					) : data.reason === "ats-score" ? (
-						<Trans id="billing.upgrade.atsScore.description">
-							See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes,
-							cover letters and imports.
+						<Trans id="billing.upgrade.atsScore.body">
+							See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes
+							and imports.
 						</Trans>
 					) : (
-						<Trans id="billing.upgrade.badge.description">
-							Unlimited resumes, cover letters, imports and AI assistance — tailored to every application.
+						<Trans id="billing.upgrade.badge.body">
+							Unlimited resumes and imports, and AI that edits your resume for you — tailored to every application.
 						</Trans>
 					)}
 				</DialogDescription>

@@ -17,6 +17,10 @@ vi.mock("@/dialogs/store", () => ({
 	useDialogStore: () => ({ openDialog: vi.fn() }),
 }));
 
+vi.mock("@/features/billing/use-subscription", () => ({
+	useSubscription: () => ({ sub: undefined }),
+}));
+
 vi.mock("./menus/dropdown-menu", () => ({
 	ResumeDropdownMenu: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

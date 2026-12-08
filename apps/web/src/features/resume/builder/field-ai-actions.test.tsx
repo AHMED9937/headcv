@@ -196,7 +196,7 @@ describe("AI buttons under a resume field", () => {
 		// Leaving the entry for the upgrade asks about its unsaved changes first.
 		await userEvent.click(await button("Upgrade"));
 		expect(guard).toHaveBeenCalled();
-		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-limit" } });
+		expect(useDialogStore.getState().activeDialog).toEqual({ type: "billing.upgrade", data: { reason: "ai-pro" } });
 	});
 
 	it("shows in an entry of the content editor when AI is set up", () => {
