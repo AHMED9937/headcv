@@ -82,12 +82,14 @@ if (!legacyTrialId) {
 	console.log("\nDODO_PRODUCT_TRIAL_ID (the old weekly product) not set — skipping its subscriptions.");
 } else {
 	const legacy = [];
-	for (const status of ["active", "on_hold"]) {
+	// Every state that can still charge: past_due is retried, on_hold and paused can resume.
+	for (const status of ["active", "on_hold", "past_due", "paused"]) {
 		for await (const sub of client.subscriptions.list({ product_id: legacyTrialId, status })) legacy.push(sub);
 	}
 
 	console.log(`\nRetired weekly trial ${legacyTrialId}: ${legacy.length} live subscription(s)`);
 	let scheduled = 0;
+	const failed = [];
 	for (const sub of legacy) {
 		const line = `${sub.subscription_id} ${maskEmail(sub.customer.email)} ${sub.status} next ${sub.next_billing_date}`;
 		if (sub.cancel_at_next_billing_date) {
@@ -95,11 +97,34 @@ if (!legacyTrialId) {
 		} else if (!stopLegacy) {
 			console.log(`- ${line} (run with --stop-legacy)`);
 		} else {
-			await client.subscriptions.update(sub.subscription_id, { cancel_at_next_billing_date: true });
-			scheduled += 1;
-			console.log(`✓ ${line} → ends at next billing date`);
+			try {
+				const updated = await client.subscriptions.update(sub.subscription_id, { cancel_at_next_billing_date: true });
+				if (!updated.cancel_at_next_billing_date) throw new Error("Dodo did not schedule the cancellation");
+				scheduled += 1;
+				console.log(`✓ ${line} → ends at next billing date`);
+			} catch (error) {
+				failed.push(sub.subscription_id);
+				console.log(`✗ ${line} → NOT stopped: ${error.message}`);
+			}
 		}
 	}
-	if (stopLegacy)
-		console.log(`\nScheduled ${scheduled} to end. Archive the old weekly product in the dashboard after.`);
+	if (stopLegacy) console.log(`\nScheduled ${scheduled} to end, ${failed.length} failed.`);
+	if (failed.length > 0) {
+		console.log(`STILL CHARGING — cancel these in the Dodo dashboard: ${failed.join(", ")}`);
+		process.exitCode = 1;
+	}
 }
+
+// --- Trials sold on the plan prices (PR #35), report only -------------------------------------------
+// Removing the trial from a price never touches these: they were sold as "then the plan bills", and still will.
+console.log("\nMonthly/Yearly trials already sold, which will charge the full plan when they end:");
+let converting = 0;
+for (const [plan, id] of plans) {
+	for await (const sub of client.subscriptions.list({ product_id: id, status: "active" })) {
+		const trialEnd = Date.parse(sub.created_at) + (sub.trial_period_days ?? 0) * 86_400_000;
+		if (!sub.trial_period_days || trialEnd <= Date.now() || sub.cancel_at_next_billing_date) continue;
+		converting += 1;
+		console.log(`! ${plan} ${sub.subscription_id} ${maskEmail(sub.customer.email)} charges ${sub.next_billing_date}`);
+	}
+}
+if (converting === 0) console.log("= none");

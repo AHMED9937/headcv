@@ -57,6 +57,7 @@ beforeEach(() => {
 		status: "active",
 		metadata: null,
 		providerCustomerId: "cus_1",
+		trialUsedAt: null,
 		currentPeriodStart: null,
 		currentPeriodEnd: null,
 		cancelAtPeriodEnd: false,
@@ -266,6 +267,40 @@ describe("processDodoWebhook", () => {
 			await run("payment.succeeded", { ...passPayment, product_cart: [{ product_id: "pdt_other", quantity: 1 }] });
 
 			expect(billing.startTrialPass).not.toHaveBeenCalled();
+		});
+
+		describe("is once per user, even when two checkouts were opened before paying", () => {
+			const holder = (paymentId: string, daysLeft: number) => ({
+				...state.stored,
+				plan: "trial_pass",
+				status: "active",
+				providerSubscriptionId: "",
+				trialUsedAt: new Date("2026-11-21T10:00:00Z"),
+				currentPeriodEnd: new Date(Date.now() + daysLeft * 24 * 60 * 60 * 1000),
+				metadata: { payment_id: paymentId },
+			});
+
+			it.each([
+				["while the pass is running", 3],
+				["after the pass ended", -1],
+			])("does not restart the trial for a second payment %s, and flags it for a refund", async (_, daysLeft) => {
+				state.stored = holder("pay_first", daysLeft);
+				const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+				await run("payment.succeeded", { ...passPayment, payment_id: "pay_second" });
+
+				expect(billing.startTrialPass).not.toHaveBeenCalled();
+				expect(log).toHaveBeenCalledWith(expect.stringContaining("pay_second"));
+				log.mockRestore();
+			});
+
+			it("still accepts the same payment again, e.g. after the success page already started the pass", async () => {
+				state.stored = holder("pay_1", 7);
+
+				await run("payment.succeeded", passPayment);
+
+				expect(billing.startTrialPass).toHaveBeenCalledTimes(1);
+			});
 		});
 
 		it("flags a pass paid by someone already on a plan instead of changing their plan", async () => {

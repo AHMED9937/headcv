@@ -21,7 +21,7 @@ import { db } from "@headcv/db/client";
 import { user, userSubscription } from "@headcv/db/schema";
 import { getPlanForProductId } from "./dodo-provider";
 import { getPaymentProvider } from "./provider.js";
-import { billingService, entitlementService, getEffectiveAccess } from "./service";
+import { billingService, entitlementService, getEffectiveAccess, isRepeatTrialPayment } from "./service";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -187,6 +187,11 @@ async function handleTrialPassPaid(data: DodoSubscriptionData) {
 		console.error(
 			`[billing-webhook] TRIAL PASS PAID BY SUBSCRIBER user=${userId} payment=${data.payment_id}: refund it`,
 		);
+		return;
+	}
+
+	if (isRepeatTrialPayment(existing, data.payment_id)) {
+		console.error(`[billing-webhook] TRIAL PASS PAID TWICE user=${userId} payment=${data.payment_id}: refund it`);
 		return;
 	}
 
