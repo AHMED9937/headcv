@@ -52,27 +52,27 @@ Each doc got four yes/no questions:
 | 1 | `README.md` | everyone | C | O | Mostly right. It called the web app "TanStack Start", and its developer link pointed at a user page. Its "Contributing" section invites forks and outside pull requests. | **Done in Sprint 1:** developer link and stack line fixed. Rewrite "Contributing" after the public/private decision. |
 | 2 | `AGENTS.md` | AI tools | C | O | Good rules and traps. Wrong: the heading "Cursor Cloud specific instructions"; "TanStack Start"; `ssr: false` and `ssr: "data-only"` route options that the code does not have; AI and MCP "reintegrated on a dedicated branch" (they are on `main`); Linux-only `sudo dockerd`; `dotenvx run -f .env.local`. | Fix the facts in Sprint 2. Cut it down to rules plus links in Sprint 15. |
 | 3 | `CLAUDE.md` | AI tools | A | – | Points to `AGENTS.md`. | Keep. |
-| 4 | `LOCAL-SETUP.md` | developers | F | R O | Copies `.env.example` to `.env.local` and needs `dotenvx`, but the server reads `.env`. Lists `LLM_*` variables that do not exist; the code uses `AI_*`. Names old baseline branches. | **Needs your OK:** replace it with a two-line pointer to `engineering/foundation/setup.md`. |
-| 5 | `docs/contributing/development.mdx` | developers, but on the public site | F | R O | Mailpit at `localhost:8025`, but `compose.dev.yml` has no Mailpit. pnpm `11.1.2`, but the pinned version is `11.3.0`. "TanStack Start". | **Needs your OK:** remove it from the public site and from `docs/docs.json`. |
-| 6 | `docs/contributing/architecture.mdx` | developers, but on the public site | F | O | Says `packages/ai` and `packages/mcp` "do not exist", but both are live. Says "one deployed Node.js process". Says "TanStack Start". Names a renamed lint file (`no-cross-workspace-src-imports.grit` is now `workspace-boundaries.grit`). | Replace with the Sprint 2 architecture page, then remove it from the public site. |
+| 4 | `LOCAL-SETUP.md` | developers | F | R O | Copies `.env.example` to `.env.local` and needs `dotenvx`, but the server reads `.env`. Lists `LLM_*` variables that do not exist; the code uses `AI_*`. Names old baseline branches. | **Done (D1):** now a short pointer to `engineering/foundation/setup.md`. |
+| 5 | `docs/contributing/development.mdx` | developers, but on the public site | F | R O | Mailpit at `localhost:8025`, but `compose.dev.yml` has no Mailpit. pnpm `11.1.2`, but the pinned version is `11.3.0`. "TanStack Start". | **Done (D2):** removed from the site; the old URL redirects to the Docker guide. |
+| 6 | `docs/contributing/architecture.mdx` | developers, but on the public site | F | O | Says `packages/ai` and `packages/mcp` "do not exist", but both are live. Says "one deployed Node.js process". Says "TanStack Start". Names a renamed lint file (`no-cross-workspace-src-imports.grit` is now `workspace-boundaries.grit`). | **Done (D2):** removed from the site and replaced by `engineering/foundation/architecture.md`. |
 | 7 | `docs/contributing/translations.mdx` | outside translators | C | ? | Describes Crowdin. The Crowdin sync still runs on every merge, but only `en-US` and `ar-SA` are maintained in the code. | Review in the frontend track (Sprint 7). |
 | 8 | `docs/adr/0001-workspace-boundaries.md` | developers | C | – | The decision still holds. One lint file name is out of date. | Move to `engineering/decisions/` and add a note about the new file name (Sprint 2). |
 | 9 | `DESIGN.md` | design, frontend | F | O | Its tokens say monochrome, `#343434` on white. The real theme is navy `#1e3a5f` on beige `#f5efe6` (`packages/ui/src/styles/globals.css`). | Rewrite it from `globals.css`, or delete it, in the frontend track (Sprint 7). |
-| 10 | `BASELINE-FAILURES.md` | nobody now | F | O | The test baseline from the September 2026 "no AI" fork step. | **Needs your OK:** delete. Git keeps it. |
-| 11 | `implementation-plan.md` | founder | H | O | The v1 plan, with "No AI" as its boundary. AI is live now. | **Needs your OK:** move to `Doc/pack/history/`. |
+| 10 | `BASELINE-FAILURES.md` | nobody now | F | O | The test baseline from the September 2026 "no AI" fork step. | **Done (D3):** deleted. Git keeps it. |
+| 11 | `implementation-plan.md` | founder | H | O | The v1 plan, with "No AI" as its boundary. AI is live now. | **Done (D4):** moved to `Doc/pack/history/`. |
 | 12 | `prompts-playbook.md` | founder | C | R | A different copy exists at `Doc/pack/prompts-playbook.md` (573 lines vs 546). | **Needs your answer:** which copy do we keep? |
 | 13 | `SECURITY.md` | people reporting a security issue | C | O | Its "supported versions" table (5.0.x and 4.x) belongs to the original project. | Rewrite in the security track (Sprint 14). |
 | 14 | `THIRD-PARTY-NOTICES.md` | legal | A | – | License notices for code from the original project. | Keep. |
-| 15 | `Doc/pack/*` (13 files) | founder | H | O | The product planning pack: requirements, user stories, flows, brand (draft), early ERD (draft), slice backlog, the fork decision (DEC-001), research, slices 00–03. | **Needs your OK:** keep as history and add a `Doc/pack/README.md` that says so. Later sprints use DEC-001 (Sprint 2), the ERD (Sprint 3) and the brand doc (Sprint 6) as sources, after checking them against the code. |
-| 16 | `docs/slices/01–03` (3 files) | founder | H | O | Specs for the billing work, which has shipped. | **Needs your OK:** move to `Doc/pack/history/slices/`. |
-| 17 | `docs/superpowers/*` (11 files) | nobody now | F | O T | Plans, specs and work logs from May 2026, from the original project, before the fork. They use old file names. | **Needs your OK:** delete. Sprint 2 keeps their lasting decisions as decision records. |
+| 15 | `Doc/pack/*` (13 files) | founder | H | O | The product planning pack: requirements, user stories, flows, brand (draft), early ERD (draft), slice backlog, the fork decision (DEC-001), research, slices 00–03. | **Done (D4):** kept as history; `Doc/pack/README.md` says so. Later sprints use DEC-001 (Sprint 2), the ERD (Sprint 3) and the brand doc (Sprint 6) as sources, after checking them against the code. |
+| 16 | `docs/slices/01–03` (3 files) | founder | H | O | Specs for the billing work, which has shipped. | **Done (D4):** moved to `Doc/pack/history/slices/`. |
+| 17 | `docs/superpowers/*` (11 files) | nobody now | F | O T | Plans, specs and work logs from May 2026, from the original project, before the fork. They use old file names. | **Done (D3):** deleted. Their lasting decisions are now ADRs in `engineering/decisions/`. |
 | 18 | `skills/resume-builder/*` (2 files) | AI assistants | ? | – | A skill that teaches an AI how to write HeadCV resumes. | Review in the AI track (Sprint 9). |
 | 19 | `tooling/templates/README.md` | frontend | A | – | How to make template previews. Short and correct. | Keep. Link it from the frontend track. |
 | 20 | `tooling/hero-portrait-prompt.md` | – | – | T | An image prompt, not a doc. | Leave it. |
 | 21 | `.github/PULL_REQUEST_TEMPLATE.md` | developers | new | – | Added in Sprint 1. | – |
 | 22 | `.github/ISSUE_TEMPLATE/*` | the public | C | – | Bug and feature forms for outside users. | Revisit after the public/private decision. |
 | 23 | `.github/FUNDING.yml`, `.github/.well-known/funding.json` | the public | C | – | Ask for donations (GitHub Sponsors, Open Collective) and describe HeadCV as "free and open-source". | Decide together with the public/private question. |
-| 24 | `docs/docs.json` | public site | C | – | Its navigation still lists the developer pages (rows 5–7). | Update when those pages leave the site. |
+| 24 | `docs/docs.json` | public site | C | – | Its navigation still lists the developer pages (rows 5–7). | **Done (D2):** nav updated, redirects added for the two removed pages. |
 | 25 | `docs/spec.json` | API users | ? | – | The OpenAPI description of the public API. | Check it against the code in the backend track (Sprint 4). |
 
 ## Public user docs (docs.headcv.com)
@@ -100,16 +100,16 @@ These are not docs, but each needs a small clean-up pull request of its own:
 - **Node version not declared in `package.json`:** Node 24 appears only in CI and the `Dockerfile`. An `engines` field or an `.nvmrc` file would let tools warn about the wrong version.
 - **One setup command (suggestion):** a `pnpm setup` script could do setup steps 2–4 automatically, as GitHub's "Scripts to Rule Them All" recommends.
 
-## Decisions waiting for you
+## Decisions
 
-| ID | Decision | Rows |
-| --- | --- | --- |
-| D1 | Replace `LOCAL-SETUP.md` with a pointer to the new setup guide. | 4 |
-| D2 | Remove the developer pages from the public site. | 5, 6, 24 |
-| D3 | Delete `BASELINE-FAILURES.md` and `docs/superpowers/`. | 10, 17 |
-| D4 | Move the planning history into `Doc/pack/history/` and add a README there that says it is history. | 11, 15, 16 |
-| D5 | Choose which `prompts-playbook.md` to keep. | 12 |
-| D6 | Repo public or private. This decides the README's "Contributing" section, the issue templates, the funding files and where the security docs live. | 1, 22, 23 |
+| ID | Decision | Rows | Status |
+| --- | --- | --- | --- |
+| D1 | Replace `LOCAL-SETUP.md` with a pointer to the new setup guide. | 4 | Done 2026-12-12 |
+| D2 | Remove the developer pages from the public site. | 5, 6, 24 | Done 2026-12-12 |
+| D3 | Delete `BASELINE-FAILURES.md` and `docs/superpowers/`. | 10, 17 | Done 2026-12-12 |
+| D4 | Move the planning history into `Doc/pack/history/` and add a README there that says it is history. | 11, 15, 16 | Done 2026-12-12 |
+| D5 | Choose which `prompts-playbook.md` to keep. | 12 | Waiting for you |
+| D6 | Repo public or private. This decides the README's "Contributing" section, the issue templates, the funding files and where the security docs live. | 1, 22, 23 | Waiting for you |
 
 ## Based on
 
