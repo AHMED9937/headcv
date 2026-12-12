@@ -147,7 +147,7 @@ docker compose up -d
 open http://localhost:3000
 ```
 
-For local development with Node.js 24, pnpm, and PostgreSQL, see the [setup guide](./docs/getting-started/quickstart.mdx) and [AGENTS.md](./AGENTS.md).
+**Developers:** start with the [engineering docs](./engineering/README.md). They cover machine setup, a guided first change, and how changes reach production.
 
 ## UI/UX Best Practices
 
@@ -200,11 +200,12 @@ This starts PostgreSQL, optional S3-compatible SeaweedFS, and the HeadCV app. Tw
 
 ## Project Structure
 
-- `apps/web` — TanStack Start web app, landing page, builder, dashboard, and public resume views
+- `apps/web` — React web app (Vite + TanStack Router): landing page, builder, dashboard, and public resume views
 - `apps/server` — Hono server, API, auth, static uploads, and production build entry
 - `packages/*` — Shared packages under the `@headcv/*` workspace scope (`api`, `auth`, `db`, `email`, `env`, `pdf`, `schema`, `ui`, etc.)
 - `migrations/` — Drizzle database migrations
-- `docs/` — Product and development documentation
+- `engineering/` — Internal engineering docs: setup, workflow, architecture
+- `docs/` — Public user help site (docs.headcv.com)
 
 ## Contributing
 
