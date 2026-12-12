@@ -89,7 +89,7 @@
 					},
 					{
 						"group": "Contributing",
-						"pages": ["contributing/architecture", "contributing/development", "contributing/translations"]
+						"pages": ["contributing/translations"]
 					},
 					{
 						"group": "Community",
@@ -147,6 +147,10 @@
 	"contextual": {
 		"options": ["copy", "view"]
 	},
+	"redirects": [
+		{ "source": "/contributing/development", "destination": "/self-hosting/docker" },
+		{ "source": "/contributing/architecture", "destination": "/self-hosting/docker" }
+	],
 	"footer": {
 		"socials": {
 			"website": "https://headcv.com",

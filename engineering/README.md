@@ -8,10 +8,10 @@ HeadCV is a resume builder. Users write a resume in a live editor, pick a templa
 The code is one pnpm + Turborepo monorepo:
 
 - `apps/web` is the React app that users see.
-- `apps/server` is the Hono server: the API, sign-in and file uploads.
-- `packages/*` holds the shared code: database, auth, AI, PDF templates, UI kit and more.
+- `apps/server` is the Hono server: sign-in, uploads and the routes in front of the API.
+- `packages/*` holds the shared code: the API itself (`packages/api`), database, auth, AI, PDF templates, UI kit and more.
 
-Every merge to `main` deploys to production on Vercel.
+Every merge to `main` deploys to production on Vercel. The [architecture](foundation/architecture.md) page has the full picture.
 
 ## Your first day
 
@@ -27,13 +27,13 @@ Each role has three parts: **understand** how it works, **build** common changes
 
 | Role | Main code | Docs |
 | --- | --- | --- |
-| Everyone | whole repo | System overview: architecture, code map, glossary (planned, Sprint 2) |
-| Backend | `apps/server`, `packages/api`, `packages/db`, `packages/auth` | Planned: Sprints 3–5 |
+| Everyone | whole repo | [Architecture and code map](foundation/architecture.md), [glossary](foundation/glossary.md), [decisions](decisions/README.md) |
+| Backend | `apps/server`, `packages/api`, `packages/db`, `packages/auth` | Understand: [overview](backend/README.md), [data model](backend/data-model.md), [life of a request](backend/life-of-a-request.md). Build and run: planned, Sprints 4–5 |
 | Frontend | `apps/web`, `packages/ui`, `packages/pdf` | Planned: Sprints 6–8 |
 | AI | `packages/ai`, `packages/api/src/features/{ai,agent,ai-providers}` | Planned: Sprints 9–11 |
 | Security | whole system | Planned: Sprints 12–14 |
 
-Until your track is written, read the code map in [`AGENTS.md`](../AGENTS.md). Check what it says against the code: parts of it are out of date (see the [docs inventory](meta/docs-inventory.md)).
+Until your track is written, start from the [code map](foundation/architecture.md#code-map) and the rules in [`AGENTS.md`](../AGENTS.md).
 
 ## How these docs are organised
 
@@ -43,8 +43,8 @@ Every page is one of four kinds. A page does one job and links to the others ins
 | --- | --- | --- |
 | **Tutorial** | "Teach me by doing." A guided lesson with a result at every step. | [Your first change](foundation/first-change.md) |
 | **How-to guide** | "How do I get this task done?" Steps for someone who already knows the basics. | [Set up your machine](foundation/setup.md) |
-| **Reference** | "What exactly is X?" Facts to look up: tables, commands, settings. | Environment variables (planned) |
-| **Explanation** | "Why does it work this way?" Background and decisions. | Architecture (planned) |
+| **Reference** | "What exactly is X?" Facts to look up: tables, commands, settings. | [Data model](backend/data-model.md) |
+| **Explanation** | "Why does it work this way?" Background and decisions. | [Architecture](foundation/architecture.md) |
 
 The top of each page states its kind, who it is for, its owner, and the last date someone checked it against the code.
 
@@ -68,8 +68,13 @@ These rules come from Google's documentation guide and *Software Engineering at 
 | [Your first change](foundation/first-change.md) | Tutorial | Written, tested 2026-12-12 |
 | [How we work](foundation/workflow.md) | How-to | Written 2026-12-12 |
 | [Docs inventory](meta/docs-inventory.md) | Reference | Written 2026-12-12 (Sprint 0) |
-| System overview, code map, glossary, decision records | Explanation | Planned, Sprint 2 |
-| Backend track | All four kinds | Planned, Sprints 3–5 |
+| [Architecture and code map](foundation/architecture.md) | Explanation | Written 2026-12-12 (Sprint 2) |
+| [Glossary](foundation/glossary.md) | Reference | Written 2026-12-12 (Sprint 2) |
+| [Decisions (ADRs)](decisions/README.md) | Reference | 7 records, 2026-12-12 (Sprint 2); 3 need the founder to confirm reasons |
+| [Backend overview](backend/README.md) | Explanation | Written 2026-12-12 (Sprint 3) |
+| [Data model](backend/data-model.md) | Reference | Written 2026-12-12 (Sprint 3) |
+| [Life of a request](backend/life-of-a-request.md) | Explanation | Written 2026-12-12 (Sprint 3) |
+| Backend: build and run | How-to, reference | Planned, Sprints 4–5 |
 | Frontend track | All four kinds | Planned, Sprints 6–8 |
 | AI track | All four kinds | Planned, Sprints 9–11 |
 | Security track | All four kinds | Planned, Sprints 12–14 (needs a private home) |
@@ -79,9 +84,8 @@ These rules come from Google's documentation guide and *Software Engineering at 
 | Where | What it is | Trust |
 | --- | --- | --- |
 | `docs/` | The public user help site, docs.headcv.com (Mintlify). | For users, not developers. Many pages came from the original open-source project. |
-| `AGENTS.md`, `CLAUDE.md` | Instructions for AI coding tools. | Useful rules and traps, but some facts are out of date. |
-| `docs/adr/` | Architecture decision records. | Accurate. Moving into these docs in Sprint 2. |
-| `Doc/pack/` | The product planning pack: requirements, user stories, early ERD. | History. It describes the plan, not today's code. |
+| `AGENTS.md`, `CLAUDE.md` | Instructions for AI coding tools. | Checked and corrected 2026-12-12. These docs win if the two disagree. |
+| `Doc/pack/` | The product planning pack: requirements, user stories, early ERD. | History. It describes the plan, not today's code (see its README). |
 | `DESIGN.md` | An early design-token file. | Out of date. The real theme is `packages/ui/src/styles/globals.css`. |
 
 ## Based on

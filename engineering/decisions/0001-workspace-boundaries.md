@@ -42,3 +42,8 @@ Move every web feature into packages: rejected because route-owned UI and browse
 Put PDF.js viewer code in `packages/pdf`: rejected because `packages/pdf` owns React PDF generation, while PDF.js viewer/canvas behavior is browser UI.
 
 Use documentation-only boundaries: rejected because the previous issue was not lack of intent; it was lack of executable enforcement.
+
+## Erratum (2026-12-12)
+
+- The Grit rule is now `tooling/grit/workspace-boundaries.grit`. The file name `no-cross-workspace-src-imports.grit` in the Decision section is the old name. The decision itself is unchanged and still enforced: `turbo boundaries` and Biome with the Grit plugin run in `pnpm ci:local` and in GitHub CI.
+- This record moved from `docs/adr/` to `engineering/decisions/` on the same date.
