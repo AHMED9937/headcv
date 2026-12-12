@@ -110,7 +110,7 @@ It runs what GitHub runs, in the same order (`tooling/ci-local.mjs`):
 6. all tests;
 7. the production build.
 
-It takes about 10 minutes and must end with `Local CI passed.`.
+It takes 5 to 10 minutes and must end with `Local CI passed.`.
 
 - Add `--docker` when you change dependencies, `pnpm-lock.yaml` or the `Dockerfile`. GitHub builds the Docker image after every merge.
 - Run nothing heavy at the same time. A busy machine makes tests time out for no real reason.

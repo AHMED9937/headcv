@@ -122,7 +122,7 @@ Stop `pnpm dev` first (Ctrl+C), then run the same checks GitHub runs:
 pnpm ci:local
 ```
 
-This takes about 10 minutes and ends with `Local CI passed.`. It runs, in order:
+This takes 5 to 10 minutes (about 5 on a quiet machine) and ends with `Local CI passed.`. It runs, in order:
 
 1. translation catalogs;
 2. typecheck;
