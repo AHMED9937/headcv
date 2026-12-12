@@ -56,13 +56,13 @@ Each doc got four yes/no questions:
 | 5 | `docs/contributing/development.mdx` | developers, but on the public site | F | R O | Mailpit at `localhost:8025`, but `compose.dev.yml` has no Mailpit. pnpm `11.1.2`, but the pinned version is `11.3.0`. "TanStack Start". | **Done (D2):** removed from the site; the old URL redirects to the Docker guide. |
 | 6 | `docs/contributing/architecture.mdx` | developers, but on the public site | F | O | Says `packages/ai` and `packages/mcp` "do not exist", but both are live. Says "one deployed Node.js process". Says "TanStack Start". Names a renamed lint file (`no-cross-workspace-src-imports.grit` is now `workspace-boundaries.grit`). | **Done (D2):** removed from the site and replaced by `engineering/foundation/architecture.md`. |
 | 7 | `docs/contributing/translations.mdx` | outside translators | C | ? | Describes Crowdin. The Crowdin sync still runs on every merge, but only `en-US` and `ar-SA` are maintained in the code. | Review in the frontend track (Sprint 7). |
-| 8 | `docs/adr/0001-workspace-boundaries.md` | developers | C | – | The decision still holds. One lint file name is out of date. | Move to `engineering/decisions/` and add a note about the new file name (Sprint 2). |
+| 8 | `docs/adr/0001-workspace-boundaries.md` | developers | C | – | The decision still holds. One lint file name is out of date. **Done (Sprint 2):** moved to `engineering/decisions/` with a dated erratum for the file name. |
 | 9 | `DESIGN.md` | design, frontend | F | O | Its tokens say monochrome, `#343434` on white. The real theme is navy `#1e3a5f` on beige `#f5efe6` (`packages/ui/src/styles/globals.css`). | Rewrite it from `globals.css`, or delete it, in the frontend track (Sprint 7). |
 | 10 | `BASELINE-FAILURES.md` | nobody now | F | O | The test baseline from the September 2026 "no AI" fork step. | **Done (D3):** deleted. Git keeps it. |
 | 11 | `implementation-plan.md` | founder | H | O | The v1 plan, with "No AI" as its boundary. AI is live now. | **Done (D4):** moved to `Doc/pack/history/`. |
 | 12 | `prompts-playbook.md` | founder | C | R | A different copy exists at `Doc/pack/prompts-playbook.md` (573 lines vs 546). | **Needs your answer:** which copy do we keep? |
 | 13 | `SECURITY.md` | people reporting a security issue | C | O | Its "supported versions" table (5.0.x and 4.x) belongs to the original project. | Rewrite in the security track (Sprint 14). |
-| 14 | `THIRD-PARTY-NOTICES.md` | legal | A | – | License notices for code from the original project. | Keep. |
+| 14 | `THIRD-PARTY-NOTICES.md` | legal | C | O | License notices for code from the original project. **Corrected in Sprint 2:** its section "AI/MCP features removed for v1" is out of date, because AI and MCP are back (ADR 0003). The license part is correct. | **Needs your OK (D7):** replace that section with one line saying the AI and MCP code came back in September 2026. |
 | 15 | `Doc/pack/*` (13 files) | founder | H | O | The product planning pack: requirements, user stories, flows, brand (draft), early ERD (draft), slice backlog, the fork decision (DEC-001), research, slices 00–03. | **Done (D4):** kept as history; `Doc/pack/README.md` says so. Later sprints use DEC-001 (Sprint 2), the ERD (Sprint 3) and the brand doc (Sprint 6) as sources, after checking them against the code. |
 | 16 | `docs/slices/01–03` (3 files) | founder | H | O | Specs for the billing work, which has shipped. | **Done (D4):** moved to `Doc/pack/history/slices/`. |
 | 17 | `docs/superpowers/*` (11 files) | nobody now | F | O T | Plans, specs and work logs from May 2026, from the original project, before the fork. They use old file names. | **Done (D3):** deleted. Their lasting decisions are now ADRs in `engineering/decisions/`. |
@@ -110,6 +110,7 @@ These are not docs, but each needs a small clean-up pull request of its own:
 | D4 | Move the planning history into `Doc/pack/history/` and add a README there that says it is history. | 11, 15, 16 | Done 2026-12-12 |
 | D5 | Choose which `prompts-playbook.md` to keep. | 12 | Waiting for you |
 | D6 | Repo public or private. This decides the README's "Contributing" section, the issue templates, the funding files and where the security docs live. | 1, 22, 23 | Waiting for you |
+| D7 | Update the out-of-date AI/MCP section of `THIRD-PARTY-NOTICES.md`. It is a legal file, so it needs your OK. | 14 | Waiting for you |
 
 ## Based on
 
