@@ -140,11 +140,7 @@ erDiagram
 
 ## Changing the schema
 
-1. Edit the table in `packages/db/src/schema/`.
-2. Generate the migration: `npx @dotenvx/dotenvx run -f .env -- pnpm db:generate`. It writes a new folder in `migrations/` with `migration.sql` and `snapshot.json`.
-3. Read the SQL. It must only add ([ADR 0007](../decisions/0007-migrations-run-automatically-and-only-add.md)): new tables, new nullable columns, or columns with defaults.
-4. Restart `pnpm dev`; the server applies it. Check the change in `pnpm db:studio` or `psql`.
-5. Commit the schema change, the migration folder and this page in one PR.
+Follow [How to change the database schema](./how-to/change-the-database-schema.md). Update this page in the same PR when a table or link changes.
 
 ## Based on
 

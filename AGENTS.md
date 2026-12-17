@@ -55,7 +55,7 @@ Internal packages are source-consumed through `package.json` export maps that po
 - Browser/server runtime-specific code should live behind explicit export subpaths such as `@headcv/pdf/browser`, `@headcv/pdf/server`, or `@headcv/env/server`. Keep root exports environment-neutral unless the package is intentionally server-only.
 - Wildcard exports are allowed only for leaf libraries whose public surface is intentionally file-like, currently `@headcv/ui/components/*`, `@headcv/ui/hooks/*`, and schema resume model files. Prefer explicit exports for packages that own runtime behavior.
 - Add new API procedures and business logic inside the owning `packages/api/src/features/*` module. Keep route wiring, DTO usage, helpers, and services colocated by feature/capability, then expose only intentional public surfaces through `packages/api/package.json`. Prefer `protectedProcedure` from `packages/api/src/context.ts` for authenticated procedures.
-- Add database columns/tables in `packages/db/src/schema/*`, then generate root-level migrations with `npx @dotenvx/dotenvx run -f .env -- pnpm db:generate`. Migrations must only add (see `engineering/decisions/0007-migrations-run-automatically-and-only-add.md`).
+- Add database columns/tables in `packages/db/src/schema/*`, then generate root-level migrations with `pnpm --filter @headcv/db exec drizzle-kit generate --name <what_changes>` (no database or `.env` needed; see `engineering/backend/how-to/change-the-database-schema.md`). Migrations must only add (see `engineering/decisions/0007-migrations-run-automatically-and-only-add.md`).
 - Add or change resume data shape in `packages/schema/src/resume/*` first, then update API DTOs, importers, PDF rendering, and web forms that consume that shape.
 - Add or rename templates in all relevant places: `packages/schema/src/templates.ts`, `packages/pdf/src/templates/index.ts`, template source under `packages/pdf/src/templates/<name>/`, and static previews under `apps/web/public/templates/{jpg,pdf}`.
 - Resume JSON Patch behavior belongs in `@headcv/resume/patch`; do not put resume-domain helpers in `@headcv/utils`.
@@ -99,7 +99,7 @@ Create `.env` at the repo root; `engineering/foundation/setup.md` has a minimal 
 
 S3/SeaweedFS is optional. If `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and `S3_BUCKET` are all set, the app uses S3-compatible storage. The checked-in `.env.example` sets SeaweedFS defaults, so either start the `seaweedfs` compose service too or comment out those S3 vars to use local filesystem storage under `<workspace>/data`. `LOCAL_STORAGE_PATH` must be absolute when set.
 
-`pnpm dev` loads the root `.env` by itself (`packages/env/src/server.ts`). Only `drizzle-kit` commands (`pnpm db:generate`, `pnpm db:migrate`) need the `npx @dotenvx/dotenvx run -f .env --` prefix. Tests, typechecks, linters, boundary checks, and `pnpm build` need no prefix.
+`pnpm dev` loads the root `.env` by itself (`packages/env/src/server.ts`). Only `drizzle-kit` commands that connect to the database (`pnpm db:migrate`, `pnpm db:studio`) need the `npx @dotenvx/dotenvx run -f .env --` prefix; `pnpm db:generate` needs none. Tests, typechecks, linters, boundary checks, and `pnpm build` need no prefix.
 
 **SEO / indexing notes:**
 
@@ -115,7 +115,7 @@ S3/SeaweedFS is optional. If `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and `S3
 | Install deps | `pnpm install` |
 | Start Postgres only | `docker compose -f compose.dev.yml up -d postgres` |
 | Start Postgres + SeaweedFS | `docker compose -f compose.dev.yml up -d postgres seaweedfs seaweedfs_create_bucket` |
-| Generate migrations | `npx @dotenvx/dotenvx run -f .env -- pnpm db:generate` |
+| Generate migrations | `pnpm --filter @headcv/db exec drizzle-kit generate --name <what_changes>` |
 | Run migrations | `npx @dotenvx/dotenvx run -f .env -- pnpm db:migrate` |
 | Dev server | `pnpm dev` (web on port 3000, API on 3001) |
 | Web dev server only | `pnpm dev:web` |

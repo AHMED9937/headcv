@@ -33,4 +33,4 @@ Chosen option: **2, automatic, and changes only add**, because it removes the ma
 - Bad, because removing or renaming a column takes two releases: first add the new one and move the code over ("expand"), then remove the old one later ("contract").
 - Preview deployments migrate only when `MIGRATE_PREVIEW_DATABASE=true`. That flag is safe only because each preview has its own Neon branch; without branching, a preview's `DATABASE_URL` would be the production database.
 - Never edit a migration that has been merged. Fix forward with a new one.
-- `drizzle-kit` does not read `.env`. Run it locally with `npx @dotenvx/dotenvx run -f .env -- pnpm db:generate` (see [setup](../foundation/setup.md)).
+- Steps for a schema change: [How to change the database schema](../backend/how-to/change-the-database-schema.md).
