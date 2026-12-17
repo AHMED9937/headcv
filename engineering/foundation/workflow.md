@@ -148,12 +148,12 @@ Use the preview to test your change for real. The URL is public, so never put se
 **Only the owner merges.** A merge into `main` deploys to every user:
 
 - Vercel builds and deploys production.
-- The server runs any new database migrations when it starts.
+- The build runs any new database migrations as its last step. If one fails, the deploy fails and the old version stays live.
 - GitHub also runs `ci` and `autofix.ci` again, syncs translations with Crowdin, and builds the Docker image.
 
 Merge only when every check is green. The repo uses merge commits.
 
-After the merge, open the production site and try the change. If production breaks, the fastest fix is to revert the merge in a new pull request (`git revert -m 1 <merge-commit>`). The full recovery runbooks come in the backend track.
+After the merge, open the production site and try the change. If production breaks, the fastest fix is to revert the merge in a new pull request (`git revert -m 1 <merge-commit>`). The [runbooks](../runbooks/README.md) cover rolling back and what to do next.
 
 ## Working with AI coding tools
 

@@ -1,7 +1,7 @@
 # HeadCV engineering docs
 
 > **Start here.** These are the internal docs for people who build HeadCV.
-> **Owner:** founder · **Last reviewed:** 2026-12-12
+> **Owner:** founder · **Last reviewed:** 2026-12-17
 
 HeadCV is a resume builder. Users write a resume in a live editor, pick a template, download a PDF and can share a public link. The paid Pro plan adds AI editing, the ATS Score, job match and unlimited resumes.
 
@@ -27,8 +27,8 @@ Each role has three parts: **understand** how it works, **build** common changes
 
 | Role | Main code | Docs |
 | --- | --- | --- |
-| Everyone | whole repo | [Architecture and code map](foundation/architecture.md), [glossary](foundation/glossary.md), [decisions](decisions/README.md) |
-| Backend | `apps/server`, `packages/api`, `packages/db`, `packages/auth` | Understand: [overview](backend/README.md), [data model](backend/data-model.md), [life of a request](backend/life-of-a-request.md). Build and run: planned, Sprints 4–5 |
+| Everyone | whole repo | [Architecture and code map](foundation/architecture.md), [glossary](foundation/glossary.md), [decisions](decisions/README.md), [runbooks](runbooks/README.md) |
+| Backend | `apps/server`, `packages/api`, `packages/db`, `packages/auth` | Understand: [overview](backend/README.md), [data model](backend/data-model.md), [life of a request](backend/life-of-a-request.md). Build: [API conventions](backend/api-conventions.md) and [how-to guides](backend/README.md#build-and-run). Run: [runbooks](runbooks/README.md) |
 | Frontend | `apps/web`, `packages/ui`, `packages/pdf` | Planned: Sprints 6–8 |
 | AI | `packages/ai`, `packages/api/src/features/{ai,agent,ai-providers}` | Planned: Sprints 9–11 |
 | Security | whole system | Planned: Sprints 12–14 |
@@ -74,7 +74,9 @@ These rules come from Google's documentation guide and *Software Engineering at 
 | [Backend overview](backend/README.md) | Explanation | Written 2026-12-12 (Sprint 3) |
 | [Data model](backend/data-model.md) | Reference | Written 2026-12-12 (Sprint 3) |
 | [Life of a request](backend/life-of-a-request.md) | Explanation | Written 2026-12-12 (Sprint 3) |
-| Backend: build and run | How-to, reference | Planned, Sprints 4–5 |
+| [API conventions](backend/api-conventions.md) | Reference | Written 2026-12-17 (Sprint 4) |
+| Backend how-to guides: [add an API procedure](backend/how-to/add-an-api-procedure.md), [change the schema](backend/how-to/change-the-database-schema.md), [add an environment variable](backend/how-to/add-an-environment-variable.md), [make a feature Pro-only](backend/how-to/make-a-feature-pro-only.md) | How-to | Written 2026-12-17 (Sprint 4); the first two tested |
+| [Runbooks](runbooks/README.md) and [production at a glance](runbooks/production.md) | How-to, reference | Written 2026-12-17 (Sprint 5); not yet used in a real incident |
 | Frontend track | All four kinds | Planned, Sprints 6–8 |
 | AI track | All four kinds | Planned, Sprints 9–11 |
 | Security track | All four kinds | Planned, Sprints 12–14 (needs a private home) |

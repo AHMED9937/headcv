@@ -2,7 +2,7 @@
 
 **Type:** explanation · **Owner:** founder · **Checked against code:** `main` at `a9d168b`, 2026-12-12 · **For:** anyone changing `apps/server`, `packages/api`, `packages/auth`, `packages/db`, `packages/env` or `packages/email`
 
-Read [architecture](../foundation/architecture.md) first. This page goes one level down: how a request travels through the server, how an API feature is laid out, and what each part of the backend does. The next pages are the [data model](./data-model.md) and two [request walkthroughs](./life-of-a-request.md).
+Read [architecture](../foundation/architecture.md) first. This page goes one level down: how a request travels through the server, how an API feature is laid out, and what each part of the backend does. The next pages are the [data model](./data-model.md) and two [request walkthroughs](./life-of-a-request.md). To make a change, go to [build and run](#build-and-run).
 
 ## The shape in one paragraph
 
@@ -67,7 +67,7 @@ DTOs shared by several procedures live in `packages/api/src/dto`. All feature ro
 |---|---|---|
 | `publicProcedure` | anyone; `context.user` may be `null` | public data only (nine procedures today, listed in [architecture](../foundation/architecture.md#invariants)) |
 | `protectedProcedure` | signed-in users | almost everything |
-| `aiProcedure` | signed-in users on a paid plan | every AI call |
+| `aiProcedure` | signed-in users on a paid plan | AI calls. One exception: `ai.analyzeResume` (the ATS Score) uses `protectedProcedure` and checks the plan in its handler, after checking the user owns the resume |
 | `importProcedure` | signed-in users with a free resume slot and an import left | reading an existing resume with AI; the import is given back if the AI fails |
 
 Nothing is denied by default. Choosing the builder is the security decision; reviewers check it on every new procedure.
@@ -93,6 +93,18 @@ Nothing is denied by default. Choosing the builder is the security decision; rev
 - **There is no test database.** Tests replace `@headcv/db/client`, `@headcv/env/server` or a service with `vi.mock`, or test pure functions. This keeps tests fast, but a wrong SQL query can pass them; check queries by hand against your local database.
 - Run one package: `pnpm --filter @headcv/api test`. Run one file: `pnpm --filter @headcv/api test -- src/features/billing/webhook.test.ts`.
 - New procedures need security tests: no session gives 401, another user's resume gives 404, and limits give `UPGRADE_REQUIRED` or 429.
+
+## Build and run
+
+When you change the backend:
+
+- [API conventions](./api-conventions.md): names, routes, inputs, outputs, errors and the order of checks. **Reference.**
+- [Add an API procedure](./how-to/add-an-api-procedure.md), with its test.
+- [Change the database schema](./how-to/change-the-database-schema.md).
+- [Add an environment variable](./how-to/add-an-environment-variable.md).
+- [Make a feature Pro-only](./how-to/make-a-feature-pro-only.md).
+
+When production misbehaves: [runbooks](../runbooks/README.md).
 
 ## Known limits
 
