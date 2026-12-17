@@ -143,7 +143,7 @@ Most work needs none of these. Add the settings to `.env` only when you work on 
 | To work on | Add to `.env` | Notes |
 | --- | --- | --- |
 | AI features (field buttons, ATS Score, job match, import) | `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, optional `AI_FALLBACK_MODEL` | Ask the team for a development key. Never use the production key. |
-| The AI chat agent | the AI settings above, plus `REDIS_URL="redis://localhost:6379"` and `ENCRYPTION_SECRET` (32+ characters) | Redis must be running. Keep `ENCRYPTION_SECRET` the same over time: it encrypts saved provider keys. |
+| The AI chat agent | the AI settings above, plus `REDIS_URL="redis://localhost:6379"` | Redis must be running (`compose.dev.yml` has none; for example `docker run -d -p 6379:6379 redis`). `ENCRYPTION_SECRET` is not needed: it only protects saved provider keys, which the app no longer uses. |
 | S3-style file storage | start it with `docker compose -f compose.dev.yml up -d seaweedfs seaweedfs_create_bucket`, then set the `S3_*` lines with `S3_ENDPOINT="http://localhost:8333"` | Without the `S3_*` lines the app stores files in `data/`. |
 | Payments | `DODO_PAYMENTS_*` and `DODO_PRODUCT_*` test-mode keys | Use test mode only. |
 | Real emails | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | If any of these is missing, emails go to the terminal. |

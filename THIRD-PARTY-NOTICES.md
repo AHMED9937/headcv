@@ -6,18 +6,17 @@ This project is a fork of [`AHMED9937/headcv`](https://github.com/AHMED9937/head
 
 `AHMED9937/headcv` is licensed under the MIT License. The full upstream license text is preserved at the repository root in `LICENSE`. Copyright and license notices from the upstream project are retained.
 
-## AI/MCP features removed for v1
+## AI and MCP features
 
-This fork intentionally removes all AI provider integrations and Model Context Protocol (MCP) features present in upstream v5.1.6, including:
+The first version of this fork (August 2026) removed the AI provider integrations and Model Context Protocol (MCP) features of upstream v5.1.6. They were restored in September 2026 and are part of the product again, including:
 
 - `@headcv/ai` and `@headcv/mcp` (internal workspace packages)
-- `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/openai`, `@ai-sdk/openai-compatible`, `@ai-sdk/react`
-- `ai` (Vercel AI SDK)
-- `ollama-ai-provider-v2`
-- `@modelcontextprotocol/sdk`
-- `ioredis` (only used by the removed AI agent streaming feature)
+- `ai` (Vercel AI SDK) and `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/openai`, `@ai-sdk/openai-compatible`, `@ai-sdk/react`: Apache-2.0
+- `ollama-ai-provider-v2`: Apache-2.0
+- `@modelcontextprotocol/sdk`: MIT
+- `ioredis`: MIT, and `resumable-stream`: ISC (AI agent streaming)
 
-The original code for these features is preserved, unmodified, in the `archive/upstream-ai-mcp-v5.1.6` branch of this repository for potential reuse after MVP. See `ARCHIVE.md` on that branch for restoration instructions.
+The code as it was removed is kept, unmodified, on the `archive/upstream-ai-mcp-v5.1.6` branch. The license summary below was generated before the restore; the packages above add only Apache-2.0, MIT and ISC licenses.
 
 ## Dependency license summary
 

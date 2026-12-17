@@ -4,7 +4,7 @@
 - **Date:** 2026-09-15 (Vercel added); recorded here on 2026-12-12
 - **Deciders:** founder
 
-> Recorded after the fact. The Docker shape comes from a May 2026 plan of the original project (`docs/superpowers/plans/2026-05-14-monolith-and-split-deployment-architecture.md`, deleted on 2026-12-12; see git history). The Vercel shape was added in commit `8dca2ee80`. **The reasons for Vercel are inferred and need the founder's confirmation.**
+> Recorded after the fact. The Docker shape comes from a May 2026 plan of the original project (`docs/superpowers/plans/2026-05-14-monolith-and-split-deployment-architecture.md`, deleted on 2026-12-12; see git history). The Vercel shape was added in commit `8dca2ee80`. **The reasons for Vercel are inferred.** On 2026-12-17 the founder confirmed there is no written record of the reasons, so they stay inferred.
 
 ## Context and problem
 

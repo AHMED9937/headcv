@@ -10,10 +10,10 @@ An architecture decision record (ADR) is a short page that says what we decided,
 |---|---|---|
 | [0001](0001-workspace-boundaries.md) | Domain-first monorepo with boundaries enforced in CI | accepted |
 | [0002](0002-build-on-an-open-source-resume-builder.md) | Build on an open-source resume builder instead of from scratch | accepted |
-| [0003](0003-bring-ai-features-back.md) | Bring the AI and MCP features back after the "no AI" first version | accepted (reasons to confirm) |
-| [0004](0004-one-server-app-two-deployment-shapes.md) | One server app, deployed on Vercel and as one Docker image | accepted (reasons to confirm) |
+| [0003](0003-bring-ai-features-back.md) | Bring the AI and MCP features back after the "no AI" first version | accepted (reasons inferred) |
+| [0004](0004-one-server-app-two-deployment-shapes.md) | One server app, deployed on Vercel and as one Docker image | accepted (reasons inferred) |
 | [0005](0005-install-only-pwa.md) | Installable web app with no service worker | accepted |
-| [0006](0006-payments-behind-a-provider-interface.md) | Payments through Dodo, behind a provider interface | accepted (one reason to confirm) |
+| [0006](0006-payments-behind-a-provider-interface.md) | Payments through Dodo, behind a provider interface | accepted (one reason not recorded) |
 | [0007](0007-migrations-run-automatically-and-only-add.md) | Migrations run automatically on deploy and only add | accepted |
 
 Planned: the OAuth redirect rule for MCP clients (`FLAG_ALLOW_UNSAFE_OAUTH_REDIRECT_URI`) in the security track.
@@ -40,7 +40,7 @@ Do not write one for choices that are easy to change, such as a variable name or
 ## Rules
 
 - **Never rewrite an accepted ADR.** If the decision changes, write a new ADR and set the old one to `superseded by ADR NNNN`. A fact that was wrong can get a dated erratum at the end (see 0001).
-- **Records written after the fact say so** at the top, name their sources, and mark any reason that is a guess. The founder confirms or corrects those reasons.
+- **Records written after the fact say so** at the top, name their sources, and mark any reason that is a guess as "inferred". If the founder later recalls the real reason, add it as a dated erratum.
 - An ADR records a decision; it does not explain how the code works. Link to the architecture or backend pages for that.
 
 ## Based on
