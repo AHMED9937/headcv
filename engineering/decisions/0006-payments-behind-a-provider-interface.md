@@ -4,7 +4,7 @@
 - **Date:** 2026-09-25 (code); recorded here on 2026-12-12
 - **Deciders:** founder
 
-> Recorded after the fact from the billing slice spec (`Doc/pack/history/slices/01-billing-subscriptions-dodo.md`) and the code. **Why Dodo rather than another provider is only partly written down; see "to confirm" below.**
+> Recorded after the fact from the billing slice spec (`Doc/pack/history/slices/01-billing-subscriptions-dodo.md`) and the code. **Why Dodo rather than another provider is only partly written down.** On 2026-12-17 the founder confirmed there is no written record of the reasons, so they stay inferred.
 
 ## Context and problem
 
@@ -15,7 +15,7 @@ HeadCV needed paid subscriptions for users worldwide, including Egypt. The v1 pl
 - Accept payments from users worldwide
 - Dodo acts as Merchant of Record, which also builds trust on the pricing page (from the spec)
 - Add a second provider later without rewriting billing logic
-- To confirm: whether Stripe was ruled out because of where the business is based
+- Not recorded: whether Stripe was ruled out because of where the business is based
 
 ## Options considered
 

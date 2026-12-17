@@ -70,7 +70,7 @@ These rules come from Google's documentation guide and *Software Engineering at 
 | [Docs inventory](meta/docs-inventory.md) | Reference | Written 2026-12-12 (Sprint 0) |
 | [Architecture and code map](foundation/architecture.md) | Explanation | Written 2026-12-12 (Sprint 2) |
 | [Glossary](foundation/glossary.md) | Reference | Written 2026-12-12 (Sprint 2) |
-| [Decisions (ADRs)](decisions/README.md) | Reference | 7 records, 2026-12-12 (Sprint 2); 3 need the founder to confirm reasons |
+| [Decisions (ADRs)](decisions/README.md) | Reference | 7 records, 2026-12-12 (Sprint 2); some reasons are inferred and marked so |
 | [Backend overview](backend/README.md) | Explanation | Written 2026-12-12 (Sprint 3) |
 | [Data model](backend/data-model.md) | Reference | Written 2026-12-12 (Sprint 3) |
 | [Life of a request](backend/life-of-a-request.md) | Explanation | Written 2026-12-12 (Sprint 3) |

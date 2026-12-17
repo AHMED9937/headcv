@@ -60,9 +60,9 @@ Each doc got four yes/no questions:
 | 9 | `DESIGN.md` | design, frontend | F | O | Its tokens say monochrome, `#343434` on white. The real theme is navy `#1e3a5f` on beige `#f5efe6` (`packages/ui/src/styles/globals.css`). | Rewrite it from `globals.css`, or delete it, in the frontend track (Sprint 7). |
 | 10 | `BASELINE-FAILURES.md` | nobody now | F | O | The test baseline from the September 2026 "no AI" fork step. | **Done (D3):** deleted. Git keeps it. |
 | 11 | `implementation-plan.md` | founder | H | O | The v1 plan, with "No AI" as its boundary. AI is live now. | **Done (D4):** moved to `Doc/pack/history/`. |
-| 12 | `prompts-playbook.md` | founder | C | R | A different copy exists at `Doc/pack/prompts-playbook.md` (573 lines vs 546). | **Needs your answer:** which copy do we keep? |
+| 12 | `prompts-playbook.md` | founder | C | R | A different copy exists at `Doc/pack/prompts-playbook.md` (573 lines vs 546). **Done (D5):** one copy kept, in `Doc/pack/prompts-playbook.md`. The root copy had everything plus one prompt (RES-03), so it replaced the other. |
 | 13 | `SECURITY.md` | people reporting a security issue | C | O | Its "supported versions" table (5.0.x and 4.x) belongs to the original project. | Rewrite in the security track (Sprint 14). |
-| 14 | `THIRD-PARTY-NOTICES.md` | legal | C | O | License notices for code from the original project. **Corrected in Sprint 2:** its section "AI/MCP features removed for v1" is out of date, because AI and MCP are back (ADR 0003). The license part is correct. | **Needs your OK (D7):** replace that section with one line saying the AI and MCP code came back in September 2026. |
+| 14 | `THIRD-PARTY-NOTICES.md` | legal | C | O | License notices for code from the original project. **Corrected in Sprint 2:** its section "AI/MCP features removed for v1" is out of date, because AI and MCP are back (ADR 0003). The license part is correct. **Done (D7):** the section now says AI and MCP came back in September 2026 and lists the licenses of those packages (Apache-2.0, MIT, ISC). |
 | 15 | `Doc/pack/*` (13 files) | founder | H | O | The product planning pack: requirements, user stories, flows, brand (draft), early ERD (draft), slice backlog, the fork decision (DEC-001), research, slices 00–03. | **Done (D4):** kept as history; `Doc/pack/README.md` says so. Later sprints use DEC-001 (Sprint 2), the ERD (Sprint 3) and the brand doc (Sprint 6) as sources, after checking them against the code. |
 | 16 | `docs/slices/01–03` (3 files) | founder | H | O | Specs for the billing work, which has shipped. | **Done (D4):** moved to `Doc/pack/history/slices/`. |
 | 17 | `docs/superpowers/*` (11 files) | nobody now | F | O T | Plans, specs and work logs from May 2026, from the original project, before the fork. They use old file names. | **Done (D3):** deleted. Their lasting decisions are now ADRs in `engineering/decisions/`. |
@@ -108,9 +108,9 @@ These are not docs, but each needs a small clean-up pull request of its own:
 | D2 | Remove the developer pages from the public site. | 5, 6, 24 | Done 2026-12-12 |
 | D3 | Delete `BASELINE-FAILURES.md` and `docs/superpowers/`. | 10, 17 | Done 2026-12-12 |
 | D4 | Move the planning history into `Doc/pack/history/` and add a README there that says it is history. | 11, 15, 16 | Done 2026-12-12 |
-| D5 | Choose which `prompts-playbook.md` to keep. | 12 | Waiting for you |
-| D6 | Repo public or private. This decides the README's "Contributing" section, the issue templates, the funding files and where the security docs live. | 1, 22, 23 | Waiting for you |
-| D7 | Update the out-of-date AI/MCP section of `THIRD-PARTY-NOTICES.md`. It is a legal file, so it needs your OK. | 14 | Waiting for you |
+| D5 | Choose which `prompts-playbook.md` to keep. | 12 | Done 2026-12-17: kept the fuller copy in `Doc/pack/` (default; the founder had no preference) |
+| D6 | Repo public or private. This decides the README's "Contributing" section, the issue templates, the funding files and where the security docs live. | 1, 22, 23 | Default 2026-12-17, until the founder decides: no change on GitHub. The docs are written as if anyone can read them: no secrets, no personal names, nothing that would help an attacker. Revisit before the security track (Sprints 12–14). |
+| D7 | Update the out-of-date AI/MCP section of `THIRD-PARTY-NOTICES.md`. It is a legal file, so it needs your OK. | 14 | Done 2026-12-17 |
 
 ## Based on
 
