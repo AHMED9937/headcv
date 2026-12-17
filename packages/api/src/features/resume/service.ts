@@ -454,7 +454,9 @@ export const resumeService = {
 	},
 
 	patch: async (input: { id: string; userId: string; operations: JsonPatchOperation[]; expectedUpdatedAt?: Date }) => {
-		const resume = await applyResumePatchTx(db, input);
+		// The transaction keeps the FOR UPDATE row lock until the write commits, so saves that arrive together
+		// (two tabs, or the builder and the agent) apply one after the other instead of overwriting each other.
+		const resume = await db.transaction((tx) => applyResumePatchTx(tx, input));
 
 		await notifyResumeUpdated({
 			type: "resume.updated",
