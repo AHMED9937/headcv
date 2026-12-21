@@ -29,7 +29,7 @@ Each role has three parts: **understand** how it works, **build** common changes
 | --- | --- | --- |
 | Everyone | whole repo | [Architecture and code map](foundation/architecture.md), [glossary](foundation/glossary.md), [decisions](decisions/README.md), [runbooks](runbooks/README.md) |
 | Backend | `apps/server`, `packages/api`, `packages/db`, `packages/auth` | Understand: [overview](backend/README.md), [data model](backend/data-model.md), [life of a request](backend/life-of-a-request.md). Build: [API conventions](backend/api-conventions.md) and [how-to guides](backend/README.md#build-and-run). Run: [runbooks](runbooks/README.md) |
-| Frontend | `apps/web`, `packages/ui`, `packages/pdf` | Understand: [overview](frontend/README.md), [life of a screen](frontend/life-of-a-screen.md). Build and keep healthy: planned, Sprints 7–8 |
+| Frontend | `apps/web`, `packages/ui`, `packages/pdf` | Understand: [overview](frontend/README.md), [life of a screen](frontend/life-of-a-screen.md). Build: [conventions](frontend/conventions.md) and [how-to guides](frontend/README.md#build). Keep healthy: planned, Sprint 8 |
 | AI | `packages/ai`, `packages/api/src/features/{ai,agent,ai-providers}` | Planned: Sprints 9–11 |
 | Security | whole system | Planned: Sprints 12–14 |
 
@@ -79,7 +79,9 @@ These rules come from Google's documentation guide and *Software Engineering at 
 | [Runbooks](runbooks/README.md) and [production at a glance](runbooks/production.md) | How-to, reference | Written 2026-12-17 (Sprint 5); not yet used in a real incident |
 | [Frontend overview](frontend/README.md) | Explanation | Written 2026-12-21 (Sprint 6) |
 | [Life of a screen](frontend/life-of-a-screen.md) | Explanation | Written 2026-12-21 (Sprint 6) |
-| Frontend: build and keep healthy | How-to, reference | Planned, Sprints 7–8 |
+| [Frontend conventions](frontend/conventions.md) | Reference | Written 2026-12-21 (Sprint 7) |
+| Frontend how-to guides: [add a page](frontend/how-to/add-a-page.md), [read and change data](frontend/how-to/use-the-api-in-a-screen.md), [add or change text](frontend/how-to/add-or-change-text.md), [add a dialog](frontend/how-to/add-a-dialog.md) | How-to | Written 2026-12-21 (Sprint 7); tested on a practice change, not in a browser |
+| Frontend: keep healthy (performance, accessibility, debugging) | How-to | Planned, Sprint 8 |
 | AI track | All four kinds | Planned, Sprints 9–11 |
 | Security track | All four kinds | Planned, Sprints 12–14 (needs a private home) |
 

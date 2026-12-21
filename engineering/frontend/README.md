@@ -2,7 +2,7 @@
 
 **Type:** explanation · **Owner:** founder · **Checked against code:** `main` at `a9d168b`, 2026-12-21 · **For:** anyone changing `apps/web`, `packages/ui` or `packages/pdf`
 
-Read [architecture](../foundation/architecture.md) first. This page goes one level down: how the web app starts, where code goes, where state lives, and the rules that keep the app working in two languages. Next, read the [two walkthroughs](./life-of-a-screen.md).
+Read [architecture](../foundation/architecture.md) first. This page goes one level down: how the web app starts, where code goes, where state lives, and the rules that keep the app working in two languages. Next, read the [two walkthroughs](./life-of-a-screen.md). To make a change, go to [build](#build).
 
 ## The shape in one paragraph
 
@@ -83,6 +83,16 @@ Dialogs are opened by name through `useDialogStore` (`src/dialogs/store.ts`), fo
 - Tests sit next to the code (`*.test.ts(x)`) and run with Vitest. Component tests start with `// @vitest-environment happy-dom` and use Testing Library: find elements by role, label or text, the way a user does.
 - Wrap components that show text in `I18nProvider`; see `src/components/phrase-picker.test.tsx`.
 - `pnpm --filter web test` runs them; `pnpm ci:local` runs everything.
+
+## Build
+
+When you change the frontend:
+
+- [Frontend conventions](./conventions.md): the rules to check before a pull request. **Reference.**
+- [Add a page](./how-to/add-a-page.md).
+- [Read and change data from a screen](./how-to/use-the-api-in-a-screen.md).
+- [Add or change text](./how-to/add-or-change-text.md), in English and Arabic.
+- [Add a dialog](./how-to/add-a-dialog.md).
 
 ## Known limits
 
