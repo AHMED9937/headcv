@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { infoPageSlugs } from "@headcv/utils/info-pages";
-import { Copyright } from "@/components/ui/copyright";
 import { infoPages } from "@/features/info-pages/pages";
 import { LandingBrand } from "./landing-brand";
 
@@ -56,17 +55,6 @@ export function Footer() {
 								HeadCV is a guided CV builder that helps you tell your story with clear layouts and a live preview.
 							</Trans>
 						</p>
-						<address className="mt-5 flex flex-col items-start text-sm not-italic">
-							<a href="mailto:contact@headcv.com" className={linkClassName}>
-								contact@headcv.com
-							</a>
-							<a href="tel:+201093838724" className={linkClassName}>
-								<bdi dir="ltr">+20 10 9383 8724</bdi>
-							</a>
-							<span className="mt-2">
-								<Trans id="home.footer.address">28 Omar Toson Street, Agouza, Giza, Egypt</Trans>
-							</span>
-						</address>
 					</div>
 					{/* Resources Column */}
 					{/* Community Column */}
@@ -85,8 +73,6 @@ export function Footer() {
 						</div>
 					))}
 				</div>
-				{/* Copyright Column */}
-				<Copyright className="mt-10 border-primary-foreground/20 border-t pt-8 text-start text-primary-foreground" />
 			</div>
 		</footer>
 	);

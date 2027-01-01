@@ -108,10 +108,6 @@ msgstr "{trialDaysLeft} days left in your trial. It ends on {trialEnd}, and noth
 msgid "home.pricing.month"
 msgstr "/month"
 
-#: src/components/ui/copyright.tsx
-msgid "© {currentYear} HeadCV. All rights reserved."
-msgstr "© {currentYear} HeadCV. All rights reserved."
-
 #: src/components/phrase-picker.tsx
 msgid "← Back to phrases"
 msgstr "← Back to phrases"
@@ -145,11 +141,6 @@ msgstr "1 resume"
 #: src/dialogs/api-key/create.tsx
 msgid "1 year"
 msgstr "1 year"
-
-#. js-lingui-explicit-id
-#: src/routes/_home/-sections/footer.tsx
-msgid "home.footer.address"
-msgstr "28 Omar Toson Street, Agouza, Giza, Egypt"
 
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
@@ -2370,11 +2361,6 @@ msgstr "HeadCV is privacy-first and committed to GDPR compliance. We do not sell
 #: src/routes/templates/index.tsx
 msgid "templates.seo.ogImageAlt"
 msgstr "HeadCV resume template gallery — ATS-friendly, modern, and professional CV designs."
-
-#. App version label in footer; includes semantic version variable
-#: src/components/ui/copyright.tsx
-msgid "HeadCV v{__APP_VERSION__}"
-msgstr "HeadCV v{__APP_VERSION__}"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgctxt "Headings or Titles (H1, H2, H3, H4, H5, H6)"

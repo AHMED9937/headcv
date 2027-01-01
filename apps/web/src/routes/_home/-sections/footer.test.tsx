@@ -1,11 +1,9 @@
 // @vitest-environment happy-dom
 
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
-
-vi.stubGlobal("__APP_VERSION__", "9.9.9");
 
 // The footer module evaluates translated strings at module scope, so activate a
 // locale before importing the component.
@@ -41,7 +39,7 @@ describe("Footer", () => {
 		}
 	});
 
-	it("links every information page and shows the contact details", () => {
+	it("links every information page", () => {
 		renderFooter();
 		for (const [name, href] of [
 			["About Us", "/about"],
@@ -49,12 +47,9 @@ describe("Footer", () => {
 			["Privacy Policy", "/privacy"],
 			["Refund & Cancellation Policy", "/refunds"],
 			["Delivery & Shipping Policy", "/delivery"],
-			["contact@headcv.com", "mailto:contact@headcv.com"],
-			["+20 10 9383 8724", "tel:+201093838724"],
 		]) {
 			expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
 		}
-		expect(screen.getByText("28 Omar Toson Street, Agouza, Giza, Egypt")).toBeInTheDocument();
 	});
 
 	it("does not render upstream social links or source code references", () => {
@@ -65,9 +60,8 @@ describe("Footer", () => {
 		expect(hrefs.some((h) => h.includes("linkedin.com/in/AHMED9937"))).toBe(false);
 	});
 
-	it("includes the HeadCV copyright notice", () => {
+	it("leaves the contact details, copyright and version out", () => {
 		const { container } = renderFooter();
-		const text = container.textContent ?? "";
-		expect(text).toMatch(/© \d{4} HeadCV\. All rights reserved\./);
+		expect(container.textContent).not.toMatch(/contact@headcv\.com|9383 8724|Omar Toson|©|v\d+\.\d+/);
 	});
 });
