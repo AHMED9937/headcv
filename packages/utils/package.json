@@ -11,6 +11,7 @@
 		"./field": "./src/field.ts",
 		"./file": "./src/file.ts",
 		"./html": "./src/html.ts",
+		"./info-pages": "./src/info-pages.ts",
 		"./level": "./src/level.ts",
 		"./locale": "./src/locale.ts",
 		"./monorepo.node": "./src/monorepo.node.ts",

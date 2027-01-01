@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { env } from "@headcv/env/server";
+import { infoPageSlugs } from "@headcv/utils/info-pages";
 
 function resolveWebDistPath() {
 	const candidates: string[] = [];
@@ -27,7 +28,7 @@ function resolveWebDistPath() {
 const staticRoot = resolveWebDistPath();
 const indexHtmlPath = `${staticRoot}/index.html`;
 const noindexShellPrefixes = ["/auth", "/dashboard", "/builder"];
-const publicShellPaths = new Set(["/", "/templates"]);
+const publicShellPaths = new Set(["/", "/templates", ...infoPageSlugs.map((slug) => `/${slug}`)]);
 const reservedPublicResumeSegments = new Set([
 	"api",
 	".well-known",

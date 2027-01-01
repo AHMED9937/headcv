@@ -151,6 +151,11 @@ msgstr "سيرة ذاتية واحدة"
 msgid "1 year"
 msgstr "سنة واحدة"
 
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/footer.tsx
+msgid "home.footer.address"
+msgstr "28 شارع عمر طوسون، العجوزة، الجيزة، مصر"
+
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
 msgstr "3 أشهر"
@@ -228,6 +233,10 @@ msgstr "القائمة الطويلة جدًا تُخفي أقوى مهارات�
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "A4"
 msgstr "حجم الورق A4"
+
+#: src/features/info-pages/pages.ts
+msgid "About Us"
+msgstr "من نحن"
 
 #: src/features/builder/additional-sections.tsx
 msgid "Add"
@@ -1113,6 +1122,11 @@ msgstr "لوحة الأوامر - {currentPage}"
 msgid "Company"
 msgstr "الشركة"
 
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/footer.tsx
+msgid "home.footer.company"
+msgstr "الشركة"
+
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Compare this resume against this role URL and update keywords while keeping the voice concise and credible."
 msgstr "قارن هذه السيرة الذاتية مع رابط الوظيفة هذا وقم بتحديث الكلمات الرئيسية مع الحفاظ على أسلوب موجز وموثوق."
@@ -1134,6 +1148,14 @@ msgstr "تعارض"
 #: src/features/settings/authentication/components/social-provider.tsx
 msgid "Connect"
 msgstr "اتصال"
+
+#: src/features/info-pages/pages.ts
+msgid "Contact HeadCV by email or phone for help with your account, your resume or a payment."
+msgstr "تواصل مع HeadCV بالبريد الإلكتروني أو الهاتف للمساعدة في حسابك أو سيرتك الذاتية أو مدفوعاتك."
+
+#: src/features/info-pages/pages.ts
+msgid "Contact Us"
+msgstr "تواصل معنا"
 
 #: src/dialogs/resume/sections/cover-letter.tsx
 #: src/dialogs/resume/sections/summary-item.tsx
@@ -1507,6 +1529,10 @@ msgstr "جاري حذف حسابك..."
 #: src/routes/dashboard/resumes/-components/menus/dropdown-menu.tsx
 msgid "Deleting your resume..."
 msgstr "جاري حذف سيرتك الذاتية..."
+
+#: src/features/info-pages/pages.ts
+msgid "Delivery & Shipping Policy"
+msgstr "سياسة التسليم والشحن"
 
 #: src/features/resume/ats/ats-labels.ts
 msgid "Describe what you did"
@@ -2306,6 +2332,10 @@ msgstr "يفحص HeadCV ما تبحث عنه أنظمة تتبع المتقدم�
 msgid "HeadCV continues to grow thanks to its vibrant community. This project owes its progress to numerous individuals who've dedicated their time and skills to make it better. We celebrate the coders who've enhanced its features on GitHub, the linguists whose translations on Crowdin have made it accessible to a broader audience, and the people who've donated to support its continued development."
 msgstr "يواصل HeadCV النمو بفضل مجتمعه النابض بالحياة. يدين هذا المشروع بتقدمه للعديد من الأفراد الذين كرّسوا وقتهم ومهاراتهم لتحسينه. نحتفي بالمبرمجين الذين عززوا ميزاته على GitHub، واللغويين الذين جعلت ترجماتهم على Crowdin التطبيق متاحًا لشريحة أوسع، والأشخاص الذين قدّموا تبرعات لدعم تطويره المستمر."
 
+#: src/features/info-pages/pages.ts
+msgid "HeadCV helps you build a clear, professional resume in English or Arabic. Learn why we built it and how we work."
+msgstr "يساعدك HeadCV على إنشاء سيرة ذاتية واضحة واحترافية بالعربية أو الإنجليزية. تعرّف على سبب إنشائه وكيف نعمل."
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/footer.tsx
 #: src/routes/_home/-sections/header.tsx
@@ -2326,6 +2356,10 @@ msgstr "HeadCV منشئ سيرة ذاتية موجه يساعدك على إنش�
 #: src/routes/_home/-sections/footer.tsx
 msgid "home.footer.text"
 msgstr "HeadCV منشئ سيرة ذاتية موجه يساعدك على سرد قصتك بتخطيطات واضحة ومعاينة مباشرة."
+
+#: src/features/info-pages/pages.ts
+msgid "HeadCV is an online service with no shipping. See when your Pro access starts and what to do if it does not."
+msgstr "HeadCV خدمة عبر الإنترنت من دون شحن. اعرف متى تبدأ باقة Pro وماذا تفعل إذا لم تُفعَّل."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/faq.tsx
@@ -2468,6 +2502,10 @@ msgstr "طريقة العمل"
 #: src/routes/_home/-sections/header.tsx
 msgid "home.nav.how"
 msgstr "كيف يعمل"
+
+#: src/features/info-pages/pages.ts
+msgid "How to cancel HeadCV Pro, and when a payment can be returned."
+msgstr "كيفية إلغاء اشتراك HeadCV Pro، ومتى يمكن إعادة المبلغ المدفوع."
 
 #: src/features/resume/ats/ats-report.tsx
 msgid "How your score is calculated"
@@ -3348,6 +3386,11 @@ msgid "checkout.notCompleted.title"
 msgstr "لم تكتمل عملية الدفع"
 
 #. js-lingui-explicit-id
+#: src/features/billing/plan-picker.tsx
+msgid "billing.refundNote"
+msgstr "المدفوعات غير قابلة للاسترداد، مع استثناءات محدودة. راجع <0>سياسة الاسترداد والإلغاء</0>."
+
+#. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
 msgid "home.free.download"
 msgstr "ملفات PDF، متى احتجتها"
@@ -3484,6 +3527,10 @@ msgstr "اللون الأساسي"
 #: src/components/section-tips.tsx
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "قدّم الدرجة العلمية والدراسة ذات الصلة والتميّز الذي يدعم الوظيفة المستهدفة."
+
+#: src/features/info-pages/pages.ts
+msgid "Privacy Policy"
+msgstr "سياسة الخصوصية"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -3628,6 +3675,10 @@ msgstr "تحديث"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.refresh"
 msgstr "تحديث الحالة"
+
+#: src/features/info-pages/pages.ts
+msgid "Refund & Cancellation Policy"
+msgstr "سياسة الاسترداد والإلغاء"
 
 #: src/features/resume/builder/edit-actions.tsx
 msgid "Regenerate"
@@ -3995,6 +4046,10 @@ msgstr "دفع آمن · إلغاء في أي وقت · سيرك الذاتية 
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.atsScore.body"
 msgstr "اطّلع على كل مشكلة في سيرتك الذاتية، وأصلحها بالذكاء الاصطناعي، وطابقها مع الوظيفة التي تريدها — مع سير ذاتية وعمليات استيراد بلا حدود."
+
+#: src/features/auth/pages/register.tsx
+msgid "See how we use your data in our <0>Privacy Policy</0>."
+msgstr "تعرّف على كيفية استخدامنا لبياناتك في <0>سياسة الخصوصية</0>."
 
 #. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
@@ -5335,6 +5390,10 @@ msgstr "بماذا تريد أن تعيد تسمية هذا القسم؟"
 #: src/routes/_home/-sections/faq.tsx
 msgid "home.faq.howItWorks"
 msgstr "ما هو HeadCV وكيف يعمل؟"
+
+#: src/features/info-pages/pages.ts
+msgid "What personal data HeadCV collects, why we use it, who receives it, and the choices you have."
+msgstr "البيانات الشخصية التي يجمعها HeadCV وسبب استخدامها ومن يتلقاها والخيارات المتاحة لك."
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 #: src/routes/dashboard/resumes/-components/menus/context-menu.tsx

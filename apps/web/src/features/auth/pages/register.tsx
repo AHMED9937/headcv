@@ -278,6 +278,16 @@ export function RegisterPage({ disableEmailAuth, signupEmailDomains, pendingPlan
 			<SocialAuth pendingPlan={pendingPlan} />
 
 			{disableEmailAuth && <SignInPrompt pendingPlan={pendingPlan} />}
+
+			<p className="text-center text-muted-foreground text-xs">
+				<Trans>
+					See how we use your data in our{" "}
+					<a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
+						Privacy Policy
+					</a>
+					.
+				</Trans>
+			</p>
 		</>
 	);
 }
