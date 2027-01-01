@@ -113,10 +113,6 @@ msgstr "متبقٍ {trialDaysLeft} أيام في فترتك التجريبية. 
 msgid "home.pricing.month"
 msgstr "/شهر"
 
-#: src/components/ui/copyright.tsx
-msgid "© {currentYear} HeadCV. All rights reserved."
-msgstr "© {currentYear} HeadCV. جميع الحقوق محفوظة."
-
 #: src/components/phrase-picker.tsx
 msgid "← Back to phrases"
 msgstr "→ العودة إلى العبارات"
@@ -150,11 +146,6 @@ msgstr "سيرة ذاتية واحدة"
 #: src/dialogs/api-key/create.tsx
 msgid "1 year"
 msgstr "سنة واحدة"
-
-#. js-lingui-explicit-id
-#: src/routes/_home/-sections/footer.tsx
-msgid "home.footer.address"
-msgstr "28 شارع عمر طوسون، العجوزة، الجيزة، مصر"
 
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
@@ -2375,11 +2366,6 @@ msgstr "يضع HeadCV الخصوصية أولًا ويلتزم باللائحة 
 #: src/routes/templates/index.tsx
 msgid "templates.seo.ogImageAlt"
 msgstr "معرض قوالب السيرة الذاتية من HeadCV — تصاميم عصرية واحترافية ومتوافقة مع أنظمة تتبع المتقدمين."
-
-#. App version label in footer; includes semantic version variable
-#: src/components/ui/copyright.tsx
-msgid "HeadCV v{__APP_VERSION__}"
-msgstr "HeadCV الإصدار {__APP_VERSION__}"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgctxt "Headings or Titles (H1, H2, H3, H4, H5, H6)"
