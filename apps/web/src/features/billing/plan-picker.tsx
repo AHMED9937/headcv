@@ -128,6 +128,21 @@ export function TrialNote() {
 	return <Trans id="billing.trial.note">7 days of every Pro tool. No auto-renewal: nothing is charged after.</Trans>;
 }
 
+/** The refund terms, shown next to every button that starts a payment. */
+export function RefundNote({ className }: { className?: string }) {
+	return (
+		<p className={cn("text-center text-muted-foreground text-xs", className)}>
+			<Trans id="billing.refundNote">
+				Payments are non-refundable, with limited exceptions. See our{" "}
+				<a href="/refunds" target="_blank" rel="noopener" className="underline underline-offset-2">
+					Refund & Cancellation Policy
+				</a>
+				.
+			</Trans>
+		</p>
+	);
+}
+
 type PlanPickerProps = {
 	/** Hide the one-time trial (e.g. for users who already used it). */
 	hideTrial?: boolean;
@@ -223,6 +238,7 @@ export function PlanPicker({ hideTrial = false, className }: PlanPickerProps) {
 					<LockSimpleIcon aria-hidden="true" className="size-3.5" />
 					<Trans id="billing.picker.reassurance">Secure checkout · Cancel anytime · Your resumes stay yours</Trans>
 				</p>
+				<RefundNote className="mt-2" />
 				<InterviewStatSource className="mt-4" />
 			</div>
 		</div>

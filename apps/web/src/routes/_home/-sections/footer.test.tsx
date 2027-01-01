@@ -41,6 +41,22 @@ describe("Footer", () => {
 		}
 	});
 
+	it("links every information page and shows the contact details", () => {
+		renderFooter();
+		for (const [name, href] of [
+			["About Us", "/about"],
+			["Contact Us", "/contact"],
+			["Privacy Policy", "/privacy"],
+			["Refund & Cancellation Policy", "/refunds"],
+			["Delivery & Shipping Policy", "/delivery"],
+			["contact@headcv.com", "mailto:contact@headcv.com"],
+			["+20 10 9383 8724", "tel:+201093838724"],
+		]) {
+			expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+		}
+		expect(screen.getByText("28 Omar Toson Street, Agouza, Giza, Egypt")).toBeInTheDocument();
+	});
+
 	it("does not render upstream social links or source code references", () => {
 		const { container } = renderFooter();
 		const hrefs = Array.from(container.querySelectorAll<HTMLAnchorElement>("a")).map((a) => a.href);

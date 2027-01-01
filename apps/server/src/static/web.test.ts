@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { infoPageSlugs } from "@headcv/utils/info-pages";
 
 const env: {
 	APP_URL: string;
@@ -68,6 +69,15 @@ describe("web app fallback classification", () => {
 		expect(response.status).toBe(200);
 		expect(response.headers.get("X-Robots-Tag")).toBeNull();
 		expect(await response.text()).toBe("<html>app</html>");
+	});
+
+	it("serves every information page indexable in production", async () => {
+		for (const slug of infoPageSlugs) {
+			const response = await handleWebApp(new Request(`https://headcv.com/${slug}`));
+
+			expect(response.status, slug).toBe(200);
+			expect(response.headers.get("X-Robots-Tag"), slug).toBeNull();
+		}
 	});
 
 	it("returns noindex 404 for unknown template subpaths", async () => {

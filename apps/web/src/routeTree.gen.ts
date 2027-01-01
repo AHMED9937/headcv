@@ -27,6 +27,7 @@ import { Route as AuthRegisterRouteImport } from "./routes/auth/register";
 import { Route as AuthLoginRouteImport } from "./routes/auth/login";
 import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password";
 import { Route as AuthErrorRouteImport } from "./routes/auth/error";
+import { Route as HomePageRouteImport } from "./routes/_home/$page";
 import { Route as UsernameSlugRouteImport } from "./routes/$username/$slug";
 import { Route as DashboardSettingsRouteRouteImport } from "./routes/dashboard/settings/route";
 import { Route as BuilderResumeIdRouteRouteImport } from "./routes/builder/$resumeId/route";
@@ -126,6 +127,11 @@ const AuthErrorRoute = AuthErrorRouteImport.update({
   path: "/error",
   getParentRoute: () => AuthRouteRoute,
 } as any);
+const HomePageRoute = HomePageRouteImport.update({
+  id: "/$page",
+  path: "/$page",
+  getParentRoute: () => HomeRouteRoute,
+} as any);
 const UsernameSlugRoute = UsernameSlugRouteImport.update({
   id: "/$username/$slug",
   path: "/$username/$slug",
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   "/builder/$resumeId": typeof BuilderResumeIdRouteRouteWithChildren;
   "/dashboard/settings": typeof DashboardSettingsRouteRouteWithChildren;
   "/$username/$slug": typeof UsernameSlugRoute;
+  "/$page": typeof HomePageRoute;
   "/auth/error": typeof AuthErrorRoute;
   "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
@@ -207,6 +214,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/dashboard/settings": typeof DashboardSettingsRouteRouteWithChildren;
   "/$username/$slug": typeof UsernameSlugRoute;
+  "/$page": typeof HomePageRoute;
   "/auth/error": typeof AuthErrorRoute;
   "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   "/builder/$resumeId": typeof BuilderResumeIdRouteRouteWithChildren;
   "/dashboard/settings": typeof DashboardSettingsRouteRouteWithChildren;
   "/$username/$slug": typeof UsernameSlugRoute;
+  "/_home/$page": typeof HomePageRoute;
   "/auth/error": typeof AuthErrorRoute;
   "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | "/builder/$resumeId"
     | "/dashboard/settings"
     | "/$username/$slug"
+    | "/$page"
     | "/auth/error"
     | "/auth/forgot-password"
     | "/auth/login"
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
   to:
     | "/dashboard/settings"
     | "/$username/$slug"
+    | "/$page"
     | "/auth/error"
     | "/auth/forgot-password"
     | "/auth/login"
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | "/builder/$resumeId"
     | "/dashboard/settings"
     | "/$username/$slug"
+    | "/_home/$page"
     | "/auth/error"
     | "/auth/forgot-password"
     | "/auth/login"
@@ -484,6 +496,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthErrorRouteImport;
       parentRoute: typeof AuthRouteRoute;
     };
+    "/_home/$page": {
+      id: "/_home/$page";
+      path: "/$page";
+      fullPath: "/$page";
+      preLoaderRoute: typeof HomePageRouteImport;
+      parentRoute: typeof HomeRouteRoute;
+    };
     "/$username/$slug": {
       id: "/$username/$slug";
       path: "/$username/$slug";
@@ -551,10 +570,12 @@ declare module "@tanstack/react-router" {
 }
 
 interface HomeRouteRouteChildren {
+  HomePageRoute: typeof HomePageRoute;
   HomeIndexRoute: typeof HomeIndexRoute;
 }
 
 const HomeRouteRouteChildren: HomeRouteRouteChildren = {
+  HomePageRoute: HomePageRoute,
   HomeIndexRoute: HomeIndexRoute,
 };
 

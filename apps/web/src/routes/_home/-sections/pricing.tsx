@@ -13,6 +13,7 @@ import {
 	InterviewStat,
 	InterviewStatSource,
 	PlanTabs,
+	RefundNote,
 	TrialNote,
 	TrialPrice,
 } from "@/features/billing/plan-picker";
@@ -162,6 +163,7 @@ export function Pricing() {
 								<Trans id="home.pricing.getPro">Get Pro</Trans>
 							)}
 						</Button>
+						<RefundNote className="mt-3" />
 						<div className="mt-9 flex-1">
 							<InterviewStat />
 							<p className="mt-6 text-muted-foreground text-sm">

@@ -146,6 +146,11 @@ msgstr "1 resume"
 msgid "1 year"
 msgstr "1 year"
 
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/footer.tsx
+msgid "home.footer.address"
+msgstr "28 Omar Toson Street, Agouza, Giza, Egypt"
+
 #: src/dialogs/api-key/create.tsx
 msgid "3 months"
 msgstr "3 months"
@@ -223,6 +228,10 @@ msgstr "A very long list hides your strongest skills. Keep the ones your target 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "A4"
 msgstr "A4"
+
+#: src/features/info-pages/pages.ts
+msgid "About Us"
+msgstr "About Us"
 
 #: src/features/builder/additional-sections.tsx
 msgid "Add"
@@ -1108,6 +1117,11 @@ msgstr "Command Palette - {currentPage}"
 msgid "Company"
 msgstr "Company"
 
+#. js-lingui-explicit-id
+#: src/routes/_home/-sections/footer.tsx
+msgid "home.footer.company"
+msgstr "Company"
+
 #: src/routes/agent/-components/thread-workspace.tsx
 msgid "Compare this resume against this role URL and update keywords while keeping the voice concise and credible."
 msgstr "Compare this resume against this role URL and update keywords while keeping the voice concise and credible."
@@ -1129,6 +1143,14 @@ msgstr "Conflict"
 #: src/features/settings/authentication/components/social-provider.tsx
 msgid "Connect"
 msgstr "Connect"
+
+#: src/features/info-pages/pages.ts
+msgid "Contact HeadCV by email or phone for help with your account, your resume or a payment."
+msgstr "Contact HeadCV by email or phone for help with your account, your resume or a payment."
+
+#: src/features/info-pages/pages.ts
+msgid "Contact Us"
+msgstr "Contact Us"
 
 #: src/dialogs/resume/sections/cover-letter.tsx
 #: src/dialogs/resume/sections/summary-item.tsx
@@ -1502,6 +1524,10 @@ msgstr "Deleting your account..."
 #: src/routes/dashboard/resumes/-components/menus/dropdown-menu.tsx
 msgid "Deleting your resume..."
 msgstr "Deleting your resume..."
+
+#: src/features/info-pages/pages.ts
+msgid "Delivery & Shipping Policy"
+msgstr "Delivery & Shipping Policy"
 
 #: src/features/resume/ats/ats-labels.ts
 msgid "Describe what you did"
@@ -2301,6 +2327,10 @@ msgstr "HeadCV checks what applicant tracking systems and recruiters look for. F
 msgid "HeadCV continues to grow thanks to its vibrant community. This project owes its progress to numerous individuals who've dedicated their time and skills to make it better. We celebrate the coders who've enhanced its features on GitHub, the linguists whose translations on Crowdin have made it accessible to a broader audience, and the people who've donated to support its continued development."
 msgstr "HeadCV continues to grow thanks to its vibrant community. This project owes its progress to numerous individuals who've dedicated their time and skills to make it better. We celebrate the coders who've enhanced its features on GitHub, the linguists whose translations on Crowdin have made it accessible to a broader audience, and the people who've donated to support its continued development."
 
+#: src/features/info-pages/pages.ts
+msgid "HeadCV helps you build a clear, professional resume in English or Arabic. Learn why we built it and how we work."
+msgstr "HeadCV helps you build a clear, professional resume in English or Arabic. Learn why we built it and how we work."
+
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/footer.tsx
 #: src/routes/_home/-sections/header.tsx
@@ -2321,6 +2351,10 @@ msgstr "HeadCV is a guided CV builder that helps you create an ATS-friendly resu
 #: src/routes/_home/-sections/footer.tsx
 msgid "home.footer.text"
 msgstr "HeadCV is a guided CV builder that helps you tell your story with clear layouts and a live preview."
+
+#: src/features/info-pages/pages.ts
+msgid "HeadCV is an online service with no shipping. See when your Pro access starts and what to do if it does not."
+msgstr "HeadCV is an online service with no shipping. See when your Pro access starts and what to do if it does not."
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/faq.tsx
@@ -2463,6 +2497,10 @@ msgstr "How it works"
 #: src/routes/_home/-sections/header.tsx
 msgid "home.nav.how"
 msgstr "How it works"
+
+#: src/features/info-pages/pages.ts
+msgid "How to cancel HeadCV Pro, and when a payment can be returned."
+msgstr "How to cancel HeadCV Pro, and when a payment can be returned."
 
 #: src/features/resume/ats/ats-report.tsx
 msgid "How your score is calculated"
@@ -3343,6 +3381,11 @@ msgid "checkout.notCompleted.title"
 msgstr "Payment not completed"
 
 #. js-lingui-explicit-id
+#: src/features/billing/plan-picker.tsx
+msgid "billing.refundNote"
+msgstr "Payments are non-refundable, with limited exceptions. See our <0>Refund & Cancellation Policy</0>."
+
+#. js-lingui-explicit-id
 #: src/routes/_home/-sections/features.tsx
 msgid "home.free.download"
 msgstr "PDFs, whenever you need"
@@ -3479,6 +3522,10 @@ msgstr "Primary Color"
 #: src/components/section-tips.tsx
 msgid "Prioritize the degree, relevant study, and distinctions that support the target role."
 msgstr "Prioritize the degree, relevant study, and distinctions that support the target role."
+
+#: src/features/info-pages/pages.ts
+msgid "Privacy Policy"
+msgstr "Privacy Policy"
 
 #. js-lingui-explicit-id
 #: src/routes/_home/-sections/pricing.tsx
@@ -3623,6 +3670,10 @@ msgstr "Refresh"
 #: src/routes/dashboard/settings/billing.tsx
 msgid "billing.refresh"
 msgstr "Refresh Status"
+
+#: src/features/info-pages/pages.ts
+msgid "Refund & Cancellation Policy"
+msgstr "Refund & Cancellation Policy"
 
 #: src/features/resume/builder/edit-actions.tsx
 msgid "Regenerate"
@@ -3990,6 +4041,10 @@ msgstr "Secure checkout · Cancel anytime · Your resumes stay yours"
 #: src/dialogs/billing/upgrade.tsx
 msgid "billing.upgrade.atsScore.body"
 msgstr "See every issue in your resume, fix it with AI and match it to the job you want — plus unlimited resumes and imports."
+
+#: src/features/auth/pages/register.tsx
+msgid "See how we use your data in our <0>Privacy Policy</0>."
+msgstr "See how we use your data in our <0>Privacy Policy</0>."
 
 #. js-lingui-explicit-id
 #: src/routes/checkout/success.tsx
@@ -5330,6 +5385,10 @@ msgstr "What do you want to rename this section to?"
 #: src/routes/_home/-sections/faq.tsx
 msgid "home.faq.howItWorks"
 msgstr "What is HeadCV and how does it work?"
+
+#: src/features/info-pages/pages.ts
+msgid "What personal data HeadCV collects, why we use it, who receives it, and the choices you have."
+msgstr "What personal data HeadCV collects, why we use it, who receives it, and the choices you have."
 
 #: src/routes/builder/$resumeId/-components/header.tsx
 #: src/routes/dashboard/resumes/-components/menus/context-menu.tsx
